@@ -670,7 +670,36 @@ const ITEM_DEFS = [
  ['hat','Midnight Crown',120,'R',{k:'crown',c:'#2a2f6e'},'New Year event item. Deep blue with a midnight shine.',0,'newyear'],
  ['shirt','Confetti Shirt',40,'R',{c1:'#1b2a5e',c2:'#f5cd30',p:'stripes'},'New Year event item. Navy and gold.',0,'newyear'],
  ['pants','Sparkle Pants',30,'R',{c:'#232a66',s:'#f5cd30'},'New Year event item. Ready to dance at midnight.',0,'newyear'],
- ['shirt','RetroBlox Guest Shirt',0,'R',{c1:'#0b0b0d',c2:'#ffffff',p:'guest'},'The shirt every guest wears. Sign up to do more.',0,'staff']
+ ['shirt','RetroBlox Guest Shirt',0,'R',{c1:'#0b0b0d',c2:'#ffffff',p:'guest'},'The shirt every guest wears. Sign up to do more.',0,'staff'],
+ ['hat','Pirate Hat',110,'R',{k:'pirate',c:'#1b1b22'},'Yarr! The treasure is probably under the next checkpoint.'],
+ ['hat','Chef Hat',70,'R',{k:'chef',c:'#f6f6f6'},'Tall, puffy and spotless. Do not drop the pizza.'],
+ ['hat','Cowboy Hat',95,'R',{k:'cowboy',c:'#8a5a2b'},'A wide brim for wide open baseplates.'],
+ ['hat','Bunny Ears',85,'R',{k:'bunny',c:'#f2f3f3'},'Soft, floppy and very fast at hopping.'],
+ ['hat','Cat Ears',85,'R',{k:'cat',c:'#1b1b22'},'Two pointy ears. Nap time is any time.'],
+ ['hat','Party Hat',40,'T',{k:'party',c:'#e0589a'},'It is somebody\'s birthday. Maybe yours.'],
+ ['hat','Knight Helmet',160,'R',{k:'knight',c:'#a3a2a5'},'Steel helmet with a red plume. Dragons not included.'],
+ ['hat','Flower Crown',75,'R',{k:'flowers',c:'#3f9b4a'},'Fresh flowers in every color.'],
+ ['hat','Astronaut Helmet',220,'R',{k:'astro',c:'#e8eef2'},'A glass bubble for exploring the far side of the baseplate.'],
+ ['hat','Mushroom Cap',65,'R',{k:'mush',c:'#c4281c'},'Red with white spots. Do not eat it.'],
+ ['hat','Ninja Headband',50,'R',{k:'ninja',c:'#1b2a34'},'Silent, swift and slightly dramatic.'],
+ ['face','Starry Eyes',70,'R',{k:'starry'},'Everything is amazing.'],
+ ['face','Silly Tongue',35,'R',{k:'tongue'},'Blep.'],
+ ['face','Sleepy',25,'T',{k:'sleepy'},'Five more minutes.'],
+ ['face','Blushing',40,'R',{k:'blush'},'A little shy, a lot sweet.'],
+ ['face','Vampire',90,'R',{k:'vamp'},'Two tiny fangs. Perfectly friendly.'],
+ ['face','Heart Eyes',80,'R',{k:'hearts'},'Love at first sight of the SAFE platform.'],
+ ['shirt','Heart Tee',30,'R',{c1:'#2a2f4a',c2:'#e0589a',p:'heart'},'A big pink heart on navy.'],
+ ['shirt','Star Tee',30,'R',{c1:'#c4281c',c2:'#f5cd30',p:'star'},'A golden star on red.'],
+ ['shirt','Flame Hoodie',55,'R',{c1:'#1b1b22',c2:'#ff7a1a',p:'flame'},'Hot stuff. Not literally.'],
+ ['shirt','Galaxy Shirt',60,'R',{c1:'#1b1440',c2:'#9b6bff',p:'stripes'},'Purple stripes drifting through deep space.'],
+ ['pants','Camo Pants',40,'R',{c:'#5b6b3a',s:'#3f4b27'},'Hard to spot, easy to love.'],
+ ['pants','Ocean Jeans',35,'R',{c:'#1f5fa8',s:'#173f73'},'Deep blue denim.'],
+ ['pants','Sunset Pants',45,'R',{c:'#e06a2c',s:'#a8431c'},'Orange like the end of a long day.'],
+ ['gear','Magic Wand',90,'R',{k:'wand'},'A star-tipped wand that glows when you hold it.'],
+ ['gear','Rain Umbrella',55,'R',{k:'umbrella'},'Keeps you dry. Looks great.'],
+ ['gear','Team Flag',65,'R',{k:'flag'},'Wave your colors high.'],
+ ['gear','Rock Guitar',140,'R',{k:'guitar'},'Looks loud. Plays in your imagination.'],
+ ['gear','Glow Lantern',75,'R',{k:'lantern'},'A warm little light to carry around.']
 ];
 const ITEMS = ITEM_DEFS.map((d, i) => ({id:i+1, type:d[0], name:d[1], price:d[2], cur:d[3], s:d[4], desc:d[5], val:d[6] || 0, ltd:!!d[6],
   creator:'Retro Blox', updated:Date.now() - i*86400000*3, ev:d[7] || '', rel:d[8] || 0, staff:d[7] === 'staff'}));
@@ -820,6 +849,12 @@ function faceTex(item){
     else if(k === 'wink'){ g.beginPath(); g.ellipse(44, 48, 6, 10, 0, 0, 6.3); g.fill(); g.lineWidth = 6; g.beginPath(); g.moveTo(72, 50); g.lineTo(96, 50); g.stroke(); smile(27); }
     else if(k === 'cyclops'){ g.fillStyle = '#fff'; g.beginPath(); g.arc(64, 48, 22, 0, 6.3); g.fill(); g.lineWidth = 5; g.stroke(); g.fillStyle = '#1b1b1b'; g.beginPath(); g.arc(64, 48, 10, 0, 6.3); g.fill(); smile(20, 6); }
     else if(k === 'oh'){ eyes(44, 7, 11); g.beginPath(); g.ellipse(64, 86, 10, 14, 0, 0, 6.3); g.fill(); }
+    else if(k === 'starry'){ const star = (cx, cy, r) => { g.beginPath(); for(let i = 0; i < 10; i++){ const rr = i % 2 ? r * .45 : r, an = -Math.PI / 2 + i * Math.PI / 5; g.lineTo(cx + Math.cos(an) * rr, cy + Math.sin(an) * rr); } g.closePath(); g.fill(); }; g.fillStyle = '#f5cd30'; star(44, 46, 15); star(84, 46, 15); g.fillStyle = '#1b1b1b'; smile(26); }
+    else if(k === 'tongue'){ eyes(46, 6, 10); g.lineWidth = 7; g.beginPath(); g.moveTo(40, 76); g.lineTo(88, 76); g.stroke(); g.fillStyle = '#e0589a'; g.beginPath(); g.moveTo(58, 78); g.lineTo(58, 98); g.quadraticCurveTo(70, 108, 82, 98); g.lineTo(82, 78); g.closePath(); g.fill(); }
+    else if(k === 'sleepy'){ g.lineWidth = 7; [[44, 50], [84, 50]].forEach(e => { g.beginPath(); g.arc(e[0], e[1], 10, .15, Math.PI - .15); g.stroke(); }); g.beginPath(); g.ellipse(64, 86, 7, 8, 0, 0, 6.3); g.fill(); }
+    else if(k === 'blush'){ eyes(46, 6, 10); smile(24); g.fillStyle = 'rgba(255,110,140,.6)'; g.beginPath(); g.ellipse(26, 74, 12, 7, 0, 0, 6.3); g.fill(); g.beginPath(); g.ellipse(102, 74, 12, 7, 0, 0, 6.3); g.fill(); }
+    else if(k === 'vamp'){ eyes(46, 6, 10); g.lineWidth = 6; g.beginPath(); g.moveTo(38, 74); g.lineTo(90, 74); g.stroke(); g.fillStyle = '#fff'; [[46, 84], [74, 84]].forEach(t => { g.beginPath(); g.moveTo(t[0], 76); g.lineTo(t[0] + 10, 76); g.lineTo(t[0] + 5, t[1] + 8); g.closePath(); g.fill(); }); }
+    else if(k === 'hearts'){ g.fillStyle = '#e0306a'; [44, 84].forEach(cx => { g.beginPath(); g.moveTo(cx, 60); g.bezierCurveTo(cx - 20, 44, cx - 10, 30, cx, 42); g.bezierCurveTo(cx + 10, 30, cx + 20, 44, cx, 60); g.fill(); }); g.fillStyle = '#1b1b1b'; smile(26); }
     else if(k === 'robot'){ g.fillStyle = '#12a89d'; g.fillRect(18, 34, 92, 26); g.fillStyle = '#e8fffb'; g.fillRect(26, 42, 76, 10); g.fillStyle = '#1b1b1b'; g.fillRect(40, 84, 48, 10); g.fillStyle = '#12a89d'; for(let i = 0; i < 4; i++) g.fillRect(46 + i * 10, 84, 4, 10); }
   });
 }
@@ -832,6 +867,9 @@ function shirtTex(item){
     if(s.p === 'img'){ if(_ugcReady[item.id]) g.drawImage(_ugcImgs[item.id], 0, 0, N, N); }
     if(s.p === 'stripes'){ g.fillStyle = s.c2; for(let y = 8; y < N; y += 32) g.fillRect(0, y, N, 16); }
     else if(s.p === 'hood'){ g.fillStyle = s.c2; g.fillRect(0, 0, N, 14); g.fillRect(30, 76, 68, 34); g.fillStyle = s.c1; g.fillRect(32, 78, 64, 30); g.fillStyle = '#e8e8e8'; g.fillRect(50, 14, 3, 34); g.fillRect(75, 14, 3, 34); }
+    else if(s.p === 'heart'){ g.fillStyle = s.c2; g.beginPath(); g.moveTo(64, 96); g.bezierCurveTo(24, 68, 38, 38, 64, 58); g.bezierCurveTo(90, 38, 104, 68, 64, 96); g.fill(); }
+    else if(s.p === 'star'){ g.fillStyle = s.c2; g.beginPath(); for(let i = 0; i < 10; i++){ const rr = i % 2 ? 14 : 32, an = -Math.PI / 2 + i * Math.PI / 5; g.lineTo(64 + Math.cos(an) * rr, 64 + Math.sin(an) * rr); } g.closePath(); g.fill(); }
+    else if(s.p === 'flame'){ g.fillStyle = s.c2; g.beginPath(); g.moveTo(0, 128); for(let x = 0; x <= 128; x += 16){ g.lineTo(x, 128); g.lineTo(x + 8, 70 + (x % 32 ? 0 : -24)); } g.lineTo(128, 128); g.closePath(); g.fill(); g.fillStyle = '#ffd23c'; g.beginPath(); g.moveTo(0, 128); for(let x = 0; x <= 128; x += 16){ g.lineTo(x, 128); g.lineTo(x + 8, 100 + (x % 32 ? 0 : -14)); } g.lineTo(128, 128); g.closePath(); g.fill(); }
     else if(s.p === 'skull'){ g.fillStyle = s.c2; g.beginPath(); g.arc(64, 54, 24, 0, 6.3); g.fill(); g.fillRect(50, 70, 28, 24); g.fillStyle = s.c1; g.beginPath(); g.arc(54, 54, 7, 0, 6.3); g.arc(74, 54, 7, 0, 6.3); g.fill(); g.fillRect(60, 68, 8, 8); g.fillRect(56, 84, 3, 10); g.fillRect(63, 84, 3, 10); g.fillRect(70, 84, 3, 10); }
     else if(s.p === 'guest'){ const u = N / 128; g.fillStyle = '#fff'; g.beginPath(); g.moveTo(34 * u, 12 * u); g.lineTo(94 * u, 12 * u); g.lineTo(94 * u, 44 * u); g.lineTo(34 * u, 44 * u); g.closePath(); g.fill();
       g.font = '900 ' + Math.round(30 * u) + 'px Arial,Helvetica,sans-serif'; g.textBaseline = 'middle'; g.textAlign = 'center'; g.fillStyle = '#e2231a'; g.fillText('R', 52 * u, 29 * u); g.fillStyle = '#0d69ac'; g.fillText('B', 76 * u, 29 * u);
@@ -860,6 +898,17 @@ function buildHat(item, A){
   else if(k === 'halo'){ const t = new THREE.Mesh(new THREE.TorusGeometry(.62, .08, 8, 24), _M(c)); t.material.emissive = new THREE.Color('#665000'); t.rotation.x = Math.PI / 2; t.position.set(0, 5.75, 0); add(t); }
   else if(k === 'fedora'){ add(_cyl(.95, .95, .08, c, 0, 5.04, 0, 20)); add(_cyl(.56, .56, .6, c, 0, 5.34, 0, 18)); add(_cyl(.58, .58, .16, '#e0589a', 0, 5.18, 0, 18)); }
   else if(k === 'bean'){ const s = new THREE.Mesh(new THREE.SphereGeometry(.7, 14, 8, 0, 6.283, 0, 1.7), _M(c)); s.position.y = 4.95; s.castShadow = true; add(s); const p = new THREE.Mesh(new THREE.SphereGeometry(.2, 8, 6), _M('#f2f3f3')); p.position.y = 5.7; add(p); }
+  else if(k === 'pirate'){ add(_box(1.9, .12, 1.3, c, 0, 5.05, 0)); add(_box(1.3, .5, 1.3, c, 0, 5.3, 0)); add(_box(.45, .3, .08, '#f2f3f3', 0, 5.3, .68)); add(_box(.2, .1, .08, c, 0, 5.3, .7)); }
+  else if(k === 'chef'){ add(_cyl(.62, .62, .5, c, 0, 5.2, 0, 18)); const pf = new THREE.Mesh(new THREE.SphereGeometry(.85, 14, 10), _M(c)); pf.position.y = 5.8; pf.scale.y = .8; pf.castShadow = true; add(pf); }
+  else if(k === 'cowboy'){ add(_cyl(1.25, 1.25, .1, c, 0, 5.03, 0, 22)); add(_cyl(.6, .68, .7, c, 0, 5.4, 0, 18)); add(_cyl(.69, .69, .14, '#3b2a18', 0, 5.18, 0, 18)); }
+  else if(k === 'bunny'){ [-1, 1].forEach(s => { const e = add(_box(.32, 1.5, .18, c, s * .4, 5.85, 0)); e.rotation.z = -s * .12; add(_box(.16, 1.3, .1, '#f4a6c0', s * .4, 5.85, .08)).rotation.z = -s * .12; }); }
+  else if(k === 'cat'){ [-1, 1].forEach(s => { const e = add(_cyl(0, .38, .75, c, s * .5, 5.35, 0, 4)); e.rotation.y = Math.PI / 4; add(_cyl(0, .2, .5, '#f4a6c0', s * .5, 5.28, .1, 4)).rotation.y = Math.PI / 4; }); }
+  else if(k === 'party'){ add(_cyl(.02, .55, 1.35, c, 0, 5.65, 0, 14)); add(_cyl(.1, .1, .1, '#f5cd30', 0, 6.35, 0, 8)); [0, 1, 2].forEach(i => add(_box(.62 - i * .16, .08, .08, '#f5cd30', 0, 5.3 + i * .35, .3 - i * .05))); }
+  else if(k === 'knight'){ add(_box(1.38, .75, 1.38, c, 0, 5.1, 0)); add(_box(.9, .12, .06, '#1b1b22', 0, 5.05, .7)); add(_box(.12, .55, .9, '#c4281c', 0, 5.7, -.1)); }
+  else if(k === 'flowers'){ const t = new THREE.Mesh(new THREE.TorusGeometry(.7, .1, 8, 22), _M(c)); t.rotation.x = Math.PI / 2; t.position.y = 5.05; add(t); ['#e0589a', '#f5cd30', '#ffffff', '#9b6bff', '#e0589a', '#f5cd30'].forEach((fc, i) => { const an = i / 6 * 6.283; add(_box(.26, .26, .26, fc, Math.cos(an) * .7, 5.15, Math.sin(an) * .7)); }); }
+  else if(k === 'astro'){ const gl = new THREE.Mesh(new THREE.SphereGeometry(1.2, 16, 12), new THREE.MeshLambertMaterial({color:'#bfe8f5', transparent:true, opacity:.28})); gl.position.y = 4.5; add(gl); add(_cyl(1.1, 1.1, .22, c, 0, 3.75, 0, 18)); }
+  else if(k === 'mush'){ const cp = new THREE.Mesh(new THREE.SphereGeometry(.95, 16, 8, 0, 6.283, 0, 1.6), _M(c)); cp.position.y = 4.95; cp.castShadow = true; add(cp); [[.4, .6, .5], [-.5, .65, .25], [.1, .85, -.4], [-.3, .5, -.6]].forEach(q => add(_box(.28, .12, .28, '#ffffff', q[0], 4.95 + q[1], q[2]))); }
+  else if(k === 'ninja'){ add(_box(1.38, .34, 1.38, c, 0, 4.95, 0)); add(_box(.5, .22, .08, '#c0c4cc', 0, 4.95, .71)); add(_box(.2, .7, .1, c, -.3, 4.6, -.75)); add(_box(.2, .55, .1, c, .25, 4.55, -.8)); }
   else if(k === 'hair'){ add(_box(1.3, .34, 1.3, c, 0, 5.08, 0)); add(_box(1.3, .9, .28, c, 0, 4.6, -.58)); [-1, 1].forEach(x => add(_box(.2, .6, .9, c, x * .56, 4.8, -.1))); }
   else if(k === 'pony'){ add(_box(1.3, .34, 1.3, c, 0, 5.08, 0)); add(_box(1.3, .9, .28, c, 0, 4.6, -.58)); [-1, 1].forEach(x => add(_box(.2, .75, .9, c, x * .56, 4.7, -.1))); add(_box(.28, .28, .28, '#e0589a', 0, 4.95, -.78)); add(_box(.34, 1.3, .34, c, 0, 4.2, -.95)); }
   return g;
@@ -875,6 +924,11 @@ function buildGear(item, A){
   else if(k === 'lemon'){ const b = add(_cyl(.4, .4, 1.3, '#fff2a8', 0, 0, .75, 14)); b.rotation.x = Math.PI / 2; add(_cyl(.41, .41, .25, '#f5cd30', 0, 0, 1.0, 14)).rotation.x = Math.PI / 2; add(_cyl(.08, .08, .9, '#c4281c', .12, .1, 1.55, 6)); }
   else if(k === 'balloon'){ add(_cyl(.03, .03, 3, '#d9dde3', 0, 1.6, .5, 4)); const bl = new THREE.Mesh(new THREE.SphereGeometry(1.1, 14, 10), _M('#e0589a')); bl.position.set(0, 3.5, .5); bl.scale.y = 1.2; bl.castShadow = true; add(bl); }
   else if(k === 'torch'){ add(_box(.3, .3, 1.5, '#7c5c46', 0, 0, .45)); const f = add(_box(.6, .6, .8, '#ff8a1f', 0, 0, 1.6, '#ff5a00')); const f2 = add(_box(.35, .35, .6, '#ffd23c', 0, 0, 1.95, '#ffb000')); A.flame = [f, f2]; }
+  else if(k === 'wand'){ add(_box(.14, .14, 1.9, '#2a2f6e', 0, 0, .8)); const st = add(_box(.45, .45, .45, '#f5cd30', 0, 0, 1.85, '#665000')); st.rotation.z = Math.PI / 4; }
+  else if(k === 'umbrella'){ add(_box(.1, .1, 2.2, '#4a3220', 0, 0, .9)); const cn = add(_cyl(0, 1.5, .8, '#c4281c', 0, 0, 2.2, 10)); cn.rotation.x = Math.PI / 2; }
+  else if(k === 'flag'){ add(_box(.12, .12, 3.2, '#d9dde3', 0, 0, 1.2)); add(_box(.06, 1, 1.5, '#0d69ac', 0, .55, 2.35)); add(_box(.07, .5, .7, '#f5cd30', 0, .55, 2.35)); }
+  else if(k === 'guitar'){ add(_box(.18, .18, 1.9, '#6b4a2f', 0, 0, .9)); add(_box(.2, .95, 1.0, '#c4281c', 0, 0, .2)); add(_box(.22, .3, .3, '#1b1b22', 0, 0, .25)); add(_box(.3, .2, .45, '#3b2a18', 0, 0, 1.95)); }
+  else if(k === 'lantern'){ add(_box(.7, .7, .7, '#3b3f46', 0, 0, .8)); add(_box(.5, .5, .5, '#ffd23c', 0, 0, .8, '#ff9a00')); add(_box(.2, .2, .6, '#3b3f46', 0, .4, .8)); }
   return g;
 }
 function buildAvatar(cfg){
@@ -2112,10 +2166,10 @@ const Engine = (function(){
   const bg = b => b[8] | 0, bpar = b => b[9] | 0, btxt = b => b[10] || '';
   function bset(b, i, v){ while(b.length < i) b.push(0); b[i] = v; }
   /* Part types (stored in b[7]). b[8] = group id, b[9] = parameter, b[10] = text. */
-  const PTYPES = [[0, 'Block'], [4, 'Wedge (ramp)'], [5, 'Stairs'], [1, 'Cylinder'], [2, 'Sphere'], [3, 'Cone'], [10, 'Spawn Point'], [11, 'Checkpoint'], [12, 'Bounce Pad'], [13, 'Speed Pad'], [14, 'Ice'], [15, 'Glass'], [16, 'Neon'], [17, 'Light'], [18, 'Moving Platform'], [19, 'Vanishing Block'], [20, 'Finish'], [21, 'Script (when touched)'], [22, 'Teleporter'], [23, 'Door'], [24, 'Button'], [25, 'Text Sign'], [26, 'Decal (emoji)'], [27, 'Music Zone'], [28, 'Sound Button'], [29, 'Water'], [30, 'Grass'], [31, 'Sand'], [32, 'Snow'], [33, 'Patrol Enemy'], [34, 'Chaser Enemy'], [35, 'Car (drivable)']];
+  const PTYPES = [[0, 'Block'], [4, 'Wedge (ramp)'], [5, 'Stairs'], [1, 'Cylinder'], [2, 'Sphere'], [3, 'Cone'], [10, 'Spawn Point'], [11, 'Checkpoint'], [12, 'Bounce Pad'], [13, 'Speed Pad'], [14, 'Ice'], [15, 'Glass'], [16, 'Neon'], [17, 'Light'], [18, 'Moving Platform'], [19, 'Vanishing Block'], [20, 'Finish'], [21, 'Script (when touched)'], [22, 'Teleporter'], [23, 'Door'], [24, 'Button'], [25, 'Text Sign'], [26, 'Decal (emoji)'], [27, 'Music Zone'], [28, 'Sound Button'], [29, 'Water'], [30, 'Grass'], [31, 'Sand'], [32, 'Snow'], [33, 'Patrol Enemy'], [34, 'Chaser Enemy'], [35, 'Car (drivable)'], [36, 'Conveyor Belt'], [37, 'Ladder'], [38, 'Wind Fan'], [39, 'Tree'], [40, 'Campfire']];
   const PNAME = {}; PTYPES.forEach(t => { PNAME[t[0]] = t[1]; });
-  const PT_DESC = {0:'Normal brick', 1:'Cylinder shape (box hitbox)', 2:'Sphere shape (box hitbox)', 3:'Cone shape (box hitbox)', 4:'Wedge: a real slope you can walk up', 5:'Stairs: real steps you can walk up', 10:'Spawn Point: players start here', 11:'Checkpoint: touch it to save your spot', 12:'Bounce Pad: launches players high', 13:'Speed Pad: gives a speed burst', 14:'Ice: slippery floor', 15:'Glass: see-through but solid', 16:'Neon: glows', 17:'Light: shines on nearby parts', 18:'Moving Platform: slides side to side', 19:'Vanishing Block: falls away after you step on it', 20:'Finish: reach it to win', 21:'Script: does something when a player touches it', 22:'Teleporter: touch it to jump to another teleporter with the same Link ID', 23:'Door: Link ID 0 opens when you walk up. Link ID 1-99 opens when a Button with the same ID is pressed', 24:'Button: opens Doors with the same Link ID', 35:'Car: walk up and press E to drive it. W/S gas and brake, A/D steer, Space handbrake, E to get out. The brick color is the car color', 25:'Text Sign: shows your text', 26:'Decal: shows an emoji (walk-through)', 27:'Music Zone: plays a tune while you are inside it', 28:'Sound Button: plays a sound when touched', 29:'Water: players can swim in it', 30:'Grass tile', 31:'Sand tile', 32:'Snow tile', 33:'Patrol Enemy: walks back and forth. Jump on its head to beat it', 34:'Chaser Enemy: chases nearby players. Jump on its head to beat it'};
-  const TYPE_SIZE = {4:[8, 4, 6], 5:[6, 4, 6], 21:[4, .3, 4], 22:[4, .3, 4], 23:[6, 8, 1], 24:[2, .3, 2], 25:[8, 4, .5], 26:[4, 4, .2], 27:[14, 8, 14], 28:[2, .3, 2], 29:[8, 3, 8], 33:[2, 4, 2], 34:[2, 4, 2]};
+  const PT_DESC = {36:'Conveyor Belt: carries players along in the direction you pick', 37:'Ladder: walk into it and hold Space to climb up, or S / back to climb down', 38:'Wind Fan: blows players up into the air while they stand in the column', 39:'Tree: decoration you can walk through', 40:'Campfire: glowing decoration you can walk through', 0:'Normal brick', 1:'Cylinder shape (box hitbox)', 2:'Sphere shape (box hitbox)', 3:'Cone shape (box hitbox)', 4:'Wedge: a real slope you can walk up', 5:'Stairs: real steps you can walk up', 10:'Spawn Point: players start here', 11:'Checkpoint: touch it to save your spot', 12:'Bounce Pad: launches players high', 13:'Speed Pad: gives a speed burst', 14:'Ice: slippery floor', 15:'Glass: see-through but solid', 16:'Neon: glows', 17:'Light: shines on nearby parts', 18:'Moving Platform: slides side to side', 19:'Vanishing Block: falls away after you step on it', 20:'Finish: reach it to win', 21:'Script: does something when a player touches it', 22:'Teleporter: touch it to jump to another teleporter with the same Link ID', 23:'Door: Link ID 0 opens when you walk up. Link ID 1-99 opens when a Button with the same ID is pressed', 24:'Button: opens Doors with the same Link ID', 35:'Car: walk up and press E to drive it. W/S gas and brake, A/D steer, Space handbrake, E to get out. The brick color is the car color', 25:'Text Sign: shows your text', 26:'Decal: shows an emoji (walk-through)', 27:'Music Zone: plays a tune while you are inside it', 28:'Sound Button: plays a sound when touched', 29:'Water: players can swim in it', 30:'Grass tile', 31:'Sand tile', 32:'Snow tile', 33:'Patrol Enemy: walks back and forth. Jump on its head to beat it', 34:'Chaser Enemy: chases nearby players. Jump on its head to beat it'};
+  const TYPE_SIZE = {36:[8, 1, 4], 37:[2, 10, .5], 38:[6, 14, 6], 39:[6, 9, 6], 40:[3, 2.5, 3], 4:[8, 4, 6], 5:[6, 4, 6], 21:[4, .3, 4], 22:[4, .3, 4], 23:[6, 8, 1], 24:[2, .3, 2], 25:[8, 4, .5], 26:[4, 4, .2], 27:[14, 8, 14], 28:[2, .3, 2], 29:[8, 3, 8], 33:[2, 4, 2], 34:[2, 4, 2]};
   const TYPE_DEF = {22:[1], 24:[1], 28:[1], 21:[1, 'Hello!'], 25:[0, 'Hello!'], 26:[0, '😀']};
   const TERRAIN = {30:'#5fae45', 31:'#e3cf91', 32:'#f4f8fb'}, TERRAIN_T = [29, 30, 31, 32];
   const SCRIPT_ACTS = [[1, 'Show a message'], [2, 'Give points'], [3, 'Heal'], [4, 'Launch up'], [5, 'Knock out (reset)'], [6, 'Win the game'], [7, 'Play a sound'], [8, 'Send to spawn']];
@@ -2169,7 +2223,7 @@ const Engine = (function(){
     let kind = live && cs ? (b[6] === 1 ? 'kill' : b[6] === 0 ? 'goal' : 'solid') : 'solid';
     if(live){ if(t === 11) kind = 'cp'; else if(t === 12) kind = 'bounce'; else if(t === 13) kind = 'speed'; else if(t === 14) kind = 'ice'; else if(t === 20) kind = 'goal'; else if(t === 18) kind = 'move'; else if(t === 19) kind = 'vanish'; }
     const glow = t === 16 || t === 17 || t === 13 || t === 12 || t === 11 || t === 21 || t === 22 || t === 28;
-    const none = t === 26 || t === 27 || t === 29 || t === 33 || t === 34 || t === 35;
+    const none = t === 37 || t === 38 || t === 39 || t === 40 || t === 26 || t === 27 || t === 29 || t === 33 || t === 34 || t === 35;
     const p = makePart({x:b[0], y:b[1], z:b[2], w:b[3], h:b[4], d:b[5], color:new THREE.Color(col), kind:kind === 'move' || kind === 'vanish' ? 'solid' : kind, studs:t === 0, emissive:glow ? col : undefined}); p.mesh.userData.brick = b; p.brick = b; p.kind = kind; p.t = t; G.pm.set(b, p);
     const m = p.mesh, mat = p.mats[0], reg = (list, o) => { list.push(o); (p.lists = p.lists || []).push([list, o]); return o; };
     if(t === 14){ mat.color.set('#bfe8f5'); }
@@ -2197,6 +2251,31 @@ const Engine = (function(){
     }
     if(t === 27){ mat.transparent = true; mat.opacity = .22; mat.color.set('#b04adf'); m.castShadow = false; p.kind = 'none'; if(live){ m.visible = false; reg(G.zones, {p, idx:((bpar(b) % TRACKS.length) + TRACKS.length) % TRACKS.length}); } return p; }
     if(t === 29){ mat.transparent = true; mat.opacity = .55; mat.color.set('#2f8fe8'); p.mats[1].transparent = true; p.mats[1].opacity = .55; p.mats[1].color.set('#2f8fe8'); m.castShadow = false; p.kind = 'none'; if(live) reg(G.waters, {p}); return p; }
+    if(t === 36){
+      const dir = ((b[9] | 0) % 4 + 4) % 4; p.belt = {dx:[1, 0, -1, 0][dir], dz:[0, 1, 0, -1][dir]}; mat.color.set('#3b3f46'); p.mats.forEach(x => x.color.set('#3b3f46'));
+      const ar = new THREE.MeshBasicMaterial({color:0xffc400}); for(let i = 0; i < 4; i++){ const a1 = new THREE.Mesh(dir % 2 ? new THREE.BoxGeometry(.8, 1.02, .08) : new THREE.BoxGeometry(.08, 1.02, .8), ar); if(dir % 2) a1.position.set(0, 0, -.375 + i * .25); else a1.position.set(-.375 + i * .25, 0, 0); m.add(a1); }
+      m.rotation.y = [0, -Math.PI / 2, Math.PI, Math.PI / 2][dir] * 0; p.arrow = dir;
+    }
+    if(t === 37){
+      m.geometry.dispose(); m.geometry = new THREE.BoxGeometry(1, 1, .12); const wood = new THREE.MeshLambertMaterial({color:'#9a6a3a'}); m.material = wood; p.mats = [wood, wood];
+      for(let i = 0; i < 9; i++){ const r = new THREE.Mesh(new THREE.BoxGeometry(.92, .035, .5), wood); r.position.set(0, -.45 + i * .11, 0); m.add(r); }
+      m.castShadow = false; p.kind = 'none'; if(live) reg(G.fx, {p, t:37}); return p;
+    }
+    if(t === 38){
+      mat.transparent = true; mat.opacity = .16; mat.color.set('#bdeeff'); p.mats.forEach(x => { x.transparent = true; x.opacity = .16; x.color.set('#bdeeff'); }); m.castShadow = false; p.kind = 'none';
+      const fan = new THREE.Mesh(new THREE.BoxGeometry(.9, .012, .12), new THREE.MeshLambertMaterial({color:'#4a5058'})); fan.position.y = -.5; m.add(fan); const fan2 = fan.clone(); fan2.rotation.y = Math.PI / 2; m.add(fan2); p.fanM = [fan, fan2];
+      if(live) reg(G.fx, {p, t:38}); return p;
+    }
+    if(t === 39){
+      m.geometry.dispose(); const cg = new THREE.ConeGeometry(.5, .78, 10); cg.translate(0, .11, 0); m.geometry = cg; const lm = new THREE.MeshLambertMaterial({color:'#2f8a3e'}); m.material = lm; p.mats = [lm, lm];
+      const tr = new THREE.Mesh(new THREE.BoxGeometry(.14, .24, .14), new THREE.MeshLambertMaterial({color:'#6b4423'})); tr.position.y = -.38; m.add(tr); const top = new THREE.Mesh(new THREE.ConeGeometry(.36, .5, 10), lm); top.position.y = .28; m.add(top);
+      p.kind = 'none'; return p;
+    }
+    if(t === 40){
+      m.geometry.dispose(); m.geometry = new THREE.BoxGeometry(1, .22, 1); const lg = new THREE.MeshLambertMaterial({color:'#5a3a1e'}); m.material = lg; p.mats = [lg, lg]; m.scale.set(b[3], b[4], b[5]);
+      const fm = new THREE.MeshBasicMaterial({color:0xff7a1a}), f1 = new THREE.Mesh(new THREE.ConeGeometry(.36, 1.5, 8), fm), f2 = new THREE.Mesh(new THREE.ConeGeometry(.22, 1.1, 8), new THREE.MeshBasicMaterial({color:0xffd23c})); f1.position.y = .75; f2.position.y = .65; m.add(f1); m.add(f2); p.flames = [f1, f2];
+      p.kind = 'none'; return p;
+    }
     if(t === 35){
       p.kind = 'none'; mat.transparent = true; mat.opacity = live ? 0 : .22; m.castShadow = false; if(live) m.visible = false;
       const cm = mkCar(parseInt(String(col).replace('#', ''), 16) || 0xc4281c), dir = ((b[9] | 0) % 4 + 4) % 4, ang = [Math.PI / 2, 0, -Math.PI / 2, Math.PI][dir], gy = b[1] - b[4] / 2;
@@ -2476,7 +2555,7 @@ const Engine = (function(){
     }
     const t = b[7] | 0, beh = t ? PT_DESC[t] : b[6] === 1 ? 'Lava: kills players' : b[6] === 0 ? 'Finish: reach it to win' : 'Normal brick';
     let extra = '';
-    if(t === 4 || t === 5 || t === 35) extra = '<label class="pr"><span>' + (t === 35 ? 'Facing' : 'Rises') + '</span><select data-q="par">' + DIRN.map((n, i) => '<option value="' + i + '"' + (i === (bpar(b) % 4) ? ' selected' : '') + '>' + n + '</option>').join('') + '</select></label>';
+    if(t === 4 || t === 5 || t === 35 || t === 36) extra = '<label class="pr"><span>' + (t === 35 ? 'Facing' : t === 36 ? 'Moves' : 'Rises') + '</span><select data-q="par">' + DIRN.map((n, i) => '<option value="' + i + '"' + (i === (bpar(b) % 4) ? ' selected' : '') + '>' + n + '</option>').join('') + '</select></label>';
     else if(t === 22 || t === 24) extra = '<label class="pr"><span>Link ID</span><input type="number" min="0" max="99" step="1" data-q="par" value="' + bpar(b) + '"></label>';
     else if(t === 23) extra = '<label class="pr"><span>Link ID</span><input type="number" min="0" max="99" step="1" data-q="par" value="' + bpar(b) + '"></label>';
     else if(t === 21) extra = '<label class="pr"><span>Action</span><select data-q="par">' + SCRIPT_ACTS.map(a => '<option value="' + a[0] + '"' + (a[0] === bpar(b) ? ' selected' : '') + '>' + a[1] + '</option>').join('') + '</select></label><label class="pr"><span>Text / amount</span><input type="text" maxlength="60" data-q="txt" value="' + esc(btxt(b)) + '"></label><p class="sh">Message: the text. Points: a number 1-100 (points are for fun, not tokens). Sound: pick from the Sound Button list.</p>';
@@ -2907,6 +2986,7 @@ const Engine = (function(){
     const T = Date.now() / 1000; if(G.R) rStep(dt); if(G.td) tdStep(dt); if(G.lr) lrStep(dt); if(G.zm) zmStep(dt); if(G.hs) hsStep(dt); if(G.gf) golfStep(dt); if(G.ty) tyStep(dt); if(G.ctf) ctfStep(dt); if(G.co) coWorld(dt); if(G.botOn) botStep(dt);
     G.movers.forEach(m => { const s = Math.sin(T * m.spd + m.ph) * m.amp, nx = m.bx + (m.ax === 'x' ? s : 0), ny = m.by + (m.ax === 'y' ? s : 0), nz = m.bz + (m.ax === 'z' ? s : 0); m.dx = nx - m.cx; m.dy = ny - m.cy; m.dz = nz - m.cz; m.cx = nx; m.cy = ny; m.cz = nz; m.mesh.position.set(nx, ny, nz); bounds(m); });
     G.spinners.forEach(s => { s.ang = s.w * T; s.group.rotation.y = s.ang; });
+    if(G.fx && G.fx.length) G.fx.forEach(f => { if(f.p.fanM) f.p.fanM.forEach(x => { x.rotation.y += dt * 14; }); });
     G.vanishers.forEach(v => {
       if(v.vs === 'warn'){ v.t += dt; const o = (Math.floor(v.t * 14) % 2) ? .45 : 1; v.mats.forEach(m => m.opacity = o); if(v.t >= v.delay){ v.vs = 'gone'; v.t = 0; v.active = false; v.mesh.visible = false; } }
       else if(v.vs === 'gone'){ v.t += dt; if(v.t >= 2.6 && !G.ents.some(e => !e.dead && hitE(e, v))){ v.vs = 'idle'; v.active = true; v.mesh.visible = true; v.mats.forEach(m => m.opacity = 1); } }
@@ -2927,6 +3007,10 @@ const Engine = (function(){
     let speed = WALK, gm = 1; if(P.tool === 'speed') speed = 30; if(P.tool === 'grav') gm = .38; if(P.boost > 0){ speed = Math.max(speed, 26); P.boost -= dt; }
     const jump = (!typing && G.keys.has('Space')) || G.jumpBtn;
     if(G.waters && G.waters.length){ const sw = G.waters.some(w => P.x > w.p.minx && P.x < w.p.maxx && P.z > w.p.minz && P.z < w.p.maxz && P.y + 2.5 > w.p.miny && P.y + 1.5 < w.p.maxy); if(sw){ speed *= .62; gm = .22; if(P.vy < -9) P.vy = -9; if(jump) P.vy = Math.max(P.vy, 14); if(!G.wasSw) sfx.land(); } G.wasSw = sw; }
+    if(G.fx && G.fx.length){ let lad = false, fan = false; G.fx.forEach(f => { const p = f.p; if(f.t === 37){ if(P.x > p.minx - .9 && P.x < p.maxx + .9 && P.z > p.minz - .9 && P.z < p.maxz + .9 && P.y + 2.5 > p.miny && P.y < p.maxy + .2) lad = true; } else if(P.x > p.minx && P.x < p.maxx && P.z > p.minz && P.z < p.maxz && P.y + 2 > p.miny && P.y < p.maxy) fan = true; });
+      if(lad && !G.fly){ gm = 0; if(jump) P.vy = 15; else if(!typing && (G.keys.has('KeyS') || G.keys.has('ArrowDown'))) P.vy = -13; else P.vy = 0; P.grounded = false; }
+      if(fan && !G.fly){ gm = .12; P.vy = Math.min(24, P.vy + 90 * dt); P.grounded = false; P.ground = null; } }
+    if(P.ground && P.ground.belt && !G.fly){ const bl = P.ground.belt; moveEnt(P, 'x', bl.dx * 13 * dt); moveEnt(P, 'z', bl.dz * 13 * dt); }
     const wasG = P.grounded, vy0 = P.vy, pg0 = P.ground;
     if(P.tool === 'balloon' && P.vy < -12) gm = .15;
     if(G.fly){ const up = (!typing && (G.keys.has('Space') || G.jumpBtn)) ? 1 : 0, dn = (!typing && (G.keys.has('KeyC') || G.keys.has('ControlLeft'))) ? 1 : 0;
@@ -3171,7 +3255,7 @@ const Engine = (function(){
     ensureAudio();
     envDefaultsReset(); const game = opts.game; abort = new AbortController(); const sig = {signal:abort.signal};
     { const oR = opts.onReward, oE = opts.onEvent; if(oR && !oR.__g) opts.onReward = Object.assign((...a) => { if(G && G.flew) return; return oR(...a); }, {__g:1}); if(oE && !oE.__g) opts.onEvent = Object.assign((...a) => { if(G && G.flew) return; return oE(...a); }, {__g:1}); }
-    G = {opts, game, state:'intro', T:0, tR:0, acc:0, lastSec:-1, colliders:[], killers:[], movers:[], vanishers:[], trigs:[], doors:[], npcs:[], waters:[], cars:[], zones:[], doorT:{}, tpCool:0, zoneIdx:-2, bgm:-1, spinners:[], pads:[], debris:[], ents:[], bots:[], keys:new Set(), typing:false, jumpBtn:false, joy:{id:null, vx:0, vy:0, ox:0, oy:0}, look:{id:null, x:0, y:0, sx:0, sy:0}, yaw:0, pitch:.38, zoom:game.kind === 'studio' ? 40 : 16, camDist:80, cf:{x:0, y:8, z:-40}, camBlend:0, sound:true, music:-1, heard:-1, mt:0, won:false, checkpoint:null, ray:new THREE.Raycaster()};
+    G = {opts, game, state:'intro', T:0, tR:0, acc:0, lastSec:-1, colliders:[], killers:[], movers:[], vanishers:[], trigs:[], doors:[], npcs:[], waters:[], fx:[], cars:[], zones:[], doorT:{}, tpCool:0, zoneIdx:-2, bgm:-1, spinners:[], pads:[], debris:[], ents:[], bots:[], keys:new Set(), typing:false, jumpBtn:false, joy:{id:null, vx:0, vy:0, ox:0, oy:0}, look:{id:null, x:0, y:0, sx:0, sy:0}, yaw:0, pitch:.38, zoom:game.kind === 'studio' ? 40 : 16, camDist:80, cf:{x:0, y:8, z:-40}, camBlend:0, sound:true, music:-1, heard:-1, mt:0, won:false, checkpoint:null, ray:new THREE.Raycaster()};
     makeScene(); G.qual = getQual(); applyQual();
     const builder = game.kind === 'obby' && game.gen ? (() => buildGenObby(game.gen)) : ({obby:buildObby, tower:buildTower, arena:buildArena, town:buildTown, studio:buildStudio, custom:buildStudio, coins:buildCoinIsland, restaurant:buildRestaurant, drive:buildDrive, tiledrop:buildTileDrop, maze:buildMaze, lavarise:buildLavaRise, zombie:buildZombie, hideseek:buildHideSeek, golf:buildGolf, tycoon:buildTycoon, ctf:buildCTF, coaster:buildCoaster})[game.kind]; builder();
     const root = document.getElementById('gameRoot'); root.textContent = ''; root.appendChild(canvas); root.insertAdjacentHTML('beforeend', hudHtml(game.kind)); { const tn = document.getElementById('gTopName'); if(tn) tn.textContent = opts.user.name; chatMsg('sys', 'Please type / for a list of commands'); } root.hidden = false; document.body.classList.add('in-game');

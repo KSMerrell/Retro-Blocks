@@ -821,6 +821,8 @@ const GAMES_ALL = [
   desc:'Wave after wave of brick zombies walk in from every side. Click to swing your Linked Sword, run to dodge, and jump on the blocks to catch your breath. Your health slowly comes back when you are not being hit. Every wave you clear earns tokens, and the waves get bigger and faster. Reach wave 5 for the Zombie Slayer badge. Each player fights their own zombies.'},
  {id:19, kind:'hideseek', name:'Hide and Seek', creator:'Retro Blox', color:['#c4281c','#3d1a14'], max:20, badge:'seeker',
   desc:'Three red seekers roam a little town. Hide behind the houses or sneak inside a bush so they cannot see you. They count to 12 before they start looking, then hunt for 80 seconds. If a seeker touches you, you are out until the next round. Stay hidden to the end for 6 tokens. Rounds start together for everyone in the server.'},
+ {id:39, kind:'tag', name:'Tag', creator:'Retro Blox', color:['#e8761c','#3d1a14'], max:16, badge:'seeker',
+  desc:'One player is IT. Tag someone by touching them and they become IT. You cannot tag the player who just tagged you for a few seconds. Rounds last 90 seconds and start together for everyone in the server. If you are not IT when the round ends and at least one other player is here, you earn 2 tokens.'},
  {id:20, kind:'golf', name:'Mini-Golf', creator:'Retro Blox', color:['#2f7a3a','#12351a'], max:12, badge:'golf',
   desc:'Six brick mini-golf holes with bumpers and walls. Walk up behind your ball, hold F (or press the HIT button on a phone), then let go to putt it toward the flag. A bar shows how hard you will hit. Beat par for the most tokens, and set your best score on the leaderboard. Everyone plays their own ball.'},
  {id:21, kind:'tycoon', name:'Brick Tycoon', creator:'Retro Blox', color:['#c79a00','#3b2b00'], max:12,
@@ -892,6 +894,7 @@ function shirtTex(item){
     else if(s.p === 'pizza'){ g.fillStyle = '#e8a33c'; g.beginPath(); g.moveTo(24, 34); g.lineTo(104, 34); g.lineTo(64, 108); g.closePath(); g.fill(); g.fillStyle = s.c2; [[52, 50], [76, 52], [64, 72], [60, 90]].forEach(p => { g.beginPath(); g.arc(p[0], p[1], 6, 0, 6.3); g.fill(); }); }
     else if(s.p === 'camo'){ const r = rng(item.id); for(let i = 0; i < 28; i++){ g.fillStyle = r() < .5 ? s.c2 : '#8a9a5b'; g.beginPath(); g.ellipse(r() * N, r() * N, 10 + r() * 16, 8 + r() * 12, r() * 3, 0, 6.3); g.fill(); } }
     else if(s.p === 'galaxy'){ const r = rng(item.id); const gr = g.createRadialGradient(64, 60, 4, 64, 60, 80); gr.addColorStop(0, 'rgba(224,88,154,.8)'); gr.addColorStop(1, 'rgba(29,23,71,0)'); g.fillStyle = gr; g.fillRect(0, 0, N, N); g.fillStyle = '#fff'; for(let i = 0; i < 40; i++) g.fillRect(r() * N, r() * N, 2, 2); g.fillStyle = '#f5cd30'; g.beginPath(); g.arc(90, 40, 8, 0, 6.3); g.fill(); }
+    if(s.p !== 'img' && s.p !== 'guest'){ const u = N / 128; g.fillStyle = 'rgba(0,0,0,.16)'; g.fillRect(0, N - 7 * u, N, 7 * u); g.fillStyle = 'rgba(0,0,0,.28)'; g.beginPath(); g.moveTo(40 * u, 0); g.lineTo(88 * u, 0); g.lineTo(64 * u, 16 * u); g.closePath(); g.fill(); g.fillStyle = 'rgba(255,255,255,.1)'; g.fillRect(0, 0, 3 * u, N); g.fillStyle = 'rgba(0,0,0,.1)'; g.fillRect(N - 3 * u, 0, 3 * u, N); g.fillStyle = 'rgba(0,0,0,.05)'; for(let y = 20 * u; y < N - 10 * u; y += 22 * u) g.fillRect(0, y, N, 2 * u); }
   });
 }
 const _M = c => new THREE.MeshLambertMaterial({color:c});
@@ -1000,6 +1003,11 @@ function buildAvatar(cfg){
   function limb(w, h, d, color, px, py){ const p = new THREE.Group(); p.position.set(px, py, 0); const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), _M(color)); m.position.y = -h / 2; m.castShadow = true; p.add(m); A.group.add(p); return p; }
   A.armL = limb(1, 2, 1, sleeve || c.la, -1.5, 4); A.armR = limb(1, 2, 1, sleeve || c.ra, 1.5, 4);
   A.legL = limb(1, 2, 1, legc || c.ll, -.5, 2); A.legR = limb(1, 2, 1, legc || c.rl, .5, 2);
+  const shade = (col, f) => new THREE.Color(col).multiplyScalar(f);
+  if(shirt && shirt.s.p !== 'img'){ [A.armL, A.armR].forEach(arm => { const cf = new THREE.Mesh(new THREE.BoxGeometry(1.03, .22, 1.03), _M(shade(shirt.s.c1, .72))); cf.position.y = -1.7; arm.add(cf); const sh1 = new THREE.Mesh(new THREE.BoxGeometry(1.03, .14, 1.03), _M(shade(shirt.s.c1, .85))); sh1.position.y = -.1; arm.add(sh1); }); }
+  if(pants && pants.s.c){ const pc = pants.s.c;
+    const belt = new THREE.Mesh(new THREE.BoxGeometry(2.04, .24, 1.04), _M(shade(pc, .62))); belt.position.y = 2.1; A.group.add(belt); const bk = new THREE.Mesh(new THREE.BoxGeometry(.3, .2, .06), _M('#d9c26a')); bk.position.set(0, 2.1, .54); A.group.add(bk);
+    [A.legL, A.legR].forEach((leg, i) => { const s1 = i ? 1 : -1; const cuff = new THREE.Mesh(new THREE.BoxGeometry(1.04, .26, 1.04), _M(shade(pc, .75))); cuff.position.y = -1.55; leg.add(cuff); const shoe = new THREE.Mesh(new THREE.BoxGeometry(1.06, .34, 1.28), _M('#26262c')); shoe.position.set(0, -1.83, .1); leg.add(shoe); const pk = new THREE.Mesh(new THREE.BoxGeometry(.52, .48, .05), _M(shade(pc, .82))); pk.position.set(s1 * .12, -.45, .53); leg.add(pk); const st = new THREE.Mesh(new THREE.BoxGeometry(.04, 1.5, 1.05), _M(shade(pc, .7))); st.position.set(s1 * -.5 + s1 * .0, -.95, 0); leg.add(st); }); }
   (cfg.hats || []).forEach(id => { const it = ITEM_BY_ID[id]; if(it) A.group.add(buildHat(it, A)); });
   if(cfg.gear && ITEM_BY_ID[cfg.gear]){ const it = ITEM_BY_ID[cfg.gear]; A.gearItem = it; A.gearObj = buildGear(it, A); A.gearObj.position.set(0, -1.85, 0); A.armR.add(A.gearObj); }
   const sc = cfg.scale; if(sc){ const cl = v => Math.max(.85, Math.min(1.15, +v || 1)); A.group.scale.set(cl(sc.w), cl(sc.h), cl(sc.w)); }
@@ -1083,6 +1091,7 @@ function gameThumb(game, w, h){
   else if(game.kind === 'maze'){ g.strokeStyle = '#fff'; g.lineWidth = Math.max(3, u * .35); g.beginPath(); for(let i = 0; i < 5; i++){ g.moveTo(w * (.1 + i * .17), h * .98); g.lineTo(w * (.1 + i * .17), h * (.62 + (i % 2) * .14)); } g.moveTo(w * .1, h * .8); g.lineTo(w * .45, h * .8); g.moveTo(w * .55, h * .7); g.lineTo(w * .9, h * .7); g.stroke(); g.fillStyle = '#f5cd30'; g.fillRect(w * .78, h * .56, u * 1.2, u * 1.2); }
   else if(game.kind === 'lavarise'){ g.fillStyle = '#ff6a00'; g.fillRect(0, h * .78, w, h * .22); g.fillStyle = '#ffd23c'; for(let i = 0; i < 4; i++) g.fillRect(w * (.08 + i * .24), h * .84, u * 1.2, u * .35); for(let i = 0; i < 5; i++) brick(w * (.1 + i * .15), h * (.7 - i * .11), u * 1.6, u * .5, cols[(i + 2) % 7]); }
   else if(game.kind === 'zombie'){ for(let i = 0; i < 3; i++){ const zx = w * (.16 + i * .28), zy = h * .66; g.fillStyle = '#2b3a67'; g.fillRect(zx, zy + u * 1.1, u * 1.2, u * 1.1); g.fillStyle = '#3f7f3f'; g.fillRect(zx - u * .1, zy - u * .2, u * 1.4, u * 1.4); g.fillStyle = '#6fae55'; g.fillRect(zx, zy - u * 1.1, u * 1.2, u * 1); g.fillRect(zx - u * .8, zy + u * .1, u * .9, u * .4); g.fillRect(zx + u * 1.1, zy + u * .1, u * .9, u * .4); } }
+  else if(game.kind === 'tag'){ g.fillStyle = '#e8761c'; g.fillRect(w * .3, h * .45, u * 2.4, u * 3.4); g.fillStyle = '#fff'; g.fillRect(w * .55, h * .5, u * 2, u * 3); g.fillStyle = '#c4281c'; g.beginPath(); g.moveTo(w * .36, h * .3); g.lineTo(w * .42, h * .4); g.lineTo(w * .3, h * .4); g.closePath(); g.fill(); }
   else if(game.kind === 'hideseek'){ for(let i = 0; i < 3; i++){ g.fillStyle = '#2e8b3d'; g.fillRect(w * (.1 + i * .3), h * .62, u * 2.2, u * 1.6); } g.fillStyle = '#fff'; g.fillRect(w * .66, h * .7, u * .5, u * .4); g.fillRect(w * .72, h * .7, u * .5, u * .4); g.fillStyle = '#000'; g.fillRect(w * .68, h * .72, u * .22, u * .22); g.fillRect(w * .74, h * .72, u * .22, u * .22); }
   else if(game.kind === 'golf'){ g.fillStyle = '#4fbf5f'; g.fillRect(w * .1, h * .64, w * .8, h * .3); g.fillStyle = '#0b0b0b'; g.beginPath(); g.ellipse(w * .72, h * .8, u * .7, u * .28, 0, 0, 6.3); g.fill(); g.fillStyle = '#fff'; g.fillRect(w * .715, h * .4, u * .12, h * .4); g.fillStyle = '#e0402a'; g.fillRect(w * .73, h * .4, u * .9, u * .55); g.fillStyle = '#fff'; g.beginPath(); g.arc(w * .28, h * .82, u * .5, 0, 6.3); g.fill(); }
   else if(game.kind === 'tycoon'){ for(let i = 0; i < 4; i++){ g.fillStyle = '#a67c00'; g.beginPath(); g.ellipse(w * .5, h * (.86 - i * .1), u * 1.6, u * .5, 0, 0, 6.3); g.fill(); g.fillStyle = '#f5cd30'; g.beginPath(); g.ellipse(w * .5, h * (.83 - i * .1), u * 1.6, u * .5, 0, 0, 6.3); g.fill(); } g.fillStyle = '#287f47'; g.fillRect(w * .1, h * .62, u * 1.4, u * 1.4); g.fillStyle = '#c4281c'; g.fillRect(w * .75, h * .62, u * 1.4, u * 1.4); }
@@ -1301,7 +1310,7 @@ const Engine = (function(){
     {n:'Sunny Plaza', file:'/music/sunny-plaza.mp3'}, {n:'Brick Hill Groove', file:'/music/brick-hill-groove.mp3'}, {n:'Hero Run', file:'/music/hero-run.mp3'},
     {n:'Blocky Boss', file:'/music/blocky-boss.mp3'}, {n:'Night Lobby', file:'/music/night-lobby.mp3'}
   ];
-  const DEFAULT_BGM = {obby:6, tower:6, lavarise:6, tiledrop:5, maze:8, coins:4, town:4, tycoon:4, restaurant:4, coaster:4, golf:4, drive:7, zombie:7, ctf:7, arena:7, hideseek:5};
+  const DEFAULT_BGM = {obby:6, tower:6, lavarise:6, tiledrop:5, maze:8, coins:4, town:4, tycoon:4, restaurant:4, coaster:4, golf:4, drive:7, zombie:7, ctf:7, arena:7, hideseek:5, tag:5};
   let M = null, noiseBuf = null;
   const mfreq = m => 440 * Math.pow(2, (m - 69) / 12);
   function mv(f, t0, dur, type, vol, cut){
@@ -1948,13 +1957,40 @@ const Engine = (function(){
     G.zm = {wave:0, mobs:[], left:0, next:3, gap:0, dead:false, kills:0, clear:false};
     G.statCols = ['Wave']; G.mainStat = 'stage'; G.sunTarget = [0, 0, 0]; G.title = {a:'Zombie Survival', b:'Swing your sword (click) to fight off the waves. Jump on the blocks to stay safe!'}; G.titleView = [0, 14, 30]; G.botHomes = () => [];
   }
+  function allPlayers(){ const a = []; if(!G.P.dead) a.push(G.P); Object.keys(G.remotes || {}).forEach(k => { const r = G.remotes[k]; if(r && !r.dead) a.push(r); }); return a; }
+  function zmShared(dt){
+    const zm = G.zm, P = G.P, SW = 45, now = Date.now() / 1000, W = Math.floor(now / SW), t = now - W * SW, wave = (W % 30) + 1, sh = zm.sh = zm.sh || {W:-1, spawned:0, mobs:new Map(), hits:{}, died:false};
+    if(!sh.netHook){ sh.netHook = true; G.net.room.on('zh', m => { if(m.isMe) return; const id = (m.data || {}).id; if(typeof id !== 'string') return; const mb = sh.mobs.get(id); if(mb){ if(mb.dead) return; mb.hp--; mb.flash = .18; if(mb.hp <= 0){ mb.dead = true; G.scene.remove(mb.g); } } else sh.hits[id] = (sh.hits[id] || 0) + 1; }); }
+    if(P.dead){ sh.died = true; return; }
+    if(P.hp < P.max && G.T - P.lastHurt > 5){ P.hp = Math.min(P.max, P.hp + 8 * dt); updateHP(); }
+    if(sh.W !== W){
+      if(sh.W >= 0 && !sh.died && G.state === 'play'){ const pw = ((sh.W % 30) + 1), rw = Math.min(6, 1 + pw); G.opts.onReward && G.opts.onReward('tokens', rw); G.score = Math.max(G.score || 0, pw); G.opts.onEvent && G.opts.onEvent('wave', pw); toast('Wave ' + pw + ' survived!', '+' + rw + ' tokens'); sfx.win(); }
+      sh.W = W; sh.spawned = 0; sh.died = false; sh.mobs.forEach(mb => G.scene.remove(mb.g)); sh.mobs.clear(); sh.hits = {}; zm.wave = wave; P.stats.stage = wave; updateBoard(); if(G.state === 'play'){ toast('Wave ' + wave, (4 + wave * 3) + ' zombies are coming! Everyone fights the same ones.'); sfx.check(); }
+    }
+    const total = 4 + wave * 3, gap = Math.max(.35, .9 - wave * .04);
+    while(sh.spawned < total && t >= sh.spawned * gap){
+      const k = sh.spawned++, id = W + '_' + k, r = rng(W * 7919 + k * 104729), a = r() * 6.283, hp = 2 + (wave >= 4 ? 1 : 0) + (wave >= 9 ? 1 : 0) - (sh.hits[id] || 0);
+      if(hp <= 0) continue; const g = mkMob(0x3f7f3f, 0x6fae55, true); G.scene.add(g); sh.mobs.set(id, {id, g, x:Math.cos(a) * 58, z:Math.sin(a) * 58, y:.05, hp, spd:5.5 + Math.min(3.5, wave * .35), face:0, cd:0, flash:0, dead:false});
+    }
+    const pl = allPlayers();
+    sh.mobs.forEach(m => {
+      if(m.dead) return; let tg = null, td = 1e9; pl.forEach(p => { const d = Math.hypot(p.x - m.x, p.z - m.z); if(d < td){ td = d; tg = p; } });
+      if(tg){ const dx = tg.x - m.x, dz = tg.z - m.z, d = Math.hypot(dx, dz) || 1; if(d > 1.8){ m.x += dx / d * m.spd * dt; m.z += dz / d * m.spd * dt; m.face = Math.atan2(dx, dz); } }
+      m.cd -= dt; if(m.flash > 0) m.flash -= dt;
+      const dx2 = P.x - m.x, dz2 = P.z - m.z, d2 = Math.hypot(dx2, dz2) || 1;
+      if(d2 < 2.6 && Math.abs(P.y - m.y) < 4.2 && m.cd <= 0 && P.ff <= 0){ m.cd = 1; damage(P, 12, null, dx2 / d2, dz2 / d2); }
+      m.g.position.set(m.x, m.y + Math.abs(Math.sin(G.T * 8 + m.spd)) * .2, m.z); m.g.rotation.y = m.face; m.g.scale.set(1, m.flash > 0 ? 1.12 : 1, 1);
+    });
+  }
   function zmHit(){
     const P = G.P, zm = G.zm, fx = Math.sin(P.face), fz = Math.cos(P.face); let any = false;
+    if(G.net && zm.sh){ zm.sh.mobs.forEach(m => { if(m.dead) return; const dx = m.x - P.x, dz = m.z - P.z, d = Math.hypot(dx, dz); if(d < 7.5 && Math.abs(P.y - m.y) < 5 && (dx * fx + dz * fz) / (d || 1) > .1){ m.hp--; m.x += dx / (d || 1) * 3; m.z += dz / (d || 1) * 3; m.flash = .18; any = true; G.net.room.emit('zh', {id:m.id}).catch(() => {}); if(m.hp <= 0){ m.dead = true; G.scene.remove(m.g); zm.kills++; if(zm.kills % 5 === 0){ G.opts.onReward && G.opts.onReward('tokens', 1); toast('Zombie hunter!', '+1 token'); sfx.coin(); } } } }); if(any) sfx.hit(); return; }
     zm.mobs.forEach(m => { if(m.dead) return; const dx = m.x - P.x, dz = m.z - P.z, d = Math.hypot(dx, dz); if(d < 7.5 && Math.abs(P.y - m.y) < 5 && (dx * fx + dz * fz) / (d || 1) > .1){ m.hp--; m.x += dx / (d || 1) * 3; m.z += dz / (d || 1) * 3; m.flash = .18; any = true; if(m.hp <= 0){ m.dead = true; G.scene.remove(m.g); zm.kills++; if(zm.kills % 5 === 0){ G.opts.onReward && G.opts.onReward('tokens', 1); toast('Zombie hunter!', '+1 token'); sfx.coin(); } } } });
     if(any) sfx.hit();
   }
   function zmStep(dt){
     const zm = G.zm, P = G.P; if(G.state !== 'play') return;
+    if(G.net){ zmShared(dt); return; }
     if(P.dead){ if(!zm.dead){ zm.dead = true; zm.mobs.forEach(m => G.scene.remove(m.g)); zm.mobs = []; zm.left = 0; zm.wave = Math.max(0, zm.wave - 1); P.stats.stage = zm.wave; zm.next = 6; updateBoard(); } return; }
     if(zm.dead){ zm.dead = false; zm.next = 4; }
     if(P.hp < P.max && G.T - P.lastHurt > 5){ P.hp = Math.min(P.max, P.hp + 8 * dt); updateHP(); }
@@ -1984,6 +2020,29 @@ const Engine = (function(){
     [[-64, -64], [64, -64], [-64, 64]].forEach(c => { const g = mkMob(0xc4281c, 0xe0b090, false); g.position.set(c[0], .05, c[1]); G.hs.seekers.push({g, x:c[0], z:c[1], y:.05, hx:c[0], hz:c[1], tx:c[0], tz:c[1], chase:0, face:0, wait:0}); });
     G.statCols = ['Secs']; G.mainStat = 'stage'; G.sunTarget = [0, 0, 0]; G.title = {a:'Hide and Seek', b:'Hide behind houses or inside bushes. Do not let the red seekers catch you!'}; G.titleView = [0, 16, 50]; G.botHomes = () => [];
   }
+  function buildTag(){
+    buildHideSeek(); G.hs.seekers.forEach(s => G.scene.remove(s.g)); G.hs = null;
+    G.tg = {round:-1, it:null, lastIt:null, imm:0, held:0, hooked:false, tags:0};
+    G.statCols = ['Secs']; G.mainStat = 'stage'; G.title = {a:'Tag', b:'One player is IT. Touch someone to pass it on. Do not be IT when the round ends!'}; G.titleView = [0, 16, 50]; G.botHomes = () => [];
+  }
+  function tagItMark(e, on){ if(!e.A) return; if(!e.itm){ if(!on) return; const m = new THREE.Mesh(new THREE.OctahedronGeometry(.8), new THREE.MeshBasicMaterial({color:0xff2a2a})); m.position.y = 6.9; e.A.group.add(m); e.itm = m; } e.itm.visible = !!on; if(on) e.itm.rotation.y += .05; }
+  function tagStep(dt){
+    const tg = G.tg, P = G.P, now = Date.now() / 1000, DUR = 90, round = Math.floor(now / DUR), t = now - round * DUR;
+    if(!tg.hooked && G.net){ tg.hooked = true; G.net.room.on('tg', m => { const d = m.data || {}; if(typeof d.to !== 'string' || m.isMe) return; tg.tagged = true; tg.lastIt = typeof d.from === 'string' ? d.from : null; tg.lastUntil = G.T + 4; tg.it = d.to; tg.imm = G.T + 1; if(d.to === G.myId){ toast('You are IT!', 'Tag someone!'); sfx.hit(); } }); }
+    const ids = [G.myId].concat(Object.keys(G.remotes).map(k => G.remotes[k].uid).filter(Boolean));
+    if(!tg.hooked2 && G.net){ tg.hooked2 = true; G.net.room.on('tgs', m => { const d = m.data || {}; if(m.isMe || d.r !== tg.round || typeof d.it !== 'string') return; if(tg.it !== d.it){ tg.it = d.it; tg.tagged = true; } }); }
+    if(tg.round !== round){
+      if(tg.round >= 0 && G.state === 'play' && ids.length > 1 && tg.it !== G.myId){ G.opts.onReward && G.opts.onReward('tokens', 2); G.score = (G.score || 0) + 1; G.opts.onEvent && G.opts.onEvent('tagwin', G.score); toast('Round over: you were not IT', '+2 tokens'); sfx.win(); }
+      tg.round = round; tg.tagged = false; tg.lastIt = null; let best = null, bh = 1e12; ids.forEach(u => { const h = hashStr(String(u) + ':' + round); if(h < bh){ bh = h; best = u; } }); tg.it = best;
+      if(G.state === 'play'){ toast(tg.it === G.myId ? 'You are IT!' : 'New round', tg.it === G.myId ? 'Tag someone!' : 'Run from the red diamond!'); sfx.check(); }
+    }
+    if(!tg.tagged){ let best = null, bh = 1e12; ids.forEach(u => { const h = hashStr(String(u) + ':' + round); if(h < bh){ bh = h; best = u; } }); if(best !== tg.it){ tg.it = best; } }
+    if(tg.it && ids.indexOf(tg.it) < 0){ tg.it = ids[0]; }
+    if(tg.it === G.myId && G.net && G.T - (tg.beat || 0) > 2.5){ tg.beat = G.T; G.net.room.emit('tgs', {it:G.myId, r:round}).catch(() => {}); }
+    if(tg.it === G.myId && !P.dead && G.T > tg.imm){ Object.keys(G.remotes).forEach(k => { const r = G.remotes[k]; if(!r.uid || r.dead || (r.uid === tg.lastIt && G.T < (tg.lastUntil || 0)) || tg.it !== G.myId) return; if(Math.hypot(r.x - P.x, r.z - P.z) < 2.7 && Math.abs(r.y - P.y) < 4){ G.net.room.emit('tg', {to:r.uid, from:G.myId}).catch(() => {}); tg.tagged = true; tg.lastIt = G.myId; tg.lastUntil = G.T + 4; tg.it = r.uid; tg.imm = G.T + 1; tg.tags++; toast('Tagged ' + r.user.name + '!', ''); sfx.hit(); } }); }
+    const sec = Math.max(0, Math.floor(t)); if(sec !== P.stats.stage){ P.stats.stage = sec; updateBoard(); }
+    tagItMark(P, tg.it === G.myId); Object.keys(G.remotes).forEach(k => tagItMark(G.remotes[k], G.remotes[k].uid === tg.it));
+  }
   function hsSees(hs, s, P){
     const dx = P.x - s.x, dz = P.z - s.z, d = Math.hypot(dx, dz); const inBush = hs.bushes.some(b => Math.abs(P.x - b.x) < 3.6 && Math.abs(P.z - b.z) < 3.6);
     if(d > (inBush ? 5 : 40)) return false;
@@ -1994,17 +2053,17 @@ const Engine = (function(){
     const hs = G.hs, P = G.P, now = Date.now() / 1000, DUR = 100, FREEZE = 12, HUNT = 92, round = Math.floor(now / DUR), t = now - round * DUR;
     if(hs.round !== round){
       hs.round = round; hs.out = false; hs.done = false; hs.start = G.T - t;
-      hs.seekers.forEach(s => { s.x = s.hx; s.z = s.hz; s.chase = 0; s.tx = s.hx; s.tz = s.hz; });
+      hs.seekers.forEach(s => { s.x = s.hx; s.z = s.hz; s.chase = 0; s.tx = s.hx; s.tz = s.hz; s.n = 0; s.wait = 0; });
       if(!P.dead){ P.x = G.spawn.x + (Math.random() - .5) * 8; P.y = G.spawn.y; P.z = G.spawn.z + (Math.random() - .5) * 8; P.vx = P.vy = P.vz = 0; P.ff = 2; P.grounded = false; }
       if(G.state === 'play'){ toast('Hide!', 'The seekers start looking in ' + Math.max(1, Math.ceil(FREEZE - t)) + ' seconds'); sfx.check(); }
     }
     const boxes = hs.houses;
     hs.seekers.forEach((s, i) => {
       if(t >= FREEZE && t < HUNT && !P.dead){
-        const sees = hsSees(hs, s, P);
-        if(sees){ if(s.chase <= 0 && G.T - hs.seenAt > 5){ hs.seenAt = G.T; toast('A seeker spotted you!', 'Run and hide!'); sfx.hit(); } s.chase = 3; s.tx = P.x; s.tz = P.z; }
+        let seen = null, sd = 1e9; allPlayers().forEach(p => { if(hsSees(hs, s, p)){ const d = Math.hypot(p.x - s.x, p.z - s.z); if(d < sd){ sd = d; seen = p; } } });
+        if(seen){ if(seen === P && s.chase <= 0 && G.T - hs.seenAt > 5){ hs.seenAt = G.T; toast('A seeker spotted you!', 'Run and hide!'); sfx.hit(); } s.chase = 3; s.tx = seen.x; s.tz = seen.z; }
         else s.chase -= dt;
-        if(s.chase <= 0){ s.wait -= dt; if(s.wait <= 0 || Math.hypot(s.tx - s.x, s.tz - s.z) < 3){ s.wait = 4 + Math.random() * 3; s.tx = (Math.random() - .5) * 120; s.tz = (Math.random() - .5) * 120; } }
+        if(s.chase <= 0){ s.wait -= dt; if(s.wait <= 0 || Math.hypot(s.tx - s.x, s.tz - s.z) < 3){ const rr = rng(hs.round * 977 + i * 131 + (s.n = (s.n || 0) + 1)); s.wait = 4 + rr() * 3; s.tx = (rr() - .5) * 120; s.tz = (rr() - .5) * 120; } }
         const dx = s.tx - s.x, dz = s.tz - s.z, d = Math.hypot(dx, dz), sp = s.chase > 0 ? 10 : 5; if(d > .5){ s.x += dx / d * sp * dt; s.z += dz / d * sp * dt; s.face = Math.atan2(dx, dz); }
         mobPush(s, boxes, 1.2); s.x = Math.max(-72, Math.min(72, s.x)); s.z = Math.max(-72, Math.min(72, s.z));
         const pd = Math.hypot(P.x - s.x, P.z - s.z); if(pd < 2.6 && Math.abs(P.y - s.y) < 4.5 && P.ff <= 0){ killEnt(P, null, 'caught'); }
@@ -3052,7 +3111,7 @@ const Engine = (function(){
 
   /* ---------- per-step simulation ---------- */
   function worldStep(dt){
-    const T = Date.now() / 1000; if(G.R) rStep(dt); if(G.td) tdStep(dt); if(G.lr) lrStep(dt); if(G.zm) zmStep(dt); if(G.hs) hsStep(dt); if(G.gf) golfStep(dt); if(G.ty) tyStep(dt); if(G.ctf) ctfStep(dt); if(G.co) coWorld(dt); if(G.botOn) botStep(dt);
+    const T = Date.now() / 1000; if(G.R) rStep(dt); if(G.td) tdStep(dt); if(G.lr) lrStep(dt); if(G.zm) zmStep(dt); if(G.hs) hsStep(dt); if(G.tg) tagStep(dt); if(G.gf) golfStep(dt); if(G.ty) tyStep(dt); if(G.ctf) ctfStep(dt); if(G.co) coWorld(dt); if(G.botOn) botStep(dt);
     G.movers.forEach(m => { const s = Math.sin(T * m.spd + m.ph) * m.amp, nx = m.bx + (m.ax === 'x' ? s : 0), ny = m.by + (m.ax === 'y' ? s : 0), nz = m.bz + (m.ax === 'z' ? s : 0); m.dx = nx - m.cx; m.dy = ny - m.cy; m.dz = nz - m.cz; m.cx = nx; m.cy = ny; m.cz = nz; m.mesh.position.set(nx, ny, nz); bounds(m); });
     G.spinners.forEach(s => { s.ang = s.w * T; s.group.rotation.y = s.ang; });
     stepBalls(dt);
@@ -3327,7 +3386,7 @@ const Engine = (function(){
     { const oR = opts.onReward, oE = opts.onEvent; if(oR && !oR.__g) opts.onReward = Object.assign((...a) => { if(G && G.flew) return; return oR(...a); }, {__g:1}); if(oE && !oE.__g) opts.onEvent = Object.assign((...a) => { if(G && G.flew) return; return oE(...a); }, {__g:1}); }
     G = {opts, game, state:'intro', T:0, tR:0, acc:0, lastSec:-1, colliders:[], killers:[], movers:[], vanishers:[], trigs:[], doors:[], npcs:[], waters:[], fx:[], cars:[], zones:[], doorT:{}, tpCool:0, zoneIdx:-2, bgm:-1, spinners:[], pads:[], debris:[], ents:[], bots:[], keys:new Set(), typing:false, jumpBtn:false, joy:{id:null, vx:0, vy:0, ox:0, oy:0}, look:{id:null, x:0, y:0, sx:0, sy:0}, yaw:0, pitch:.38, zoom:game.kind === 'studio' ? 40 : 16, camDist:80, cf:{x:0, y:8, z:-40}, camBlend:0, sound:true, music:-1, heard:-1, mt:0, won:false, checkpoint:null, ray:new THREE.Raycaster()};
     makeScene(); G.qual = getQual(); applyQual();
-    const builder = game.kind === 'obby' && game.gen ? (() => buildGenObby(game.gen)) : ({obby:buildObby, tower:buildTower, arena:buildArena, town:buildTown, studio:buildStudio, custom:buildStudio, coins:buildCoinIsland, restaurant:buildRestaurant, drive:buildDrive, tiledrop:buildTileDrop, maze:buildMaze, lavarise:buildLavaRise, zombie:buildZombie, hideseek:buildHideSeek, golf:buildGolf, tycoon:buildTycoon, ctf:buildCTF, coaster:buildCoaster})[game.kind]; builder();
+    const builder = game.kind === 'obby' && game.gen ? (() => buildGenObby(game.gen)) : ({obby:buildObby, tower:buildTower, arena:buildArena, town:buildTown, studio:buildStudio, custom:buildStudio, coins:buildCoinIsland, restaurant:buildRestaurant, drive:buildDrive, tiledrop:buildTileDrop, maze:buildMaze, lavarise:buildLavaRise, zombie:buildZombie, hideseek:buildHideSeek, tag:buildTag, golf:buildGolf, tycoon:buildTycoon, ctf:buildCTF, coaster:buildCoaster})[game.kind]; builder();
     const root = document.getElementById('gameRoot'); root.textContent = ''; root.appendChild(canvas); root.insertAdjacentHTML('beforeend', hudHtml(game.kind)); { const tn = document.getElementById('gTopName'); if(tn) tn.textContent = opts.user.name; chatMsg('sys', 'Please type / for a list of commands'); } root.hidden = false; document.body.classList.add('in-game');
     if(isTouchDev()) root.classList.add('coarse'); else root.classList.remove('coarse');
     // player
@@ -4285,7 +4344,7 @@ function submitScore(g, type, val){
 function finishScores(g, s, sm){
   if(g.kind === 'drive' && sm.lap > 0) submitScore(g, 'time', sm.lap);
   else if(g.kind === 'tiledrop'){ submitScore(g, 'score', sm.stage || 0); if((sm.stage || 0) >= 60) giveBadge('survivor'); }
-  else if(g.kind === 'lavarise' || g.kind === 'zombie' || g.kind === 'golf' || g.kind === 'hideseek') submitScore(g, 'score', sm.score || 0);
+  else if(g.kind === 'lavarise' || g.kind === 'zombie' || g.kind === 'golf' || g.kind === 'hideseek' || g.kind === 'tag') submitScore(g, 'score', sm.score || 0);
   else if(g.kind === 'coaster') submitScore(g, 'score', sm.rides || 0);
   else if(g.kind === 'arena') submitScore(g, 'score', sm.kills || 0);
   else if(lbType(g) === 'score') submitScore(g, 'score', s.earned || 0);

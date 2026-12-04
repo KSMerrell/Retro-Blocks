@@ -157,8 +157,13 @@ function allowWrite(uid, p, op, data, old){
     case 'messages': return op === 'delete' ? !!old && (old.from === uid || old.to === uid) : !old && data && mine(data.from) && typeof data.to === 'string' && !blockedPair(uid, data.to);
     case 'trades': return op === 'delete' ? false : old ? (old.from === uid || old.to === uid) && data && data.from === old.from && data.to === old.to : data && mine(data.from) && !blockedPair(data.from, data.to);
     case 'groups': return op === 'delete' ? !!old && (old.owner === uid || isAdmin(uid)) : old ? old.owner === uid : data && mine(data.owner);
-    case 'members': return op === 'delete' ? !!old && old.uid === uid : data && mine(data.uid) && id === data.gid + '_' + uid;
-    case 'wall': case 'feed': return op === 'delete' ? !!old && (old.uid === uid || isAdmin(uid)) : !old && data && mine(data.uid);
+    case 'members': { const own = g => { const e = S.docs['groups/' + g]; return !!(e && e.d && e.d.owner === uid); }, rk = x => (x && x.rank) || 'member';
+      if(op === 'delete') return !!old && (old.uid === uid || own(old.gid));
+      if(old){ if(!data || data.gid !== old.gid || data.uid !== old.uid) return false;
+        if(old.uid === uid && rk(data) === rk(old) && typeof data.xp === 'number' && data.xp >= (old.xp || 0) && data.xp <= (old.xp || 0) + 60) return true;
+        return own(old.gid) && (data.xp || 0) === (old.xp || 0) && (data.rank === 'officer' || data.rank === 'member'); }
+      return !!(data && mine(data.uid) && id === data.gid + '_' + uid && rk(data) === 'member' && (data.xp || 0) === 0); }
+    case 'wall': case 'feed': return op === 'delete' ? !!old && (old.uid === uid || isAdmin(uid) || (col === 'wall' && !!old.gid && (((S.docs['groups/' + old.gid] || {}).d || {}).owner === uid || (((S.docs['members/' + old.gid + '_' + uid] || {}).d || {}).rank === 'officer')))) : !old && data && mine(data.uid);
     case 'votes': return data ? mine(data.uid) && id.endsWith('_' + uid) : id.endsWith('_' + uid);
     case 'models': return op === 'delete' ? !!old && old.owner === uid : data && typeof data.name === 'string' && data.name.length >= 3 && data.name.length <= 40 && typeof data.bricks === 'string' && data.bricks.length < 30000 && Number.isInteger(data.n) && data.n >= 1 && data.n <= 200 && typeof data.by === 'string' && data.by.length <= 30 && (old ? old.owner === uid && data.owner === uid : mine(data.owner));
     case 'cplaces': { if(op === 'delete') return !!old && old.owner === uid; const okEds = x => Array.isArray(x) && x.length >= 1 && x.length <= 8 && x.every(i => typeof i === 'string' && S.accounts[i]) && x.includes(data.owner);

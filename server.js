@@ -68,6 +68,12 @@ function startSession(res, uid, req, days){ try{ syncOwners(); }catch(e){}
   const secure = (req.headers['x-forwarded-proto'] || '').includes('https') ? '; Secure' : '';
   res.setHeader('Set-Cookie', 'bp3=' + t + '; Path=/; HttpOnly; SameSite=Lax; Max-Age=' + days * 86400 + secure);
 }
+const PAYSTAT = {};
+function payOk(uid, d){ const a = S.accounts[uid]; if(!a || a.guest || Date.now() - (a.created || 0) < 3 * 3600000) return false; const day = new Date().toISOString().slice(0, 10); Object.keys(PAYSTAT).forEach(k => { if(k !== day) delete PAYSTAT[k]; });
+  const st = PAYSTAT[day] = PAYSTAT[day] || {from:{}, to:{}}; if((st.from[uid] || 0) >= 12 || (st.to[d.to] || 0) + d.amt > 60) return false; st.from[uid] = (st.from[uid] || 0) + 1; st.to[d.to] = (st.to[d.to] || 0) + d.amt; return true; }
+const REC_CH = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+function normRec(c){ return String(c || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); }
+function mkRecovery(a){ let c = ''; for(let i = 0; i < 12; i++) c += REC_CH[crypto.randomInt(0, REC_CH.length)]; a.rsalt = crypto.randomBytes(16).toString('hex'); a.rhash = hashPw(c, a.rsalt); a.rfail = 0; markDirty(); return c.slice(0, 4) + '-' + c.slice(4, 8) + '-' + c.slice(8); }
 const CHATLOG = [];
 const attempts = {};
 function throttled(ip){ const now = Date.now(), a = attempts[ip] = (attempts[ip] || []).filter(t => now - t < 600000); if(a.length >= 20) return true; a.push(now); return false; }
@@ -163,7 +169,7 @@ function allowWrite(uid, p, op, data, old){
     case 'games': { if(op === 'delete') return !!old && (old.owner === uid || isAdmin(uid)); if(!(data && validEnv(data.env) && smallImg(data.icon))) return false;
       if(old){ if(lvl(uid) >= 2 && data.owner === old.owner) return true; return old.owner === uid && data.owner === uid && data.approved === old.approved && data.declined === old.declined; }
       return mine(data.owner) && (data.approved === false || lvl(uid) >= 2) && !data.declined; }
-    case 'payouts': { if(op === 'delete') return !!old && old.to === uid; if(old) return old.to === uid && data.claimed === true && data.from === old.from && data.to === old.to && data.amt === old.amt && data.gid === old.gid; return data && mine(data.from) && typeof data.to === 'string' && data.to !== uid && typeof data.gid === 'string' && data.amt >= 1 && data.amt <= 3 && !data.claimed && id === data.gid + '_' + uid + '_' + String(data.day || '').slice(0, 12); }
+    case 'payouts': { if(op === 'delete') return !!old && old.to === uid; if(old) return old.to === uid && data.claimed === true && data.from === old.from && data.to === old.to && data.amt === old.amt && data.gid === old.gid; if(!(data && mine(data.from) && typeof data.to === 'string' && data.to !== uid && typeof data.gid === 'string' && data.amt >= 1 && data.amt <= 3 && !data.claimed && id === data.gid + '_' + uid + '_' + String(data.day || '').slice(0, 12))) return false; return payOk(uid, data); }
     case 'items': return op === 'delete' ? !!old && (old.creator === uid || isAdmin(uid)) : data && validItem(data) && (old ? old.creator === uid && data.creator === uid : mine(data.creator));
     case 'ads': return op === 'delete' ? !!old && (old.owner === uid || isAdmin(uid)) : data && smallImg(data.img) && (old ? old.owner === uid && data.owner === uid : mine(data.owner));
     case 'sales': return op === 'delete' ? !!old && old.seller === uid : old ? old.seller === uid && data && data.seller === old.seller && data.buyer === old.buyer && data.amt === old.amt && data.item === old.item : data && mine(data.buyer) && typeof data.seller === 'string' && Number.isInteger(data.amt) && data.amt >= 0 && data.amt <= 2000;
@@ -331,7 +337,7 @@ const server = http.createServer((req, res) => {
     if(pw.toLowerCase() === name.toLowerCase()) return json(res, 400, {error:'Your password cannot be the same as your username.'});
     if(byLower[name.toLowerCase()]) return json(res, 409, {error:'That username is already taken.'});
     const salt = crypto.randomBytes(16).toString('hex'), a = {id:newId(), name, lower:name.toLowerCase(), salt, hash:hashPw(pw, salt), created:Date.now()};
-    S.accounts[a.id] = a; byLower[a.lower] = a.id; markDirty(); startSession(res, a.id, req); json(res, 200, {ok:true});
+    S.accounts[a.id] = a; byLower[a.lower] = a.id; const rec = mkRecovery(a); markDirty(); startSession(res, a.id, req); json(res, 200, {ok:true, recovery:rec});
   }); }
   if(req.method === 'POST' && url === '/api/guest'){ return body(req, b => {
     if(!b || throttled(ip)) return json(res, 429, {error:'Too many tries. Wait a few minutes.'});
@@ -372,6 +378,20 @@ const server = http.createServer((req, res) => {
     if(!a || !crypto.timingSafeEqual(Buffer.from(hashPw(pw, a.salt), 'hex'), Buffer.from(a.hash, 'hex'))) return json(res, 401, {error:'Incorrect username or password.'});
     if(S.docs['bans/' + a.id]){ const rs = String((S.docs['bans/' + a.id].d || {}).reason || '').slice(0, 120); return json(res, 403, {error:'This account has been banned.' + (rs ? ' Reason: ' + rs : '')}); }
     startSession(res, a.id, req); json(res, 200, {ok:true, must:!!a.must});
+  }); }
+  if(req.method === 'POST' && url === '/api/recovery'){ const a = userOf(req); if(!a || a.guest) return json(res, 401, {error:'Please log in first.'}); return body(req, b => { if(!b || throttled(ip)) return json(res, 429, {error:'Too many tries. Wait a few minutes.'}); if(!crypto.timingSafeEqual(Buffer.from(hashPw(String(b.password || ''), a.salt), 'hex'), Buffer.from(a.hash, 'hex'))) return json(res, 401, {error:'Incorrect password.'}); json(res, 200, {ok:true, recovery:mkRecovery(a)}); }); }
+  if(req.method === 'POST' && url === '/api/reset'){ return body(req, b => {
+    if(!b || throttled(ip)) return json(res, 429, {error:'Too many tries. Wait a few minutes.'});
+    const a = S.accounts[byLower[String(b.username || '').trim().toLowerCase()]], pw = String(b.password || ''), code = normRec(b.code), bad = {error:'That username and recovery code do not match.'};
+    if(!a || a.guest || !a.rhash || code.length !== 12) return json(res, 401, bad);
+    if(a.rlock && a.rlock > Date.now()) return json(res, 429, {error:'Too many wrong codes. Try again later.'});
+    if(!crypto.timingSafeEqual(Buffer.from(hashPw(code, a.rsalt), 'hex'), Buffer.from(a.rhash, 'hex'))){ a.rfail = (a.rfail || 0) + 1; if(a.rfail >= 8){ a.rlock = Date.now() + 3600000; a.rfail = 0; } markDirty(); return json(res, 401, bad); }
+    if(pw.length < 6 || pw.length > 100) return json(res, 400, {error:'Your new password must be at least 6 characters.'});
+    if(pw.toLowerCase() === a.lower) return json(res, 400, {error:'Your password cannot be the same as your username.'});
+    if(S.docs['bans/' + a.id]) return json(res, 403, {error:'This account has been banned.'});
+    a.salt = crypto.randomBytes(16).toString('hex'); a.hash = hashPw(pw, a.salt); a.must = false; a.rlock = 0;
+    Object.keys(S.sessions).forEach(t => { if(S.sessions[t].uid === a.id) delete S.sessions[t]; });
+    const rec = mkRecovery(a); markDirty(); startSession(res, a.id, req); json(res, 200, {ok:true, recovery:rec});
   }); }
   if(req.method === 'POST' && url === '/api/changepw'){ const a = userOf(req); if(!a || !a.must) return json(res, 401, {error:'Please log in again.'}); return body(req, b => {
     const pw = String((b && b.password) || ''); if(throttled(ip)) return json(res, 429, {error:'Too many tries. Wait a few minutes.'});

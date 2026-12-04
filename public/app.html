@@ -702,7 +702,14 @@ const ITEM_DEFS = [
  ['gear','Glow Lantern',75,'R',{k:'lantern'},'A warm little light to carry around.'],
  ['hat','Streak Flame Crown',0,'R',{k:'crown',c:'#ff7a1a'},'Login streak reward. Log in 14 days in a row to earn it.',0,'streak'],
  ['hat','Streak Frost Halo',0,'R',{k:'halo',c:'#4fc3ff'},'Login streak reward. Log in 30 days in a row to earn it.',0,'streak'],
- ['hat','Streak Legend Crown',0,'R',{k:'crown',c:'#b44bff'},'Login streak reward. Log in 60 days in a row to earn it.',0,'streak']
+ ['hat','Streak Legend Crown',0,'R',{k:'crown',c:'#b44bff'},'Login streak reward. Log in 60 days in a row to earn it.',0,'streak'],
+ ['hat','Santa Hat',40,'R',{k:'santa',c:'#c4281c'},'Winter event item. Ho ho ho! Fluffy white trim and a big pom-pom.',0,'winter'],
+ ['hat','Elf Hat',40,'R',{k:'elf',c:'#287f47'},'Winter event item. Pointy, green and jingly.',0,'winter'],
+ ['hat','Reindeer Antlers',55,'R',{k:'antlers',c:'#7c5c46'},'Winter event item. Two big antlers with a jingle bell.',0,'winter'],
+ ['shirt','Ugly Sweater',45,'R',{c1:'#287f47',c2:'#c4281c',p:'snow'},'Winter event item. Snowflakes, stripes and zero taste. Perfect.',0,'winter'],
+ ['gear','Candy Cane',30,'R',{k:'candy'},'Winter event item. Hold it. Do not lick the floor.',0,'winter'],
+ ['gear','Wrapped Gift',35,'R',{k:'gift'},'Winter event item. A present with a big bow. Do not shake it.',0,'winter'],
+ ['gear','Snowball',0,'R',{k:'snowball'},'Used in the Snowball Fight game. Click to throw.',0,'snow']
 ];
 const ITEMS = ITEM_DEFS.map((d, i) => ({id:i+1, type:d[0], name:d[1], price:d[2], cur:d[3], s:d[4], desc:d[5], val:d[6] || 0, ltd:!!d[6],
   creator:'Retro Blox', updated:Date.now() - i*86400000*3, ev:d[7] || '', rel:d[8] || 0, staff:d[7] === 'staff'}));
@@ -764,6 +771,8 @@ const GAMES_ALL = [
   desc:'Grab your sword and fight the other players on the arena floor. Click to swing. Every knockout earns you 2 tokens. Watch your health bar in the top right.'},
  {id:37, kind:'arena', team:true, name:'Team Sword Battle', creator:'Retro Blox', color:['#3a7be6','#e63a3a'], max:16,
   desc:'Red team versus Blue team on the sword arena. You are put on a team automatically, you cannot hurt your teammates, and the diamond over each head shows which side a player is on. Every knockout earns you 2 tokens.'},
+ {id:38, kind:'arena', team:true, snow:true, name:'Snowball Fight', creator:'Retro Blox', color:['#bfe8ff','#3a7be6'], max:16,
+  desc:'Red team versus Blue team with snowballs. Click to throw. Three hits knocks a player out, you cannot hurt your teammates, and every knockout earns you 2 tokens.'},
  {id:4, kind:'studio', name:'Brick Builder Studio', creator:'Retro Blox', color:['#f2b705','#a36a00'], max:1,
   desc:'Build anything. Click to place bricks, press E to switch to delete mode, R to rotate, and pick a brick size and color from the toolbar. Your creation is saved to your place.'},
  {id:5, kind:'tower', name:'Sky Tower Obby', creator:'Retro Blox', color:['#8e5bd9','#2c1670'], max:12,
@@ -873,6 +882,7 @@ function shirtTex(item){
     else if(s.p === 'heart'){ g.fillStyle = s.c2; g.beginPath(); g.moveTo(64, 96); g.bezierCurveTo(24, 68, 38, 38, 64, 58); g.bezierCurveTo(90, 38, 104, 68, 64, 96); g.fill(); }
     else if(s.p === 'star'){ g.fillStyle = s.c2; g.beginPath(); for(let i = 0; i < 10; i++){ const rr = i % 2 ? 14 : 32, an = -Math.PI / 2 + i * Math.PI / 5; g.lineTo(64 + Math.cos(an) * rr, 64 + Math.sin(an) * rr); } g.closePath(); g.fill(); }
     else if(s.p === 'flame'){ g.fillStyle = s.c2; g.beginPath(); g.moveTo(0, 128); for(let x = 0; x <= 128; x += 16){ g.lineTo(x, 128); g.lineTo(x + 8, 70 + (x % 32 ? 0 : -24)); } g.lineTo(128, 128); g.closePath(); g.fill(); g.fillStyle = '#ffd23c'; g.beginPath(); g.moveTo(0, 128); for(let x = 0; x <= 128; x += 16){ g.lineTo(x, 128); g.lineTo(x + 8, 100 + (x % 32 ? 0 : -14)); } g.lineTo(128, 128); g.closePath(); g.fill(); }
+    else if(s.p === 'snow'){ g.fillStyle = s.c2; for(let r = 0; r < 4; r++) for(let q = 0; q < 4; q++){ const cx = 16 + q * 32 + (r % 2 ? 16 : 0), cy = 20 + r * 28; g.fillRect(cx - 2, cy - 7, 4, 14); g.fillRect(cx - 7, cy - 2, 14, 4); } g.fillStyle = '#f8fbff'; g.fillRect(0, 0, 128, 8); g.fillRect(0, 120, 128, 8); }
     else if(s.p === 'skull'){ g.fillStyle = s.c2; g.beginPath(); g.arc(64, 54, 24, 0, 6.3); g.fill(); g.fillRect(50, 70, 28, 24); g.fillStyle = s.c1; g.beginPath(); g.arc(54, 54, 7, 0, 6.3); g.arc(74, 54, 7, 0, 6.3); g.fill(); g.fillRect(60, 68, 8, 8); g.fillRect(56, 84, 3, 10); g.fillRect(63, 84, 3, 10); g.fillRect(70, 84, 3, 10); }
     else if(s.p === 'guest'){ const u = N / 128; g.fillStyle = '#fff'; g.beginPath(); g.moveTo(34 * u, 12 * u); g.lineTo(94 * u, 12 * u); g.lineTo(94 * u, 44 * u); g.lineTo(34 * u, 44 * u); g.closePath(); g.fill();
       g.font = '900 ' + Math.round(30 * u) + 'px Arial,Helvetica,sans-serif'; g.textBaseline = 'middle'; g.textAlign = 'center'; g.fillStyle = '#e2231a'; g.fillText('R', 52 * u, 29 * u); g.fillStyle = '#0d69ac'; g.fillText('B', 76 * u, 29 * u);
@@ -912,6 +922,9 @@ function buildHat(item, A){
   else if(k === 'astro'){ const gl = new THREE.Mesh(new THREE.SphereGeometry(1.2, 16, 12), new THREE.MeshLambertMaterial({color:'#bfe8f5', transparent:true, opacity:.28})); gl.position.y = 4.5; add(gl); add(_cyl(1.1, 1.1, .22, c, 0, 3.75, 0, 18)); }
   else if(k === 'mush'){ const cp = new THREE.Mesh(new THREE.SphereGeometry(.95, 16, 8, 0, 6.283, 0, 1.6), _M(c)); cp.position.y = 4.95; cp.castShadow = true; add(cp); [[.4, .6, .5], [-.5, .65, .25], [.1, .85, -.4], [-.3, .5, -.6]].forEach(q => add(_box(.28, .12, .28, '#ffffff', q[0], 4.95 + q[1], q[2]))); }
   else if(k === 'ninja'){ add(_box(1.38, .34, 1.38, c, 0, 4.95, 0)); add(_box(.5, .22, .08, '#c0c4cc', 0, 4.95, .71)); add(_box(.2, .7, .1, c, -.3, 4.6, -.75)); add(_box(.2, .55, .1, c, .25, 4.55, -.8)); }
+  else if(k === 'santa'){ add(_cyl(.62, .78, .8, c, 0, 5.4, 0, 14)); add(_cyl(.3, .5, .6, c, .12, 5.95, 0, 12)).rotation.z = -.35; add(_cyl(.84, .84, .22, '#f8fbff', 0, 5.0, 0, 16)); add(_box(.34, .34, .34, '#f8fbff', .42, 6.1, 0)); }
+  else if(k === 'elf'){ add(_cyl(.1, .75, 1.2, c, 0, 5.6, 0, 4)).rotation.y = Math.PI / 4; add(_box(.14, .14, .14, '#f5cd30', 0, 6.25, 0, '#665000')); add(_cyl(.8, .8, .14, '#c4281c', 0, 5.0, 0, 16)); [-1, 1].forEach(s => add(_box(.5, .14, .2, '#e8c9a0', s * .9, 4.5, 0)).rotation.z = s * .35); }
+  else if(k === 'antlers'){ [-1, 1].forEach(s => { const m1 = add(_box(.14, 1.1, .14, c, s * .5, 5.5, 0)); m1.rotation.z = -s * .3; add(_box(.5, .12, .12, c, s * .72, 5.75, 0)).rotation.z = -s * .5; add(_box(.38, .12, .12, c, s * .85, 5.3, 0)).rotation.z = -s * .6; }); add(_box(.2, .2, .2, '#f5cd30', 0, 5.0, .7, '#665000')); }
   else if(k === 'hair'){ add(_box(1.3, .34, 1.3, c, 0, 5.08, 0)); add(_box(1.3, .9, .28, c, 0, 4.6, -.58)); [-1, 1].forEach(x => add(_box(.2, .6, .9, c, x * .56, 4.8, -.1))); }
   else if(k === 'pony'){ add(_box(1.3, .34, 1.3, c, 0, 5.08, 0)); add(_box(1.3, .9, .28, c, 0, 4.6, -.58)); [-1, 1].forEach(x => add(_box(.2, .75, .9, c, x * .56, 4.7, -.1))); add(_box(.28, .28, .28, '#e0589a', 0, 4.95, -.78)); add(_box(.34, 1.3, .34, c, 0, 4.2, -.95)); }
   { const D = (w, h, d, col, x, y, z, emi) => add(_box(w, h, d, col, x, y, z, emi));
@@ -949,6 +962,9 @@ function buildGear(item, A){
   else if(k === 'umbrella'){ add(_box(.1, .1, 2.2, '#4a3220', 0, 0, .9)); const cn = add(_cyl(0, 1.5, .8, '#c4281c', 0, 0, 2.2, 10)); cn.rotation.x = Math.PI / 2; }
   else if(k === 'flag'){ add(_box(.12, .12, 3.2, '#d9dde3', 0, 0, 1.2)); add(_box(.06, 1, 1.5, '#0d69ac', 0, .55, 2.35)); add(_box(.07, .5, .7, '#f5cd30', 0, .55, 2.35)); }
   else if(k === 'guitar'){ add(_box(.18, .18, 1.9, '#6b4a2f', 0, 0, .9)); add(_box(.2, .95, 1.0, '#c4281c', 0, 0, .2)); add(_box(.22, .3, .3, '#1b1b22', 0, 0, .25)); add(_box(.3, .2, .45, '#3b2a18', 0, 0, 1.95)); }
+  else if(k === 'candy'){ for(let i = 0; i < 7; i++) add(_box(.2, .2, .28, i % 2 ? '#f8fbff' : '#c4281c', 0, 0, .1 + i * .28)); add(_box(.2, .2, .28, '#c4281c', 0, .25, 2.0)); add(_box(.2, .2, .28, '#f8fbff', 0, .5, 1.9)); }
+  else if(k === 'gift'){ add(_box(.9, .9, .9, '#c4281c', 0, 0, .7)); add(_box(.94, .2, .94, '#f5cd30', 0, 0, .7)); add(_box(.2, .94, .94, '#f5cd30', 0, 0, .7)); add(_box(.3, .3, .3, '#f5cd30', 0, .55, .7)); }
+  else if(k === 'snowball'){ const sb = new THREE.Mesh(new THREE.SphereGeometry(.45, 10, 8), _M('#f8fbff')); sb.position.set(0, 0, .6); add(sb); }
   else if(k === 'lantern'){ add(_box(.7, .7, .7, '#3b3f46', 0, 0, .8)); add(_box(.5, .5, .5, '#ffd23c', 0, 0, .8, '#ff9a00')); add(_box(.2, .2, .6, '#3b3f46', 0, .4, .8)); }
   { const D = (w, h, d, col, x, y, z, emi) => add(_box(w, h, d, col, x, y, z, emi));
     if(k === 'sword'){ D(.1, .2, 2.4, '#8c939c', 0, 0, 2.1); D(.26, .26, .2, '#0d69ac', 0, 0, -.12, '#08294a'); for(let i = 0; i < 3; i++) D(.34, .34, .07, '#3b2a18', 0, 0, .0 + i * .22); D(.4, .4, .12, '#f5cd30', 0, 0, .78, '#4a3500'); D(.2, .18, .5, '#eef2f6', 0, 0, 3.4); }
@@ -2898,7 +2914,7 @@ const Engine = (function(){
   function buildTools(){
     const t = [];
     if(G.game.kind === 'studio'){ G.tools = t; G.equipped = -1; renderHotbar(); return; }
-    if(G.game.kind === 'arena' || G.game.kind === 'zombie') t.push({name:'Linked Sword', item:ITEMS.find(i => i.s.k === 'sword' && i.type === 'gear').id, k:'sword', free:true});
+    if(G.game.snow) t.push({name:'Snowball', item:ITEMS.find(i => i.s.k === 'snowball').id, k:'snowball', free:true}); else if(G.game.kind === 'arena' || G.game.kind === 'zombie') t.push({name:'Linked Sword', item:ITEMS.find(i => i.s.k === 'sword' && i.type === 'gear').id, k:'sword', free:true});
     const gid = G.opts.user.avatar.gear; if(gid){ const it = ITEM_BY_ID[gid]; if(it && !t.some(x => x.item === gid)) t.push({name:it.name, item:gid, k:it.s.k}); }
     (G.opts.user.owned || []).forEach(id => { const it = ITEM_BY_ID[id]; if(it && !it.staff && it.type === 'gear' && t.length < 9 && !t.some(x => x.item === it.id)) t.push({name:it.name, item:it.id, k:it.s.k}); });
     if(myLvl() >= 2){ const hm = ITEMS.find(i => i.s.k === 'banhammer'); if(hm){ if(t.length >= 9) t.pop(); t.push({name:'Ban Hammer', item:hm.id, k:'banhammer', free:true}); } }
@@ -2915,10 +2931,24 @@ const Engine = (function(){
     setGear(P.A, t ? t.item : 0); P.tool = t ? t.k : null; renderHotbar();
     sfx.equip(); if(P.tool !== 'boombox' && G.music >= 0){ ownMusic(-1); }
   }
+  function throwBall(){
+    const P = G.P, fx = Math.sin(P.face), fz = Math.cos(P.face), m = new THREE.Mesh(new THREE.SphereGeometry(.38, 8, 6), new THREE.MeshBasicMaterial({color:0xf8fbff}));
+    m.position.set(P.x + fx * 1.2, P.y + 3.2, P.z + fz * 1.2); G.scene.add(m); (G.balls = G.balls || []).push({m, vx:fx * 48, vy:5, vz:fz * 48, age:0});
+  }
+  function stepBalls(dt){
+    if(!G.balls || !G.balls.length) return;
+    for(let i = G.balls.length - 1; i >= 0; i--){
+      const b = G.balls[i], p = b.m.position; b.age += dt; b.vy -= 16 * dt; p.x += b.vx * dt; p.y += b.vy * dt; p.z += b.vz * dt; let dead = b.age > 1.8 || p.y < .3;
+      if(!dead) for(const c of G.colliders){ if(c.kind === 'none') continue; if(p.x > c.minx && p.x < c.maxx && p.z > c.minz && p.z < c.maxz && p.y > c.miny && p.y < c.maxy){ dead = true; break; } }
+      if(!dead && G.net) for(const k of Object.keys(G.remotes)){ const r = G.remotes[k]; if(r.dead || !r.uid || (G.team && teamOf(r) === teamOf(G.P))) continue; if(Math.hypot(r.x - p.x, r.z - p.z) < 1.5 && p.y > r.y && p.y < r.y + 5){ const d = Math.hypot(b.vx, b.vz) || 1; G.net.room.emit('hit', {to:r.uid, d:34, dx:b.vx / d, dz:b.vz / d}).catch(() => {}); dead = true; sfx.hit(); break; } }
+      if(dead){ G.scene.remove(b.m); G.balls.splice(i, 1); }
+    }
+  }
   function toolUse(){
     const P = G.P; if(P.dead || P.cd > 0) return;
     if(G.R){ P.cd = .25; rInteract(); return; }
     const k = P.tool; if(!k) return;
+    if(k === 'snowball'){ P.cd = .55; P.swing = .3; G.swingCount++; sfx.swing(); throwBall(); return; }
     if(k === 'sword'){ P.swing = .38; P.cd = .45; P.hitDone = false; G.swingCount++; sfx.swing(); }
     else if(k === 'boombox'){ const n = G.music < 4 ? 4 : G.music + 1, idx = n >= TRACKS.length ? -1 : n; ownMusic(idx); P.cd = .4; sfx.equip(); if(idx >= 0){ toast('\u266A ' + TRACKS[idx].n, 'Click the boombox again for the next song'); chatMsg('info', 'Boombox: now playing ' + TRACKS[idx].n + '.'); } else { toast('Boombox off', ''); chatMsg('info', 'Boombox: stopped.'); } }
     else if(k === 'pizza'){ P.boost = 5; P.cd = 2.5; sfx.eat(); P.hp = Math.min(P.max, P.hp + 35); updateHP(); chatMsg('info', 'Yum! Pizza gives you energy.'); P.swing = .5; G.swingCount++; }
@@ -3025,6 +3055,7 @@ const Engine = (function(){
     const T = Date.now() / 1000; if(G.R) rStep(dt); if(G.td) tdStep(dt); if(G.lr) lrStep(dt); if(G.zm) zmStep(dt); if(G.hs) hsStep(dt); if(G.gf) golfStep(dt); if(G.ty) tyStep(dt); if(G.ctf) ctfStep(dt); if(G.co) coWorld(dt); if(G.botOn) botStep(dt);
     G.movers.forEach(m => { const s = Math.sin(T * m.spd + m.ph) * m.amp, nx = m.bx + (m.ax === 'x' ? s : 0), ny = m.by + (m.ax === 'y' ? s : 0), nz = m.bz + (m.ax === 'z' ? s : 0); m.dx = nx - m.cx; m.dy = ny - m.cy; m.dz = nz - m.cz; m.cx = nx; m.cy = ny; m.cz = nz; m.mesh.position.set(nx, ny, nz); bounds(m); });
     G.spinners.forEach(s => { s.ang = s.w * T; s.group.rotation.y = s.ang; });
+    stepBalls(dt);
     if(G.fx && G.fx.length) G.fx.forEach(f => { if(f.p.fanM) f.p.fanM.forEach(x => { x.rotation.y += dt * 14; }); });
     G.vanishers.forEach(v => {
       if(v.vs === 'warn'){ v.t += dt; const o = (Math.floor(v.t * 14) % 2) ? .45 : 1; v.mats.forEach(m => m.opacity = o); if(v.t >= v.delay){ v.vs = 'gone'; v.t = 0; v.active = false; v.mesh.visible = false; } }
@@ -4232,9 +4263,10 @@ function seasonHtml(k){
     + S.map((r, i) => { const done = s.claimed.indexOf(i) >= 0, ready = !done && s.xp >= (i + 1) * SEASON_XP; return '<div class="pt' + (done ? ' done' : ready ? ' ready' : '') + '"><b>' + (i + 1) + '</b><span>' + esc(seasonRewardTxt(r)) + '</span>' + (done ? '<em>Claimed</em>' : ready ? '<a class="btn green small" data-act="claimSeason" data-k="' + k + '" data-t="' + i + '">Claim</a>' : '<em>' + ((i + 1) * SEASON_XP - s.xp) + ' XP</em>') + '</div>'; }).join('')
     + '</div><p class="muted" style="font-size:12px;margin:8px 0 0">Earn XP by playing (5 every 30 seconds), winning games (+30) and your daily reward (+50). Up to ' + SEASON_DAY_CAP + ' XP a day.</p></div>';
 }
+function xmasLine(){ const y = new Date().getFullYear(), t = Date.UTC(y, 11, 25, 5), n = Date.now(); if(n >= t + 86400000) return ''; if(n >= t) return '<p style="margin:0 0 8px;font-weight:800">&#127873; Merry Christmas! Open your presents!</p>'; const dl = Math.ceil((t - n) / 86400000); return '<p style="margin:0 0 8px;font-weight:800">&#127876; ' + dl + ' day' + (dl === 1 ? '' : 's') + ' until Christmas!</p>'; }
 function winterBanner(){
   if(!eventOn('winter')) return ''; const left = Math.max(0, Math.ceil((EVENTS.winter.to - Date.now()) / 86400000));
-  return '<div class="box evt"><div class="sec-h"><span>&#10052; Winter Wonderland is here!</span><span class="muted" style="font-size:13px">' + left + ' days left</span></div><p style="margin:0 0 8px">Play the limited-time <b>Frostbite Frenzy</b> obby, grab winter hats, sweaters and pants in the Catalog, and hatch the Snowman or Reindeer from the Winter Egg. Everything melts away on ' + EVENTS.winter.end + '.</p><a class="btn small" href="#/game/13">Play Frostbite Frenzy</a> <a class="btn neutral small" href="#/catalog">Winter items</a> <a class="btn neutral small" href="#/pets?tab=shop">Winter Egg</a>' + seasonHtml() + '</div>';
+  return '<div class="box evt"><div class="sec-h"><span>&#10052; Winter Wonderland is here!</span><span class="muted" style="font-size:13px">' + left + ' days left</span></div><p style="margin:0 0 8px">Play the limited-time <b>Frostbite Frenzy</b> obby, grab winter hats, sweaters and pants in the Catalog, and hatch the Snowman or Reindeer from the Winter Egg. Everything melts away on ' + EVENTS.winter.end + '.</p>' + xmasLine() + '<a class="btn small" href="#/game/13">Play Frostbite Frenzy</a> <a class="btn small" href="#/game/38">Snowball Fight</a> <a class="btn neutral small" href="#/catalog">Winter items</a> <a class="btn neutral small" href="#/pets?tab=shop">Winter Egg</a>' + seasonHtml() + '</div>';
 }
 function eventBanner(){
   return winterBanner() + Object.keys(EVENTS).filter(k => k !== 'winter' && eventOn(k)).map(k => { const e = EVENTS[k], left = Math.max(1, Math.ceil((e.to - Date.now()) / 86400000));

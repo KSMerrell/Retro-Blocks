@@ -25,6 +25,7 @@
   }
   function onMsg(m){
     if(m.t === 'kick'){ kickScreen(m); return; }
+    if(m.t === 'fakeerr'){ try{ if(window.onFakeErr) window.onFakeErr(m); }catch(e){} return; }
     if(m.i != null && pending[m.i]){ const p = pending[m.i]; delete pending[m.i]; if(m.ok) p.res(m); else { if(m.code === 'content_blocked' && window.onContentBlocked) try{ window.onContentBlocked(); }catch(e){} p.rej({code:m.code || 'error'}); } return; }
     if(m.t === 'snap'){ const s = subsAll[m.sid]; if(s) s.apply(m); }
     else if(m.t === 'peer' || m.t === 'left' || m.t === 'ev'){ const r = roomsAll[m.room]; if(r) r.onServer(m); }

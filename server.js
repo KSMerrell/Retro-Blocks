@@ -423,6 +423,14 @@ const server = http.createServer((req, res) => {
     if(pw.toLowerCase() === a.name.toLowerCase()) return json(res, 400, {error:'Your password cannot be the same as your username.'});
     a.salt = crypto.randomBytes(16).toString('hex'); a.hash = hashPw(pw, a.salt); delete a.must; markDirty(); json(res, 200, {ok:true});
   }); }
+  if(req.method === 'POST' && url === '/api/admin/fakeerr'){ const ad = userOf(req); if(!ad || lvl(ad.id) < 4) return json(res, 403, {error:'Only the owner can make fake error codes.'}); return body(req, b => {
+    if(!b) return json(res, 400, {error:'Bad request.'});
+    const msg = String(b.msg || '').replace(/\s+/g, ' ').trim().slice(0, 200); if(msg.length < 3) return json(res, 400, {error:'Type the error message first.'});
+    let code = String(b.code || '').trim().toUpperCase(); if(!code) code = 'E' + (1000 + crypto.randomInt(0, 9000)); if(!/^E\d{4}$/.test(code)) return json(res, 400, {error:'A code looks like E1234 (the letter E and 4 numbers).'});
+    const k = 'errlog/' + code, e = S.docs[k], now = Date.now();
+    S.docs[k] = {d:{code, msg, n:(e ? e.d.n : 0) + 1, first:(e && e.d.first) || now, last:now, who:ad.name, page:'', fk:1}, v:(e ? e.v : 0) + 1}; markDirty(); notifyColl('errlog');
+    let sent = 0; const to = String(b.to || '').trim().toLowerCase(); if(to){ const a = S.accounts[byLower[to]]; if(!a) return json(res, 404, {error:'No player with that username.'}); conns.forEach(c => { if(c.uid === a.id){ send(c, {t:'fakeerr', code, msg}); sent++; } }); }
+    json(res, 200, {ok:true, code, sent}); }); }
   if(req.method === 'POST' && url === '/api/errlog'){ return body(req, b => {
     if(!b || throttled(ip + 'e')) return json(res, 200, {ok:true});
     const code = String(b.code || ''), msg = String(b.msg || '').replace(/\s+/g, ' ').trim().slice(0, 200); if(!/^E\d{4}$/.test(code) || !msg) return json(res, 200, {ok:true});
@@ -432,8 +440,9 @@ const server = http.createServer((req, res) => {
     markDirty(); notifyColl('errlog'); json(res, 200, {ok:true}); }); }
   if(req.method === 'GET' && (url === '/api/errcheck' || url.startsWith('/api/errcheck?'))){ const u = userOf(req); if(!u || lvl(u.id) < 1) return json(res, 403, {error:'Mods only.'});
     const q = decodeURIComponent((req.url.split('code=')[1] || '').split('&')[0]).trim().toUpperCase(), all = Object.keys(S.docs).filter(x => x.startsWith('errlog/')).map(x => S.docs[x].d);
-    if(q){ const r = all.find(x => x.code === q); return r ? json(res, 200, {found:true, err:r}) : json(res, 200, {found:false}); }
-    return json(res, 200, {list:all.sort((x, y) => y.last - x.last).slice(0, 40)}); }
+    const own = lvl(u.id) >= 4, strip = x => own ? x : Object.assign({}, x, {fk:undefined}, x.fk ? {who:''} : {});
+    if(q){ const r = all.find(x => x.code === q); return r ? json(res, 200, {found:true, err:strip(r)}) : json(res, 200, {found:false}); }
+    return json(res, 200, {list:all.sort((x, y) => y.last - x.last).slice(0, 40).map(strip)}); }
   if(req.method === 'GET' && url === '/api/me/code'){ const a = userOf(req); if(!a || a.guest || a.must) return json(res, 401, {}); if(!a.rcode && !a.rhash) mkRecovery(a); return json(res, 200, {code:a.rcode || '', old:!a.rcode && !!a.rhash}); }
   if(req.method === 'GET' && url === '/api/me/email'){ const a = userOf(req); if(!a) return json(res, 401, {}); return json(res, 200, {email:a.email || '', code:!!a.rhash}); }
   if(req.method === 'POST' && url === '/api/email'){ const a = userOf(req); if(!a || a.guest || a.must) return json(res, 401, {error:'Please log in with a full account first.'}); return body(req, b => {

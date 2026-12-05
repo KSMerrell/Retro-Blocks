@@ -73,7 +73,7 @@ function payOk(uid, d){ const a = S.accounts[uid]; if(!a || a.guest || Date.now(
   const st = PAYSTAT[day] = PAYSTAT[day] || {from:{}, to:{}}; if((st.from[uid] || 0) >= 12 || (st.to[d.to] || 0) + d.amt > 60) return false; st.from[uid] = (st.from[uid] || 0) + 1; st.to[d.to] = (st.to[d.to] || 0) + d.amt; return true; }
 const REC_CH = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 function normRec(c){ return String(c || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); }
-function mkRecovery(a){ let c = ''; for(let i = 0; i < 12; i++) c += REC_CH[crypto.randomInt(0, REC_CH.length)]; a.rsalt = crypto.randomBytes(16).toString('hex'); a.rhash = hashPw(c, a.rsalt); a.rfail = 0; markDirty(); return c.slice(0, 4) + '-' + c.slice(4, 8) + '-' + c.slice(8); }
+function mkRecovery(a){ let c = ''; for(let i = 0; i < 12; i++) c += REC_CH[crypto.randomInt(0, REC_CH.length)]; a.rsalt = crypto.randomBytes(16).toString('hex'); a.rhash = hashPw(c, a.rsalt); a.rfail = 0; const f = c.slice(0, 4) + '-' + c.slice(4, 8) + '-' + c.slice(8); a.rcode = f; markDirty(); return f; }
 const CHATLOG = [];
 const attempts = {};
 function throttled(ip){ const now = Date.now(), a = attempts[ip] = (attempts[ip] || []).filter(t => now - t < 600000); if(a.length >= 20) return true; a.push(now); return false; }
@@ -420,6 +420,7 @@ const server = http.createServer((req, res) => {
     if(pw.toLowerCase() === a.name.toLowerCase()) return json(res, 400, {error:'Your password cannot be the same as your username.'});
     a.salt = crypto.randomBytes(16).toString('hex'); a.hash = hashPw(pw, a.salt); delete a.must; markDirty(); json(res, 200, {ok:true});
   }); }
+  if(req.method === 'GET' && url === '/api/me/code'){ const a = userOf(req); if(!a || a.guest || a.must) return json(res, 401, {}); if(!a.rcode && !a.rhash) mkRecovery(a); return json(res, 200, {code:a.rcode || '', old:!a.rcode && !!a.rhash}); }
   if(req.method === 'GET' && url === '/api/me/email'){ const a = userOf(req); if(!a) return json(res, 401, {}); return json(res, 200, {email:a.email || '', code:!!a.rhash}); }
   if(req.method === 'POST' && url === '/api/email'){ const a = userOf(req); if(!a || a.guest || a.must) return json(res, 401, {error:'Please log in with a full account first.'}); return body(req, b => {
     if(!b || throttled(ip)) return json(res, 429, {error:'Too many tries. Wait a few minutes.'});

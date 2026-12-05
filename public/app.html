@@ -1005,9 +1005,6 @@ function buildAvatar(cfg){
   A.legL = limb(1, 2, 1, legc || c.ll, -.5, 2); A.legR = limb(1, 2, 1, legc || c.rl, .5, 2);
   const shade = (col, f) => new THREE.Color(col).multiplyScalar(f);
   if(shirt && shirt.s.p !== 'img'){ [A.armL, A.armR].forEach(arm => { const cf = new THREE.Mesh(new THREE.BoxGeometry(1.03, .22, 1.03), _M(shade(shirt.s.c1, .72))); cf.position.y = -1.7; arm.add(cf); const sh1 = new THREE.Mesh(new THREE.BoxGeometry(1.03, .14, 1.03), _M(shade(shirt.s.c1, .85))); sh1.position.y = -.1; arm.add(sh1); }); }
-  if(pants && pants.s.c){ const pc = pants.s.c;
-    const belt = new THREE.Mesh(new THREE.BoxGeometry(2.04, .24, 1.04), _M(shade(pc, .62))); belt.position.y = 2.1; A.group.add(belt); const bk = new THREE.Mesh(new THREE.BoxGeometry(.3, .2, .06), _M('#d9c26a')); bk.position.set(0, 2.1, .54); A.group.add(bk);
-    [A.legL, A.legR].forEach((leg, i) => { const s1 = i ? 1 : -1; const cuff = new THREE.Mesh(new THREE.BoxGeometry(1.04, .26, 1.04), _M(shade(pc, .75))); cuff.position.y = -1.55; leg.add(cuff); const shoe = new THREE.Mesh(new THREE.BoxGeometry(1.06, .34, 1.28), _M('#26262c')); shoe.position.set(0, -1.83, .1); leg.add(shoe); const pk = new THREE.Mesh(new THREE.BoxGeometry(.52, .48, .05), _M(shade(pc, .82))); pk.position.set(s1 * .12, -.45, .53); leg.add(pk); const st = new THREE.Mesh(new THREE.BoxGeometry(.04, 1.5, 1.05), _M(shade(pc, .7))); st.position.set(s1 * -.5 + s1 * .0, -.95, 0); leg.add(st); }); }
   (cfg.hats || []).forEach(id => { const it = ITEM_BY_ID[id]; if(it) A.group.add(buildHat(it, A)); });
   if(cfg.gear && ITEM_BY_ID[cfg.gear]){ const it = ITEM_BY_ID[cfg.gear]; A.gearItem = it; A.gearObj = buildGear(it, A); A.gearObj.position.set(0, -1.85, 0); A.armR.add(A.gearObj); }
   const sc = cfg.scale; if(sc){ const cl = v => Math.max(.85, Math.min(1.15, +v || 1)); A.group.scale.set(cl(sc.w), cl(sc.h), cl(sc.w)); }

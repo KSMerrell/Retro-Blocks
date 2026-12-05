@@ -420,6 +420,18 @@ const server = http.createServer((req, res) => {
     if(pw.toLowerCase() === a.name.toLowerCase()) return json(res, 400, {error:'Your password cannot be the same as your username.'});
     a.salt = crypto.randomBytes(16).toString('hex'); a.hash = hashPw(pw, a.salt); delete a.must; markDirty(); json(res, 200, {ok:true});
   }); }
+  if(req.method === 'GET' && url === '/api/me/email'){ const a = userOf(req); if(!a) return json(res, 401, {}); return json(res, 200, {email:a.email || ''}); }
+  if(req.method === 'POST' && url === '/api/email'){ const a = userOf(req); if(!a || a.guest || a.must) return json(res, 401, {error:'Please log in with a full account first.'}); return body(req, b => {
+    if(!b || throttled(ip)) return json(res, 429, {error:'Too many tries. Wait a few minutes.'});
+    if(hashPw(String(b.password || ''), a.salt) !== a.hash) return json(res, 400, {error:'That password is not right.'});
+    const em = String(b.email || '').trim().toLowerCase(); if(em && (em.length > 100 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em))) return json(res, 400, {error:'That does not look like an email address.'});
+    if(em) a.email = em; else delete a.email; markDirty(); json(res, 200, {ok:true, email:a.email || ''});
+  }); }
+  if(req.method === 'POST' && url === '/api/admin/byemail'){ const ad = userOf(req); if(!ad || lvl(ad.id) < 3) return json(res, 403, {error:'Admins only.'}); return body(req, b => {
+    const em = String((b && b.email) || '').trim().toLowerCase(), un = String((b && b.username) || '').trim().toLowerCase();
+    if(em){ const names = Object.keys(S.accounts).map(k => S.accounts[k]).filter(x => x && x.email === em).map(x => x.name); return json(res, 200, {names}); }
+    const a = S.accounts[byLower[un]]; if(!a) return json(res, 404, {error:'No player with that username.'}); json(res, 200, {name:a.name, email:a.email || ''});
+  }); }
   if(req.method === 'POST' && (url === '/api/admin/reset' || url === '/api/admin/logoutall')){ const ad = userOf(req); if(!ad || lvl(ad.id) < 3) return json(res, 403, {error:'Admins only.'}); return body(req, b => {
     const a = S.accounts[byLower[String((b && b.username) || '').trim().toLowerCase()]]; if(!a) return json(res, 404, {error:'No player with that username.'});
     if(lvl(a.id) >= lvl(ad.id) && a.id !== ad.id) return json(res, 400, {error:'You cannot do that to someone of the same or higher rank.'});

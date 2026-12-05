@@ -455,6 +455,7 @@ const server = http.createServer((req, res) => {
       const me = JSON.stringify({id:u.id, name:u.name, admin:false, role:'', lvl:0, guest:!!u.guest, gender:u.gender || ''}).replace(/</g, '\\u003c');
       html = html.replace('/*ME*/', me).replace('<script src="/shim.js"></script>', '<script>window.__MACHINE=' + (+mm[1]) + ';</script><script src="/shim.js"></script>');
       html = html.replace(/<body[^>]*>/, m => m + '<div style="position:fixed;left:0;right:0;bottom:0;z-index:99999;background:#1b1b1f;color:#fff;font:13px Arial,sans-serif;padding:7px 12px;display:flex;gap:10px;align-items:center;border-top:2px solid #f5cd30"><b style="color:#f5cd30">The Machine</b> <span>Old version ' + (+mm[1]) + '. Multiplayer works here with other people who are in this same old version. Nothing you do here is saved.</span><a href="/machine" style="margin-left:auto;color:#f5cd30;font-weight:bold">Back to The Machine</a></div>');
+      html = html.replace('</body>', '<script>(function(){function add(){var d=document.getElementById("menuDrop");if(d&&!d.querySelector(".machLink")){var a=document.createElement("a");a.className="machLink";a.href="/machine";a.innerHTML="<b>The Machine</b>";var f=d.firstChild;d.insertBefore(a,f);}}new MutationObserver(add).observe(document.documentElement,{childList:true,subtree:true});add();})();</script></body>');
       res.writeHead(200, {'Content-Type':MIME['.html'], 'Cache-Control':'no-store'}); return res.end(html);
     } }
   if(url === '/' || url === '/index.html'){

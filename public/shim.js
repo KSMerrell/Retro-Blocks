@@ -1,17 +1,30 @@
 /* Browser side of the Retro Blox server: window.claude.use('db' | 'room' | 'user') over one WebSocket. */
 (function(){
   const ME = window.__ME;
-  let ws = null, open = false, reqId = 0, sidSeq = 0; const pending = {}, queue = [], subsAll = {}, roomsAll = {}; let backoff = 500;
+  let ws = null, open = false, reqId = 0, sidSeq = 0; const pending = {}, queue = [], subsAll = {}, roomsAll = {}; let backoff = 500, kicked = false, probes = 0;
   const listeners = {conn:new Set()};
   function sendRaw(o){ const s = JSON.stringify(o); if(open) ws.send(s); else queue.push(s); }
   function request(o){ return new Promise((res, rej) => { const i = ++reqId; pending[i] = {res, rej}; sendRaw(Object.assign({i}, o)); setTimeout(() => { if(pending[i]){ delete pending[i]; rej({code:'timeout'}); } }, 15000); }); }
+
+  function kickScreen(m){
+    if(kicked) return; kicked = true; try{ ws && ws.close(); }catch(e){}
+    var why = m.why, T = why === 'ban' ? ['You have been banned', 'A moderator banned this account.' + (m.reason ? ' Reason: ' + m.reason : '')] : why === 'lock' ? ['Retro Blox was closed for you', 'A moderator closed this account for now. Reloading...'] : ['You were logged out', 'Please log in again. Reloading...'];
+    var d = document.createElement('div'); d.id = 'kickOv'; d.style.cssText = 'position:fixed;inset:0;z-index:2147483000;background:rgba(10,14,22,.97);color:#fff;display:flex;align-items:center;justify-content:center;text-align:center;font:16px Arial,sans-serif;padding:24px';
+    d.innerHTML = '<div style="max-width:440px"><h1 style="margin:0 0 10px;font-size:30px">' + T[0] + '</h1><p style="line-height:1.5;margin:0 0 14px">' + T[1].replace(/[<>&]/g, '') + '</p>' + (why === 'ban' ? '<p style="opacity:.7;font-size:13px;margin:0">Reloading...</p>' : '') + '</div>';
+    document.body.appendChild(d);
+    try{ var g = window.Engine && window.Engine.active && window.Engine.active(); if(g && window.Engine.leave) window.Engine.leave(); }catch(e){}
+    if(why !== 'lock') try{ sessionStorage.setItem('rbKick', JSON.stringify({why:why, reason:m.reason || ''})); }catch(e){}
+    setTimeout(function(){ location.reload(); }, 1300);
+  }
+  function probeSession(){ if(kicked || ++probes > 40) return; fetch('/api/me/email', {cache:'no-store'}).then(function(r){ if(r.status === 401 || r.status === 403) kickScreen({why:'logout'}); else probes = 0; }).catch(function(){}); }
   function connect(){
     ws = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/ws' + (window.__MACHINE ? '?ro=1&v=' + window.__MACHINE : ''));
     ws.onopen = () => { open = true; backoff = 500; Object.keys(subsAll).forEach(k => { const s = subsAll[k]; ws.send(JSON.stringify({op:'sub', sid:k, coll:s.coll, where:s.where, order:s.order, limit:s.limit})); }); Object.keys(roomsAll).forEach(rejoin); while(queue.length) ws.send(queue.shift()); listeners.conn.forEach(f => f(true)); };
     ws.onmessage = ev => { let m; try{ m = JSON.parse(ev.data); }catch(e){ return; } onMsg(m); };
-    ws.onclose = () => { const was = open; open = false; Object.keys(pending).forEach(i => { pending[i].rej({code:'unavailable'}); delete pending[i]; }); if(was) listeners.conn.forEach(f => f(false)); if(ws && ws.status === 401) return; setTimeout(connect, backoff); backoff = Math.min(backoff * 2, 8000); };
+    ws.onclose = () => { if(kicked){ open = false; return; } setTimeout(probeSession, 1200); const was = open; open = false; Object.keys(pending).forEach(i => { pending[i].rej({code:'unavailable'}); delete pending[i]; }); if(was) listeners.conn.forEach(f => f(false)); if(ws && ws.status === 401) return; setTimeout(connect, backoff); backoff = Math.min(backoff * 2, 8000); };
   }
   function onMsg(m){
+    if(m.t === 'kick'){ kickScreen(m); return; }
     if(m.i != null && pending[m.i]){ const p = pending[m.i]; delete pending[m.i]; if(m.ok) p.res(m); else { if(m.code === 'content_blocked' && window.onContentBlocked) try{ window.onContentBlocked(); }catch(e){} p.rej({code:m.code || 'error'}); } return; }
     if(m.t === 'snap'){ const s = subsAll[m.sid]; if(s) s.apply(m); }
     else if(m.t === 'peer' || m.t === 'left' || m.t === 'ev'){ const r = roomsAll[m.room]; if(r) r.onServer(m); }

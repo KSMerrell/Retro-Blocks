@@ -185,6 +185,7 @@ function allowWrite(uid, p, op, data, old){
 function visible(uid, coll, id, d){ // per-doc read privacy
   if(coll === 'devs' || coll === 'blockdev') return false;
   if(coll === 'stafflog') return lvl(uid) >= 3;
+  if(coll === 'errlog') return lvl(uid) >= 1;
   if(coll === 'games') return d.approved !== false || d.owner === uid || lvl(uid) >= 2;
   if(coll === 'payouts') return d.to === uid || d.from === uid;
   if(coll === 'gifts') return d.to === '*' || d.to === uid || d.from === uid || isAdmin(uid);
@@ -237,8 +238,8 @@ function writeDoc(uid, op, p, data){
     if(!allowWrite(uid, p, op, next, old)) return {code:'permission_denied'};
     S.docs[p] = {d:next, v:(e ? e.v : 0) + 1};
     if(p.startsWith('locks/')){ try{ blockDevsOf(p.slice(6), !!(next && next.forever)); }catch(e){} }
-    if(p.startsWith('locks/') && op !== 'delete') conns.forEach(c => { if(c.uid === p.slice(6)) try{ c.socket.destroy(); }catch(e){} });
-    if(p.startsWith('bans/')) conns.forEach(c => { if(c.uid === p.slice(5)) try{ c.socket.destroy(); }catch(e){} });
+    if(p.startsWith('locks/') && op !== 'delete') kickUser(p.slice(6), 'lock');
+    if(p.startsWith('bans/')) kickUser(p.slice(5), 'ban', {reason:String((next && next.reason) || '').slice(0, 120)});
     if(p.startsWith('reports/')) console.log('REPORT', JSON.stringify(next));
   }
   logStaff(uid, p, op, op === 'delete' ? old : S.docs[p] && S.docs[p].d);
@@ -252,6 +253,7 @@ function frame(op, payload){
   if(len < 126){ h = Buffer.alloc(2); h[1] = len; } else if(len < 65536){ h = Buffer.alloc(4); h[1] = 126; h.writeUInt16BE(len, 2); } else { h = Buffer.alloc(10); h[1] = 127; h.writeBigUInt64BE(BigInt(len), 2); }
   h[0] = 0x80 | op; return Buffer.concat([h, payload]);
 }
+function kickUser(uid, why, extra){ conns.forEach(c => { if(c.uid === uid){ try{ send(c, Object.assign({t:'kick', why}, extra || {})); }catch(e){} setTimeout(() => { try{ c.socket.destroy(); }catch(e){} }, 500); } }); }
 function send(conn, obj){ if(conn.dead) return; if(conn.ns && typeof obj.room === 'string' && obj.room.endsWith(conn.ns)) obj = Object.assign({}, obj, {room:obj.room.slice(0, -conn.ns.length)}); try{ conn.socket.write(frame(1, Buffer.from(JSON.stringify(obj)))); }catch(e){} }
 const conns = new Set();
 const rooms = {}; // name -> Map peer -> {conn, by, p}
@@ -328,7 +330,7 @@ function body(req, cb){ let b = ''; req.on('data', c => { b += c; if(b.length > 
 function deleteAccount(a){
   Object.keys(S.docs).forEach(k => { if(k.startsWith('data/users/' + a.id + '/') || k === 'profiles/' + a.id || k === 'names/' + a.lower) delete S.docs[k]; });
   Object.keys(S.sessions).forEach(t => { if(S.sessions[t].uid === a.id) delete S.sessions[t]; });
-  delete S.accounts[a.id]; delete byLower[a.lower]; markDirty(); ['profiles', 'names'].forEach(notifyColl);
+  kickUser(a.id, 'logout'); delete S.accounts[a.id]; delete byLower[a.lower]; markDirty(); ['profiles', 'names'].forEach(notifyColl);
 }
 function pruneGuests(){ const now = Date.now(); Object.keys(S.accounts).forEach(id => { const a = S.accounts[id]; if(a && a.guest && !Object.keys(S.sessions).some(t => S.sessions[t].uid === id && S.sessions[t].exp > now)) deleteAccount(a); }); }
 function machinePage(){
@@ -421,6 +423,17 @@ const server = http.createServer((req, res) => {
     if(pw.toLowerCase() === a.name.toLowerCase()) return json(res, 400, {error:'Your password cannot be the same as your username.'});
     a.salt = crypto.randomBytes(16).toString('hex'); a.hash = hashPw(pw, a.salt); delete a.must; markDirty(); json(res, 200, {ok:true});
   }); }
+  if(req.method === 'POST' && url === '/api/errlog'){ return body(req, b => {
+    if(!b || throttled(ip + 'e')) return json(res, 200, {ok:true});
+    const code = String(b.code || ''), msg = String(b.msg || '').replace(/\s+/g, ' ').trim().slice(0, 200); if(!/^E\d{4}$/.test(code) || !msg) return json(res, 200, {ok:true});
+    const k = 'errlog/' + code, e = S.docs[k], u = userOf(req), now = Date.now();
+    S.docs[k] = {d:{code, msg, n:((e && e.d.n) || 0) + 1, first:(e && e.d.first) || now, last:now, who:u ? u.name : '', page:String(b.page || '').slice(0, 40)}, v:(e ? e.v : 0) + 1};
+    const keys = Object.keys(S.docs).filter(x => x.startsWith('errlog/')); if(keys.length > 500){ keys.sort((x, y) => S.docs[x].d.last - S.docs[y].d.last).slice(0, keys.length - 500).forEach(x => delete S.docs[x]); }
+    markDirty(); notifyColl('errlog'); json(res, 200, {ok:true}); }); }
+  if(req.method === 'GET' && (url === '/api/errcheck' || url.startsWith('/api/errcheck?'))){ const u = userOf(req); if(!u || lvl(u.id) < 1) return json(res, 403, {error:'Mods only.'});
+    const q = decodeURIComponent((req.url.split('code=')[1] || '').split('&')[0]).trim().toUpperCase(), all = Object.keys(S.docs).filter(x => x.startsWith('errlog/')).map(x => S.docs[x].d);
+    if(q){ const r = all.find(x => x.code === q); return r ? json(res, 200, {found:true, err:r}) : json(res, 200, {found:false}); }
+    return json(res, 200, {list:all.sort((x, y) => y.last - x.last).slice(0, 40)}); }
   if(req.method === 'GET' && url === '/api/me/code'){ const a = userOf(req); if(!a || a.guest || a.must) return json(res, 401, {}); if(!a.rcode && !a.rhash) mkRecovery(a); return json(res, 200, {code:a.rcode || '', old:!a.rcode && !!a.rhash}); }
   if(req.method === 'GET' && url === '/api/me/email'){ const a = userOf(req); if(!a) return json(res, 401, {}); return json(res, 200, {email:a.email || '', code:!!a.rhash}); }
   if(req.method === 'POST' && url === '/api/email'){ const a = userOf(req); if(!a || a.guest || a.must) return json(res, 401, {error:'Please log in with a full account first.'}); return body(req, b => {
@@ -438,6 +451,7 @@ const server = http.createServer((req, res) => {
     const a = S.accounts[byLower[String((b && b.username) || '').trim().toLowerCase()]]; if(!a) return json(res, 404, {error:'No player with that username.'});
     if(lvl(a.id) >= lvl(ad.id) && a.id !== ad.id) return json(res, 400, {error:'You cannot do that to someone of the same or higher rank.'});
     Object.keys(S.sessions).forEach(t => { if(S.sessions[t].uid === a.id) delete S.sessions[t]; });
+    kickUser(a.id, 'logout');
     if(url === '/api/admin/logoutall'){ markDirty(); return json(res, 200, {ok:true, name:a.name}); }
     if(a.guest) return json(res, 400, {error:'Guests have no password to reset.'});
     const AL = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789'; let temp = ''; for(let i = 0; i < 10; i++) temp += AL[crypto.randomInt(0, AL.length)];

@@ -709,16 +709,23 @@ const ITEM_DEFS = [
  ['shirt','Ugly Sweater',45,'R',{c1:'#287f47',c2:'#c4281c',p:'snow'},'Winter event item. Snowflakes, stripes and zero taste. Perfect.',0,'winter'],
  ['gear','Candy Cane',30,'R',{k:'candy'},'Winter event item. Hold it. Do not lick the floor.',0,'winter'],
  ['gear','Wrapped Gift',35,'R',{k:'gift'},'Winter event item. A present with a big bow. Do not shake it.',0,'winter'],
- ['gear','Snowball',0,'R',{k:'snowball'},'Used in the Snowball Fight game. Click to throw.',0,'snow']
+ ['gear','Snowball',0,'R',{k:'snowball'},'Used in the Snowball Fight game. Click to throw.',0,'snow'],
+ ['hat','Diamond Crown',900,'R',{k:'crown',c:'#6fe8ff'},'Ice-blue studs that sparkle like a frozen lake. Limited item. For sale for 3 days only.',1500,'',Date.UTC(2026, 11, 5, 19, 25), 3*86400000],
+ ['hat','Neon Wizard Hat',700,'R',{k:'wiz',c:'#2dff8a'},'A glow-in-the-dark spell hat. Limited item. For sale for 3 days only.',1200,'',Date.UTC(2026, 11, 5, 19, 25), 3*86400000],
+ ['hat','Rose Gold Top Hat',650,'R',{k:'top',c:'#e8a089'},'Fancy enough for any party. Limited item. For sale for 3 days only.',1100,'',Date.UTC(2026, 11, 5, 19, 25), 3*86400000],
+ ['hat','Flaming Halo',800,'R',{k:'halo',c:'#ff6a1f'},'A halo that is definitely on fire. Limited item. For sale for 3 days only.',1300,'',Date.UTC(2026, 11, 5, 19, 25), 3*86400000],
+ ['hat','Cosmic Viking Helmet',750,'R',{k:'viking',c:'#6d3fa0'},'Raid the stars. Limited item. For sale for 3 days only.',1200,'',Date.UTC(2026, 11, 5, 19, 25), 3*86400000],
+ ['shirt','Galaxy Shirt',500,'R',{c1:'#1a1040',c2:'#ffe066',p:'star'},'A midnight sky with a big golden star. Limited item. For sale for 3 days only.',900,'',Date.UTC(2026, 11, 5, 19, 25), 3*86400000],
+ ['pants','Golden Pants',550,'R',{c:'#e8c030',s:'#fff3a0'},'Pure gold from hip to shoe. Limited item. For sale for 3 days only.',1000,'',Date.UTC(2026, 11, 5, 19, 25), 3*86400000]
 ];
 const ITEMS = ITEM_DEFS.map((d, i) => ({id:i+1, type:d[0], name:d[1], price:d[2], cur:d[3], s:d[4], desc:d[5], val:d[6] || 0, ltd:!!d[6],
-  creator:'Retro Blox', updated:Date.now() - i*86400000*3, ev:d[7] || '', rel:d[8] || 0, staff:d[7] === 'staff'}));
+  creator:'Retro Blox', updated:Date.now() - i*86400000*3, ev:d[7] || '', rel:d[8] || 0, dur:d[9] || 0, staff:d[7] === 'staff'}));
 const GUEST_SHIRT = ITEMS.find(i => i.name === 'RetroBlox Guest Shirt').id;
 const HAIR_BOY = ITEMS.find(i => i.name === 'Short Brown Hair').id, HAIR_GIRL = ITEMS.find(i => i.name === 'Brown Ponytail').id;
 const WEEK_MS = 7 * 86400000;
 /* event items stay in the shop until their event ends; weekly limited items leave a week after they release */
-const itemOnSale = it => { if(it.ev) return eventOn(it.ev); if(it.rel){ const t = Date.now(); return t >= it.rel && t < it.rel + WEEK_MS; } return true; };
-const itemDaysLeft = it => it.rel ? Math.max(0, Math.ceil((it.rel + WEEK_MS - Date.now()) / 86400000)) : 0;
+const itemOnSale = it => { if(it.ev) return eventOn(it.ev); if(it.rel){ const t = Date.now(); return t >= it.rel && t < it.rel + (it.dur || WEEK_MS); } return true; };
+const itemDaysLeft = it => it.rel ? Math.max(0, Math.ceil((it.rel + (it.dur || WEEK_MS) - Date.now()) / 86400000)) : 0;
 const ITEM_BY_ID = {}; ITEMS.forEach(it => ITEM_BY_ID[it.id] = it);
 const itemValue = it => it.val || (it.cur === 'R' ? it.price : Math.round(it.price / 10)) || 1;
 const TYPE_NAMES = {hat:'Hats', face:'Faces', shirt:'Shirts', pants:'Pants', gear:'Gear'};

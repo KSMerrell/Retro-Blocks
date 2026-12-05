@@ -1,0 +1,499 @@
+[
+{
+"n": 1,
+"date": "2026-11-15",
+"title": "BLOX-P3 multiplayer app",
+"has_me": true,
+"shim": true
+},
+{
+"n": 2,
+"date": "2026-11-15",
+"title": "Rebrand to Retro Blox with new logo",
+"has_me": true,
+"shim": true
+},
+{
+"n": 3,
+"date": "2026-11-15",
+"title": "Make the app installable with an Install App button and maskable icon",
+"has_me": true,
+"shim": true
+},
+{
+"n": 4,
+"date": "2026-11-16",
+"title": "Add Work At A Restaurant, Candy Obby, Neon Inferno and Coin Island; bump Windows app",
+"has_me": true,
+"shim": true
+},
+{
+"n": 5,
+"date": "2026-11-17",
+"title": "Add Thunder Rail Coaster, community items, ads, game icons, Studio rebuild, sounds and radio; chunked Redis persistence",
+"has_me": true,
+"shim": true
+},
+{
+"n": 6,
+"date": "2026-11-18",
+"title": "Add block and report players",
+"has_me": true,
+"shim": true
+},
+{
+"n": 7,
+"date": "2026-11-19",
+"title": "Add word filter, admin reports, Studio parts, daily streak, leaderboards, game badges, private servers, pets, emotes and winter event",
+"has_me": true,
+"shim": true
+},
+{
+"n": 8,
+"date": "2026-11-19",
+"title": "Fix overlapping UI: Studio panels below toolbar, collapsed chat panel, chat/tray spacing",
+"has_me": true,
+"shim": true
+},
+{
+"n": 9,
+"date": "2026-11-20",
+"title": "Studio upgrade: multi-select, groups, snapping, versions, templates, models, ramps, scripts, doors, teleporters, water, enemies, world settings",
+"has_me": true,
+"shim": true
+},
+{
+"n": 10,
+"date": "2026-11-20",
+"title": "Add co-building: shared places with friends, live sync, newest save wins",
+"has_me": true,
+"shim": true
+},
+{
+"n": 11,
+"date": "2026-11-20",
+"title": "Classic spawn force field, Tab player list, F11 fullscreen, game background music setting",
+"has_me": true,
+"shim": true
+},
+{
+"n": 12,
+"date": "2026-11-20",
+"title": "Fix phone header, Create tab strip, update Create help text",
+"has_me": true,
+"shim": true
+},
+{
+"n": 13,
+"date": "2026-11-20",
+"title": "Show an error panel instead of a blank page and log client errors",
+"has_me": true,
+"shim": true
+},
+{
+"n": 14,
+"date": "2026-11-20",
+"title": "Add boot diagnostics to client error log",
+"has_me": true,
+"shim": true
+},
+{
+"n": 15,
+"date": "2026-11-20",
+"title": "Touch controls: bigger thumbstick + jump button, detect all touch devices, work in Studio test mode",
+"has_me": true,
+"shim": true
+},
+{
+"n": 16,
+"date": "2026-11-21",
+"title": "Windows app: 10s splash screen on every launch; hide touch controls on desktop/Windows",
+"has_me": true,
+"shim": true
+},
+{
+"n": 17,
+"date": "2026-11-21",
+"title": "Chat button on phones, 4 new emotes, vote counts, favorites on Games page",
+"has_me": true,
+"shim": true
+},
+{
+"n": 18,
+"date": "2026-11-21",
+"title": "Graphics quality setting, screenshot, spectate, Winter Pass, GPU report",
+"has_me": true,
+"shim": true
+},
+{
+"n": 19,
+"date": "2026-11-21",
+"title": "Shift Lock camera mode",
+"has_me": true,
+"shim": true
+},
+{
+"n": 20,
+"date": "2026-11-21",
+"title": "Classic in-game top bar: menu, chat, backpack icons, player name, command hint",
+"has_me": true,
+"shim": true
+},
+{
+"n": 21,
+"date": "2026-11-21",
+"title": "Classic pixel arrow cursor with white/black setting",
+"has_me": true,
+"shim": true
+},
+{
+"n": 22,
+"date": "2026-11-21",
+"title": "Smooth arrow cursor (no pixel effect)",
+"has_me": true,
+"shim": true
+},
+{
+"n": 23,
+"date": "2026-11-21",
+"title": "Switch accounts: saved accounts on this device, Switch Account menu, saved logins on the login page",
+"has_me": true,
+"shim": true
+},
+{
+"n": 24,
+"date": "2026-11-21",
+"title": "Switch Account box on the Settings page",
+"has_me": true,
+"shim": true
+},
+{
+"n": 25,
+"date": "2026-11-21",
+"title": "Dark theme setting (Settings > Theme)",
+"has_me": true,
+"shim": true
+},
+{
+"n": 26,
+"date": "2026-11-21",
+"title": "Admin: edit/delete any shared content, admin tools page (unlock everything, ban by name, delete games and items)",
+"has_me": true,
+"shim": true
+},
+{
+"n": 27,
+"date": "2026-11-21",
+"title": "Admin tools (site notice/maintenance mode, gifts, chat commands, all badges), one game per account, weekly limited items, leaveRoom fix",
+"has_me": true,
+"shim": true
+},
+{
+"n": 28,
+"date": "2026-11-21",
+"title": "Guest play (boy or girl), admin chat monitor, send tokens/tickets/items to everyone",
+"has_me": true,
+"shim": true
+},
+{
+"n": 29,
+"date": "2026-11-21",
+"title": "Admin: private notices to a player, Ban Hammer with reason and instant kick",
+"has_me": true,
+"shim": true
+},
+{
+"n": 30,
+"date": "2026-11-22",
+"title": "Custom game sound, mute/timeout, admin-editable chat filter words",
+"has_me": true,
+"shim": true
+},
+{
+"n": 31,
+"date": "2026-11-22",
+"title": "Admin password reset with forced change, log out all devices, Mega Obby 100-stage game with saved progress",
+"has_me": true,
+"shim": true
+},
+{
+"n": 32,
+"date": "2026-11-22",
+"title": "New games: Escape the Maze, Parkour Speedrun, Lava Rise, Zombie Survival, Hide and Seek",
+"has_me": true,
+"shim": true
+},
+{
+"n": 33,
+"date": "2026-11-22",
+"title": "New games: Mini-Golf, Brick Tycoon, Capture the Flag",
+"has_me": true,
+"shim": true
+},
+{
+"n": 34,
+"date": "2026-11-23",
+"title": "Lava Rise: players joining mid-round wait on the safe platform instead of dying",
+"has_me": true,
+"shim": true
+},
+{
+"n": 35,
+"date": "2026-11-24",
+"title": "Admin: close the app for chosen players (timed or until reopened) and for everyone with timer",
+"has_me": true,
+"shim": true
+},
+{
+"n": 36,
+"date": "2026-11-24",
+"title": "Admin stats panel (online now, accounts, signups per day, most played games)",
+"has_me": true,
+"shim": true
+},
+{
+"n": 37,
+"date": "2026-11-24",
+"title": "Closed players: installed app actually quits instead of only showing a message",
+"has_me": true,
+"shim": true
+},
+{
+"n": 38,
+"date": "2026-11-24",
+"title": "Messages: send to any player by username, Message button on every profile",
+"has_me": true,
+"shim": true
+},
+{
+"n": 39,
+"date": "2026-11-25",
+"title": "Staff ranks (Starter Mod, Mod, Admin, Owner) with limited powers, rank tags above heads with on/off toggle, staff-only Ban Hammer item, Rules menu",
+"has_me": true,
+"shim": true
+},
+{
+"n": 40,
+"date": "2026-11-25",
+"title": "Staff ranks box: live 'Current staff' list showing who has each rank",
+"has_me": true,
+"shim": true
+},
+{
+"n": 41,
+"date": "2026-11-25",
+"title": "Staff team directory with rank badges, who gave each rank, change/remove controls; public Staff Team list in menu",
+"has_me": true,
+"shim": true
+},
+{
+"n": 42,
+"date": "2026-11-25",
+"title": "Close for good: permanently close the app for a player and block their device",
+"has_me": true,
+"shim": true
+},
+{
+"n": 43,
+"date": "2026-11-25",
+"title": "Site down: show message and keep the app open; kicked players: app closes with no message",
+"has_me": true,
+"shim": true
+},
+{
+"n": 44,
+"date": "2026-11-25",
+"title": "Ban Hammer: bigger gavel-style mallet with metal caps and gold bands",
+"has_me": true,
+"shim": true
+},
+{
+"n": 45,
+"date": "2026-11-25",
+"title": "Mods, Admins and Owner can fly (G) and go invisible (V); flying turns off rewards for the round",
+"has_me": true,
+"shim": true
+},
+{
+"n": 46,
+"date": "2026-11-25",
+"title": "Owner-only bots (on/off, count, play platformer/coin games, roam/chat elsewhere), live countdown + custom minutes for site closure",
+"has_me": true,
+"shim": true
+},
+{
+"n": 47,
+"date": "2026-11-25",
+"title": "Staff Tools: owner-only Bots switch (on/off + count) that applies to every game",
+"has_me": true,
+"shim": true
+},
+{
+"n": 48,
+"date": "2026-11-25",
+"title": "Add white-page diagnostics and safe mode (?safe=1)",
+"has_me": true,
+"shim": true
+},
+{
+"n": 49,
+"date": "2026-11-26",
+"title": "Add yearly festival events: Halloween, Thanksgiving, 4th of July, Valentine, Easter, New Year",
+"has_me": true,
+"shim": true
+},
+{
+"n": 50,
+"date": "2026-11-26",
+"title": "Seasonal site themes: colors, logo badge and falling decorations per event",
+"has_me": true,
+"shim": true
+},
+{
+"n": 51,
+"date": "2026-11-26",
+"title": "3D blocky pets that follow players, 3D previews on the Pets page",
+"has_me": true,
+"shim": true
+},
+{
+"n": 52,
+"date": "2026-11-27",
+"title": "Guest outfit, avatar scaling, saved and deletable friend chat, music player; restore original item ids",
+"has_me": true,
+"shim": true
+},
+{
+"n": 53,
+"date": "2026-11-27",
+"title": "Music player with five Finobe tracks, audio range serving",
+"has_me": true,
+"shim": true
+},
+{
+"n": 54,
+"date": "2026-11-27",
+"title": "Finobe tracks in boombox, music zones and default game music",
+"has_me": true,
+"shim": true
+},
+{
+"n": 55,
+"date": "2026-11-27",
+"title": "Daily quests, home leaderboards, invite links, passes for every event, in-game /report, staff activity log",
+"has_me": true,
+"shim": true
+},
+{
+"n": 56,
+"date": "2026-11-27",
+"title": "Guests cannot customize avatar, up to 12 places, drivable cars in Build Studio, pet trading",
+"has_me": true,
+"shim": true
+},
+{
+"n": 57,
+"date": "2026-11-27",
+"title": "Pet levels and feeding, dance moves, publish approvals, creator earnings",
+"has_me": true,
+"shim": true
+},
+{
+"n": 58,
+"date": "2026-11-27",
+"title": "Original music replaces old tracks; bots for Lava Rise/Tile Drop; Team Sword Battle",
+"has_me": true,
+"shim": true
+},
+{
+"n": 59,
+"date": "2026-11-27",
+"title": "Boombox cycles the new songs",
+"has_me": true,
+"shim": true
+},
+{
+"n": 60,
+"date": "2026-11-27",
+"title": "End Thanksgiving event after Thanksgiving day",
+"has_me": true,
+"shim": true
+},
+{
+"n": 61,
+"date": "2026-11-28",
+"title": "Event hat on the logo",
+"has_me": true,
+"shim": true
+},
+{
+"n": 62,
+"date": "2026-11-28",
+"title": "Event edition tag by the name and tab title",
+"has_me": true,
+"shim": true
+},
+{
+"n": 63,
+"date": "2026-11-28",
+"title": "Winter logo and wordmark from the user's snowy design",
+"has_me": true,
+"shim": true
+},
+{
+"n": 64,
+"date": "2026-11-28",
+"title": "Mod chat commands: /fly and /invisible",
+"has_me": true,
+"shim": true
+},
+{
+"n": 65,
+"date": "2026-12-01",
+"title": "Big avatar and building update: 29 new items, conveyors, ladders, wind fans, trees, campfires",
+"has_me": true,
+"shim": true
+},
+{
+"n": 66,
+"date": "2026-12-02",
+"title": "More detailed hats and gear",
+"has_me": true,
+"shim": true
+},
+{
+"n": 67,
+"date": "2026-12-04",
+"title": "Team scores, password recovery codes, payout limits",
+"has_me": true,
+"shim": true
+},
+{
+"n": 68,
+"date": "2026-12-04",
+"title": "Clans with ranks, XP and leaderboard; streak milestone rewards",
+"has_me": true,
+"shim": true
+},
+{
+"n": 69,
+"date": "2026-12-04",
+"title": "Christmas items, Snowball Fight game, Christmas countdown",
+"has_me": true,
+"shim": true
+},
+{
+"n": 70,
+"date": "2026-12-04",
+"title": "Shared zombies and seekers, Tag game, shirt and pants detail",
+"has_me": true,
+"shim": true
+},
+{
+"n": 71,
+"date": "2026-12-04",
+"title": "Remove detailed pants overlay (belt, cuffs, shoes, pockets)",
+"has_me": true,
+"shim": true
+}
+]

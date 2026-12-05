@@ -1,6 +1,6 @@
 'use strict';
 /* Retro Blox server: accounts, document database, live rooms. No dependencies. Node 18+. */
-const http = require('http'), fs = require('fs'), path = require('path'), crypto = require('crypto');
+const http = require('http'), fs = require('fs'), path = require('path'), crypto = require('crypto'), zlib = require('zlib');
 const PORT = +process.env.PORT || 3000;
 const DATA_DIR = process.env.DATA_DIR || path.join(__dirname, 'data');
 const PUB = path.join(__dirname, 'public');
@@ -270,6 +270,7 @@ function handle(conn, m){
   const uid = conn.uid; if(!m || typeof m !== 'object') return;
   const now = Date.now(); if(now - conn.win > 1000){ conn.win = now; conn.cnt = 0; } if(++conn.cnt > 150) return;
   const reply = (ok, extra) => { if(m.i != null) send(conn, Object.assign({i:m.i, ok}, extra)); };
+  if(conn.ro && ['set','update','delete','add','acquire','join','pres','emit'].includes(m.op)) return reply(false, {code:'read_only'});
   switch(m.op){
     case 'get': { if(!validPath(m.path) || !allowRead(uid, m.path.split('/').slice(0, -1).join('/'))) return reply(false, {code:'permission_denied'}); const e = S.docs[m.path]; if(e && !visible(uid, segs(m.path)[0], '', e.d)) return reply(true, {exists:false}); return reply(true, {exists:!!e, d:e ? e.d : null}); }
     case 'set': case 'update': case 'delete': { const r = writeDoc(uid, m.op, m.path, m.data); return reply(!!r.ok, r.code ? {code:r.code} : {}); }
@@ -293,11 +294,12 @@ function handle(conn, m){
 }
 function onUpgrade(req, socket){
   const u0 = userOf(req), u = u0 && !u0.must ? u0 : null; const origin = req.headers.origin;
+  const ro = /[?&]ro=1\b/.test(req.url);
   if(!u || req.url.split('?')[0] !== '/ws' || (origin && new URL(origin).host !== req.headers.host)){ socket.write('HTTP/1.1 401 Unauthorized\r\n\r\n'); return socket.destroy(); }
   const key = req.headers['sec-websocket-key']; if(!key){ return socket.destroy(); }
   socket.write('HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: ' + crypto.createHash('sha1').update(key + GUID).digest('base64') + '\r\n\r\n');
   socket.setNoDelay(true);
-  const conn = {socket, uid:u.id, dead:false, peers:new Set(), nsub:0, win:0, cnt:0}; conns.add(conn);
+  const conn = {socket, uid:u.id, ro, dead:false, peers:new Set(), nsub:0, win:0, cnt:0}; conns.add(conn);
   let buf = Buffer.alloc(0), frag = [];
   socket.on('data', d => {
     buf = Buffer.concat([buf, d]); if(buf.length > 2 * 1024 * 1024) return cleanup(conn);
@@ -327,6 +329,19 @@ function deleteAccount(a){
   delete S.accounts[a.id]; delete byLower[a.lower]; markDirty(); ['profiles', 'names'].forEach(notifyColl);
 }
 function pruneGuests(){ const now = Date.now(); Object.keys(S.accounts).forEach(id => { const a = S.accounts[id]; if(a && a.guest && !Object.keys(S.sessions).some(t => S.sessions[t].uid === id && S.sessions[t].exp > now)) deleteAccount(a); }); }
+function machinePage(){
+  let v = []; try{ v = JSON.parse(fs.readFileSync(path.join(__dirname, 'machine', 'versions.json'), 'utf8')); }catch(e){}
+  const esc = t => String(t).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const rows = v.slice().reverse().map(x => '<a class="row" href="/machine/v' + x.n + '/"><span class="n">Version ' + x.n + '</span><span class="t">' + esc(x.title) + '</span><span class="d">' + esc(x.date) + '</span></a>').join('');
+  return '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>The Machine - Retro Blox</title><style>'
+   + 'body{margin:0;background:#16181d;color:#eee;font:15px Arial,Helvetica,sans-serif}.w{max-width:820px;margin:0 auto;padding:20px 16px 60px}h1{margin:6px 0;font-size:34px;letter-spacing:1px}'
+   + 'p{color:#aab;line-height:1.5}.top{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.back,.now{display:inline-block;background:#00a2ff;color:#fff;padding:8px 14px;border-radius:3px;text-decoration:none;font-weight:bold}.now{background:#2e8b3d}'
+   + '.row{display:flex;gap:12px;align-items:center;background:#22252c;border:1px solid #343842;border-left:4px solid #f5cd30;margin:8px 0;padding:11px 14px;color:#eee;text-decoration:none;border-radius:3px}.row:hover{background:#2b2f38}'
+   + '.n{font-weight:bold;color:#f5cd30;min-width:84px}.t{flex:1;min-width:0}.d{color:#8a92a3;font-size:13px;white-space:nowrap}@media(max-width:520px){.row{flex-wrap:wrap}.d{width:100%}}'
+   + '</style></head><body><div class="w"><div class="top"><a class="back" href="/">&larr; Back to Retro Blox</a><a class="now" href="/">Play the newest version</a></div><h1>The Machine</h1>'
+   + '<p>Travel back to every version of Retro Blox, from the very first one to today. Pick one to look around. Old versions are view-only: nothing you do in them is saved, and they are not multiplayer. Your account and items are never touched.</p>' + rows + '</div></body></html>';
+}
+
 const server = http.createServer((req, res) => {
   const url = req.url.split('?')[0], ip = (req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim();
   res.setHeader('X-Content-Type-Options', 'nosniff'); res.setHeader('Referrer-Policy', 'same-origin');
@@ -427,6 +442,20 @@ const server = http.createServer((req, res) => {
   if(req.method === 'POST' && url === '/api/profiles'){ const a = userOf(req); if(!a) return json(res, 401, {}); return body(req, b => { const o = {}; ((b && b.ids) || []).slice(0, 64).forEach(i => { const x = S.accounts[i]; if(x) o[i] = {name:x.name}; }); json(res, 200, o); }); }
   if(req.method === 'GET' && url === '/healthz') return json(res, 200, {ok:true});
   if(req.method !== 'GET' && req.method !== 'HEAD'){ res.writeHead(405); return res.end(); }
+
+  if(url === '/machine' || url === '/machine/'){
+    const u = userOf(req); if(!u || u.must){ res.writeHead(302, {Location:'/'}); return res.end(); }
+    res.writeHead(200, {'Content-Type':MIME['.html'], 'Cache-Control':'no-store'}); return res.end(machinePage());
+  }
+  { const mm = /^\/machine\/v(\d+)\/?$/.exec(url);
+    if(mm){
+      const u = userOf(req); if(!u || u.must){ res.writeHead(302, {Location:'/'}); return res.end(); }
+      let html; try{ html = zlib.gunzipSync(fs.readFileSync(path.join(__dirname, 'machine', 'v' + (+mm[1]) + '.html.gz'))).toString('utf8'); }catch(e){ res.writeHead(404); return res.end('Not found'); }
+      const me = JSON.stringify({id:u.id, name:u.name, admin:false, role:'', lvl:0, guest:!!u.guest, gender:u.gender || ''}).replace(/</g, '\\u003c');
+      html = html.replace('/*ME*/', me).replace('<script src="/shim.js"></script>', '<script>window.__MACHINE=' + (+mm[1]) + ';</script><script src="/shim.js"></script>');
+      html = html.replace(/<body[^>]*>/, m => m + '<div style="position:fixed;left:0;right:0;bottom:0;z-index:99999;background:#1b1b1f;color:#fff;font:13px Arial,sans-serif;padding:7px 12px;display:flex;gap:10px;align-items:center;border-top:2px solid #f5cd30"><b style="color:#f5cd30">The Machine</b> <span>Old version ' + (+mm[1]) + '. Look around only: nothing you do here is saved and it is not multiplayer.</span><a href="/machine" style="margin-left:auto;color:#f5cd30;font-weight:bold">Back to The Machine</a></div>');
+      res.writeHead(200, {'Content-Type':MIME['.html'], 'Cache-Control':'no-store'}); return res.end(html);
+    } }
   if(url === '/' || url === '/index.html'){
     const u = userOf(req);
     if(!u){ res.writeHead(200, {'Content-Type':MIME['.html'], 'Cache-Control':'no-store'}); return res.end(fs.readFileSync(path.join(PUB, 'login.html'))); }

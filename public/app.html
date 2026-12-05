@@ -4823,7 +4823,7 @@ const ACTIONS = {
   createItem:() => {
     const type = $('#ciType').value, name = $('#ciName').value.trim(), desc = $('#ciDesc').value.trim(), price = Math.round(+$('#ciPrice').value), err = m => { $('#ciErr').textContent = m; };
     if(name.length < 2) return err('Give your item a name.'); if(!(price >= 0 && price <= 1000)) return err('Price must be between 0 and 1000 tokens.');
-    if(U.tokens < 10) return err('You need 10 tokens to create an item.'); if(ITEMDOCS.filter(d => d.creator === MYID).length >= 30) return err('You can make up to 30 items.');
+    if(U.tokens < 10) return err('You need 10 tokens to create an item.');
     if(type === 'shirt' && !PICK.item) return err('Choose a picture for your shirt.');
     const id = +(String(Date.now()) + String(Math.floor(Math.random() * 90) + 10)), doc = {creator:MYID, type, name, desc, price, t:Date.now(), img:type === 'shirt' ? PICK.item.data : '', c1:type === 'shirt' ? avgColor(PICK.item.cv) : $('#ciC1').value, c2:type === 'pants' ? $('#ciC2').value : '#ffffff'};
     DB.doc('items/' + id).set(doc).then(() => { U.tokens -= 10; U.owned.push(id); persist(); delete PICK.item; toast('Item created! It is in the Catalog now.'); go('item/' + id); }).catch(() => err('Could not create the item. Try again.'));
@@ -4885,7 +4885,7 @@ const ACTIONS = {
   coManage:el => { const p = U.places[+el.dataset.p], c = p && COPLACES.find(x => x.id === p.co); if(!c){ toast('Loading, try again in a moment.', true); return; }
     modal('Co-building: ' + p.name, '<p style="margin:0 0 8px">Friends who can edit this place:</p>' + coPicker(c.eds), [{label:'Stop Co-building', cls:'neutral', fn:() => { DB.doc('cplaces/' + c.id).delete().catch(() => {}); delete p.co; persist(); render(); }}, {label:'Save', fn:() => { const ids = Array.prototype.map.call(document.querySelectorAll('.cock:checked'), x => x.value).slice(0, 7); DB.doc('cplaces/' + c.id).update({eds:[MYID].concat(ids)}).then(() => toast('Saved.')).catch(() => toast('Could not save.', true)); }}]); },
   coEdit:el => playGame(4, {co:el.dataset.id}),
-  newPlace:() => { if(U.places.length >= 12){ toast('You can have at most 12 places.', true); return; } if(JSON.stringify(U).length > 600000){ toast('Your account is almost full. Delete a place you do not need first.', true); return; }
+  newPlace:() => { if(JSON.stringify(U).length > 900000){ toast('Your account is almost full. Delete a place you do not need first.', true); return; }
     modal('New Place', '<p style="margin:0 0 8px">Start from a template. You can change everything afterwards.</p><div class="tpls">' + TEMPLATES.map((t, i) => '<label class="tpl"><input type="radio" name="tpl" value="' + t.id + '"' + (i === 0 ? ' checked' : '') + '><span class="ti">' + t.icon + '</span><span><b>' + esc(t.name) + '</b><br><span class="muted">' + esc(t.desc) + '</span></span></label>').join('') + '</div>', [{label:'Cancel', cls:'neutral'}, {label:'Create', fn:() => {
       const el = document.querySelector('input[name=tpl]:checked'), id = el ? el.value : 'base', t = templateData(id), tn = TEMPLATES.find(x => x.id === id);
       U.places.push({name:(id === 'base' ? 'Place ' : tn.name + ' ') + (U.places.length + 1), bricks:t.bricks, env:t.env || undefined}); persist(); render(); toast('Created from the ' + tn.name + ' template.');

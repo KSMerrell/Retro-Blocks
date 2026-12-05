@@ -3724,6 +3724,10 @@ function modal(title, body, buttons){
   const first = m.querySelector('input,select,textarea,.btn'); if(first) first.focus();
 }
 function closeModal(){ const m = $('#modal'); m.hidden = true; m.innerHTML = ''; }
+function emailNudge(next){ if(!U || (typeof isGuestMe === 'function' && isGuestMe())) return next();
+  fetch('/api/me/email').then(r => r.json()).then(j => { if(j && j.email) return next();
+    modal('Add an email first?', '<p style="margin:0 0 8px">We recommend adding an email to this account before you log out or switch. If you ever get logged out or forget your password, the email is how we can get you back in.</p><p class="muted" style="margin:0">You can add it in Settings. It only takes a few seconds.</p>', [{label:'Add email', cls:'green', fn:() => { location.hash = '#/settings'; }}, {label:'Continue anyway', cls:'neutral', fn:next}]);
+  }).catch(() => next()); }
 function confirmBox(title, text, ok, fn, cls){ modal(title, '<p style="margin:0">' + text + '</p>', [{label:'Cancel', cls:'neutral'}, {label:ok, cls:cls || 'green', fn}]); }
 const avImg = (cfg, view, ang, cls) => '<img class="' + (cls || '') + '" src="' + avatarThumb(cfg, view, ang) + '" alt="" width="160" height="160">';
 const uImg = (id, view) => avImg(prof(id).avatar, view || 'bust', .2);
@@ -4720,10 +4724,12 @@ window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferr
 const ACTIONS = {
   installApp:async () => { if(deferredInstall){ deferredInstall.prompt(); try{ await deferredInstall.userChoice; }catch(e){} deferredInstall = null; return; } const ios = /iphone|ipad|ipod/i.test(navigator.userAgent); modal('Install Retro Blox', '<p style="margin:0">' + (ios ? 'Tap the <b>Share</b> button in Safari, then <b>Add to Home Screen</b>.' : 'Open your browser menu and choose <b>Install app</b> (or <b>Add to Home screen</b>).') + '</p>', [{label:'OK'}]); },
   openSwitch:() => { const d = $('#menuDrop'); if(d) d.hidden = true; switchAcctModal(); },
-  switchTo:async el => { const l = acctList(), a = l.find(x => x.name === el.dataset.n); if(!a) return; try{ const r = await fetch('/api/acct/switch', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({token:a.token})}); if(r.ok){ location.href = '/'; return; } }catch(e){} acctStore(l.filter(x => x !== a)); toast('That saved login expired. Please log in again.', true); acctRefresh(); },
+  switchTo:el => emailNudge(() => ACTIONS.doSwitchTo(el)),
+  doSwitchTo:async el => { const l = acctList(), a = l.find(x => x.name === el.dataset.n); if(!a) return; try{ const r = await fetch('/api/acct/switch', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({token:a.token})}); if(r.ok){ location.href = '/'; return; } }catch(e){} acctStore(l.filter(x => x !== a)); toast('That saved login expired. Please log in again.', true); acctRefresh(); },
   forgetAcct:async el => { const l = acctList(), a = l.find(x => x.name === el.dataset.n); if(a){ try{ fetch('/api/acct/revoke', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({token:a.token})}); }catch(e){} acctStore(l.filter(x => x !== a)); } acctRefresh(); },
   addAcct:async () => { await acctRememberSelf(); try{ await fetch('/api/acct/leave', {method:'POST'}); }catch(e){} location.href = '/'; },
-  logout:async () => { try{ const l = acctList(), a = U && l.find(x => x.name.toLowerCase() === U.name.toLowerCase()); if(a){ fetch('/api/acct/revoke', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({token:a.token})}); acctStore(l.filter(x => x !== a)); } }catch(e){} try{ await fetch('/api/logout', {method:'POST'}); }catch(e){} location.href = '/'; },
+  logout:() => emailNudge(() => ACTIONS.doLogout()),
+  doLogout:async () => { try{ const l = acctList(), a = U && l.find(x => x.name.toLowerCase() === U.name.toLowerCase()); if(a){ fetch('/api/acct/revoke', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({token:a.token})}); acctStore(l.filter(x => x !== a)); } }catch(e){} try{ await fetch('/api/logout', {method:'POST'}); }catch(e){} location.href = '/'; },
   closeModal, reloadPage:() => location.reload(), doOnboard,
   toggleBal:() => { const d = $('#balDrop'); const menu = $('#menuDrop'); if(menu) menu.hidden = true; d.hidden = !d.hidden; }, saveGuest:() => saveGuestModal(), toggleMenu:() => { const d = $('#menuDrop'); const bal = $('#balDrop'); if(bal) bal.hidden = true; d.hidden = !d.hidden; },
   setTheme:el => { setTheme(el.dataset.c); render(); },

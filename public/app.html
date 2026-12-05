@@ -874,6 +874,11 @@ function faceTex(item){
 }
 const _ugcImgs = {}, _ugcReady = {};
 function ugcImg(item){ if(!_ugcImgs[item.id]){ const im = new Image(); im.onload = () => { _ugcReady[item.id] = true; if(typeof onUgcLoad === 'function') onUgcLoad(item.id); }; im.src = item.s.img; _ugcImgs[item.id] = im; } return _ugcImgs[item.id]; }
+function ugcDecal(item, w, h, x, y, z){
+  if(item.s.img) ugcImg(item);
+  const tex = canvasTex('ud' + item.id + (_ugcReady[item.id] ? 'r' : ''), 128, (g, N) => { if(_ugcReady[item.id]) g.drawImage(_ugcImgs[item.id], 0, 0, N, N); });
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshLambertMaterial({color:'#ffffff', map:tex, transparent:true, side:THREE.DoubleSide})); m.position.set(x, y, z); return m;
+}
 function shirtTex(item){
   const s = item.s; if(s.p === 'img') ugcImg(item);
   return canvasTex('shirt' + item.id + (s.p === 'img' && _ugcReady[item.id] ? 'r' : ''), s.p === 'guest' ? 256 : 128, (g, N) => {
@@ -903,7 +908,8 @@ function _cyl(rt, rb, h, c, x, y, z, seg, emi){ const m = new THREE.Mesh(new THR
 
 function buildHat(item, A){
   const g = new THREE.Group(), c = item.s.c, k = item.s.k, add = m => { g.add(m); return m; };
-  if(k === 'cap'){ add(_cyl(.68, .68, .42, c, 0, 5.2, 0, 18)); add(_box(1.1, .1, .7, c, 0, 5.02, .85)); }
+  if(k === 'box'){ add(_box(1.38, .9, 1.38, c, 0, 5.2, 0)); }
+  else if(k === 'cap'){ add(_cyl(.68, .68, .42, c, 0, 5.2, 0, 18)); add(_box(1.1, .1, .7, c, 0, 5.02, .85)); }
   else if(k === 'top'){ add(_cyl(.98, .98, .1, c, 0, 5.04, 0, 20)); add(_cyl(.62, .62, 1.2, c, 0, 5.6, 0, 18)); add(_cyl(.64, .64, .22, '#c4281c', 0, 5.28, 0, 18)); }
   else if(k === 'wiz'){ add(_cyl(1.15, 1.15, .08, c, 0, 5.04, 0, 20)); add(_cyl(.08, .78, 2, c, 0, 6.05, 0, 16)); add(_cyl(.8, .8, .18, '#f5cd30', 0, 5.2, 0, 16)); }
   else if(k === 'viking'){ add(_cyl(.7, .7, .5, c, 0, 5.2, 0, 18)); [-1, 1].forEach(s => { const h = add(_box(.26, .95, .26, '#f2f3f3', s * .82, 5.55, 0)); h.rotation.z = -s * .45; }); }
@@ -948,10 +954,17 @@ function buildHat(item, A){
     else if(k === 'knight'){ for(let i = 0; i < 4; i++) D(.05, .3, .06, '#1b1b22', -.3 + i * .2, 5.05, .71); D(.3, .06, .3, '#d9dde3', 0, 5.5, 0); D(1.42, .06, 1.42, '#6b7078', 0, 4.78, 0); }
     else if(k === 'ninja'){ D(.3, .12, .06, '#f2f3f3', 0, 4.95, .73, '#9aa0a8'); }
   }
+  if(item.ugc && item.s.img){ const K = {cap:[.62, .38, 0, 5.2, .7], top:[.8, .9, 0, 5.6, .64], fedora:[.7, .5, 0, 5.34, .58], box:[1.2, .78, 0, 5.2, .7]}[k]; if(K) g.add(ugcDecal(item, K[0], K[1], K[2], K[3], K[4])); }
   return g;
 }
 function buildGear(item, A){
   const g = new THREE.Group(), k = item.s.k, add = m => { g.add(m); return m; };
+  if(k === 'uflag' || k === 'usign'){
+    const pole = add(_cyl(.08, .08, k === 'uflag' ? 3.6 : 1.6, item.s.c || '#6b4a2f', 0, 0, k === 'uflag' ? 1.3 : .5, 8)); pole.rotation.x = Math.PI / 2;
+    if(k === 'uflag'){ add(_cyl(.14, .14, .14, '#f5cd30', 0, 0, 3.2, 8, '#4a3500')); const c1 = ugcDecal(item, 2, 1.4, 1.05, 0, 2.45); c1.rotation.x = Math.PI / 2; add(c1); }
+    else { add(_box(1.6, .14, 1.6, item.s.c || '#6b4a2f', 0, 0, 1.75)); const f = ugcDecal(item, 1.38, 1.38, 0, .09, 1.75); f.rotation.x = Math.PI / 2; add(f); const bk = ugcDecal(item, 1.38, 1.38, 0, -.09, 1.75); bk.rotation.x = -Math.PI / 2; add(bk); }
+    return g;
+  }
   if(k === 'banhammer'){ add(_box(.28, .28, 3.0, '#6b4a2f', 0, 0, 1.1)); add(_box(.34, .34, .9, '#4a3220', 0, 0, .1)); add(_box(.5, .5, .3, '#f5cd30', 0, 0, -.45)); add(_box(2.6, 1.3, 1.3, '#9a6234', 0, 0, 2.9, '#4a2c12')); add(_box(.4, 1.5, 1.5, '#aab3bd', 1.5, 0, 2.9, '#5d666f')); add(_box(.4, 1.5, 1.5, '#aab3bd', -1.5, 0, 2.9, '#5d666f')); add(_box(.3, 1.4, 1.4, '#f5cd30', .75, 0, 2.9)); add(_box(.3, 1.4, 1.4, '#f5cd30', -.75, 0, 2.9)); }
   else if(k === 'sword'){ add(_box(.3, .3, .85, '#7c5c46', 0, 0, .1)); add(_box(1.4, .25, .28, '#f5cd30', 0, 0, .6)); add(_box(.32, .16, 2.9, '#d9dde3', 0, 0, 2.1, '#252a30')); }
   else if(k === 'speed' || k === 'grav'){ const col = k === 'speed' ? '#c4281c' : '#0d69ac'; const b = add(_cyl(.6, .6, 1, col, 0, 0, .8, 16)); b.rotation.x = Math.PI / 2; const t = new THREE.Mesh(new THREE.TorusGeometry(.62, .12, 8, 18), _M('#f2f3f3')); t.position.z = .8; add(t); const h = add(_cyl(.17, .17, .7, '#1b2a34', 0, 0, .1, 8)); h.rotation.x = Math.PI / 2; }
@@ -1003,6 +1016,7 @@ function buildAvatar(cfg){
   function limb(w, h, d, color, px, py){ const p = new THREE.Group(); p.position.set(px, py, 0); const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), _M(color)); m.position.y = -h / 2; m.castShadow = true; p.add(m); A.group.add(p); return p; }
   A.armL = limb(1, 2, 1, sleeve || c.la, -1.5, 4); A.armR = limb(1, 2, 1, sleeve || c.ra, 1.5, 4);
   A.legL = limb(1, 2, 1, legc || c.ll, -.5, 2); A.legR = limb(1, 2, 1, legc || c.rl, .5, 2);
+  if(pants && pants.s.img){ [A.legL, A.legR].forEach(l => l.add(ugcDecal(pants, .96, 1.92, 0, -1, .505))); }
   const shade = (col, f) => new THREE.Color(col).multiplyScalar(f);
   if(shirt && shirt.s.p !== 'img'){ [A.armL, A.armR].forEach(arm => { const cf = new THREE.Mesh(new THREE.BoxGeometry(1.03, .22, 1.03), _M(shade(shirt.s.c1, .72))); cf.position.y = -1.7; arm.add(cf); const sh1 = new THREE.Mesh(new THREE.BoxGeometry(1.03, .14, 1.03), _M(shade(shirt.s.c1, .85))); sh1.position.y = -.1; arm.add(sh1); }); }
   (cfg.hats || []).forEach(id => { const it = ITEM_BY_ID[id]; if(it) A.group.add(buildHat(it, A)); });
@@ -3631,9 +3645,9 @@ function registerUGC(){
   for(let i = ITEMS.length - 1; i >= 0; i--) if(ITEMS[i].ugc) ITEMS.splice(i, 1);
   const live = {};
   ITEMDOCS.forEach(d => {
-    const it = {id:+d.id, type:d.type, name:d.name, price:d.price, cur:'R', desc:d.desc || '', ltd:false, val:0, ugc:true, creator:nameOf(d.creator) === 'Unknown' ? 'A player' : nameOf(d.creator), creatorId:d.creator, updated:d.t || 0, s:d.type === 'shirt' ? {c1:d.c1 || '#ffffff', c2:'#ffffff', p:'img', img:d.img || ''} : {c:d.c1 || '#2b4a8a', s:d.c2 || '#ffffff'}};
+    const it = {id:+d.id, type:d.type, name:d.name, price:d.price, cur:'R', desc:d.desc || '', ltd:false, val:0, ugc:true, creator:nameOf(d.creator) === 'Unknown' ? 'A player' : nameOf(d.creator), creatorId:d.creator, updated:d.t || 0, s:d.type === 'shirt' ? {c1:d.c1 || '#ffffff', c2:'#ffffff', p:'img', img:d.img || ''} : d.type === 'hat' ? {c:d.c1 || '#c4281c', k:d.kind || 'cap', img:d.img || ''} : d.type === 'gear' ? {c:d.c1 || '#6b4a2f', k:d.kind === 'sign' ? 'usign' : 'uflag', img:d.img || ''} : {c:d.c1 || '#2b4a8a', s:d.c2 || '#ffffff', img:d.img || ''}};
     live[it.id] = 1; ITEMS.push(it); ITEM_BY_ID[it.id] = it; UGC_SEEN[it.id] = it;
-    if(it.type === 'shirt' && it.s.img && typeof ugcImg === 'function') ugcImg(it);
+    if(it.s.img && typeof ugcImg === 'function') ugcImg(it);
   });
   Object.keys(UGC_SEEN).forEach(k => { if(!live[k]) ITEM_BY_ID[k] = UGC_SEEN[k]; });
 }
@@ -4408,21 +4422,23 @@ function onUgcLoad(){
 function renderCreate(){
   const tab = route().query.tab || 'places', on = t => tab === t ? 'on' : '';
   const tabs = '<div class="box" style="padding-bottom:0"><div class="tabs"><a href="#/create" class="' + on('places') + '">My Places</a><a href="#/create?tab=items" class="' + on('items') + '">Make Items</a><a href="#/create?tab=ads" class="' + on('ads') + '">Ads</a></div></div>';
-  if(tab === 'items'){ setApp('<h1 class="page-h">Create</h1>' + tabs + createItemsHtml()); bindPicker('ciFile', 'item', 128, 128, 45000, 'ciPrev'); const t = $('#ciType'); t.onchange = () => { $('#ciShirt').hidden = t.value !== 'shirt'; $('#ciPants').hidden = t.value !== 'pants'; }; }
+  if(tab === 'items'){ setApp('<h1 class="page-h">Create</h1>' + tabs + createItemsHtml()); bindPicker('ciFile', 'item', 128, 128, 45000, 'ciPrev'); const t = $('#ciType'), fl = $('#ciFile'); const sync = () => { const v = t.value; $('#ciBgBox').hidden = v !== 'shirt'; $('#ciShapeBox').hidden = v !== 'hat'; $('#ciColBox').hidden = v === 'shirt'; $('#ciC2Box').hidden = v !== 'pants'; $('#ciColLbl').textContent = v === 'pants' ? 'Main color' : v === 'hat' ? 'Hat color' : v === 'flag' ? 'Pole color' : 'Frame color'; $('#ciPicNote').textContent = ({shirt:'Your picture is cropped to a square and printed on the front of the shirt.', pants:'Optional. A picture printed on the front of both legs.', hat:'Optional. A picture on the front of the hat.', flag:'Required. This is the picture on the flag.', sign:'Required. This is the picture on the sign.'})[v]; }; t.onchange = sync; sync(); let bgTouched = false; $('#ciBg').oninput = () => { bgTouched = true; }; const oc = fl.onchange; fl.onchange = e => { oc && oc(e); setTimeout(() => { if(!bgTouched && PICK.item && PICK.item.cv) $('#ciBg').value = avgColor(PICK.item.cv); }, 500); }; }
   else if(tab === 'ads'){ setApp('<h1 class="page-h">Create</h1>' + tabs + createAdsHtml()); bindPicker('adFile', 'ad', 300, 250, 50000, 'adPrev'); }
   else setApp('<h1 class="page-h">Create</h1>' + tabs + createPlacesHtml());
 }
 function createItemsHtml(){
   const mine = ITEMDOCS.filter(d => d.creator === MYID).sort((a, b) => b.t - a.t);
   const earned = SALEDOCS.filter(x => x.seller === MYID && x.claimed).reduce((t, x) => t + x.amt, 0);
-  return '<div class="box"><div class="sec-h"><span>Make an Item</span></div><p class="muted" style="margin-top:0">Design a T-Shirt or Pants and sell it in the Catalog under Community Made. It costs 10 tokens to create and you keep 70% of every sale. Only upload pictures you made or have permission to use.</p>'
-    + '<label class="f" for="ciType" style="margin-top:0">Type</label><select id="ciType"><option value="shirt">T-Shirt (a picture on the front)</option><option value="pants">Pants (two colors)</option></select>'
+  return '<div class="box"><div class="sec-h"><span>Make an Item</span></div><p class="muted" style="margin-top:0">Design a T-Shirt, Pants, Hat, Flag or Sign and sell it in the Catalog under Community Made. It costs 10 tokens to create and you keep 70% of every sale. Only upload pictures you made or have permission to use.</p>'
+    + '<label class="f" for="ciType" style="margin-top:0">Type</label><select id="ciType"><option value="shirt">T-Shirt (a picture on the front)</option><option value="pants">Pants (colors and a picture)</option><option value="hat">Hat (any shape, with a picture)</option><option value="flag">Flag (hold it in your hand)</option><option value="sign">Sign / Item (a picture you hold)</option></select>'
     + '<label class="f" for="ciName">Name</label><input id="ciName" type="text" maxlength="40"><label class="f" for="ciDesc">Description</label><textarea id="ciDesc" maxlength="200"></textarea>'
     + '<label class="f" for="ciPrice">Price in tokens (0 to 1000)</label><input id="ciPrice" type="number" min="0" max="1000" value="50">'
-    + '<div id="ciShirt"><label class="f">Picture</label><input type="file" id="ciFile" accept="image/*"><div style="margin-top:8px"><canvas id="ciPrev" width="128" height="128" style="border:1px solid #bbb;background:#f4f4f4;width:128px;height:128px"></canvas></div><p class="muted" style="font-size:13px;margin:4px 0 0">Your picture is cropped to a square and printed on the front of the shirt.</p></div>'
-    + '<div id="ciPants" hidden><label class="f">Main color</label><input type="color" id="ciC1" value="#2b4a8a"><label class="f">Stripe color</label><input type="color" id="ciC2" value="#ffffff"></div>'
+    + '<div id="ciPic"><label class="f">Picture</label><input type="file" id="ciFile" accept="image/*"><div style="margin-top:8px"><canvas id="ciPrev" width="128" height="128" style="border:1px solid #bbb;background:#f4f4f4;width:128px;height:128px"></canvas></div><p class="muted" id="ciPicNote" style="font-size:13px;margin:4px 0 0"></p></div>'
+    + '<div id="ciBgBox"><label class="f">Shirt background color</label><input type="color" id="ciBg" value="#ffffff"><p class="muted" style="font-size:13px;margin:4px 0 0">This color shows behind the picture (clear parts of it too) and on the sleeves. It starts as your picture\'s main color. Change it any time.</p></div>'
+    + '<div id="ciShapeBox" hidden><label class="f" for="ciShape">Hat shape</label><select id="ciShape"><option value="cap">Cap</option><option value="top">Top hat</option><option value="fedora">Fedora</option><option value="box">Block hat (big picture)</option></select></div>'
+    + '<div id="ciColBox" hidden><label class="f" id="ciColLbl">Main color</label><input type="color" id="ciC1" value="#2b4a8a"><div id="ciC2Box"><label class="f">Stripe color</label><input type="color" id="ciC2" value="#ffffff"></div></div>'
     + '<div class="err" id="ciErr"></div><p><a class="btn green" data-act="createItem">Create Item (10 tokens)</a></p></div>'
-    + '<div class="box"><div class="sec-h"><span>My Items</span><span class="muted" style="font-size:13px">Earned so far: ' + tokp(earned) + '</span></div>' + (mine.length ? mine.map(d => { const it = ITEM_BY_ID[+d.id]; const sold = SALEDOCS.filter(x => x.seller === MYID && x.item === +d.id).length; return '<div class="lrow">' + (it ? '<img class="s" src="' + itemThumb(it) + '" alt="" width="60" height="60">' : '') + '<div class="grow"><b><a href="#/item/' + d.id + '">' + esc(d.name) + '</a></b><div class="status">' + TYPE_NAMES[d.type].replace(/s$/, '') + ' &middot; ' + tokp(d.price) + ' &middot; ' + sold + ' sold</div></div><a class="btn small" data-act="itemPrice" data-i="' + d.id + '">Set Price</a><a class="btn neutral small" data-act="itemDelete" data-i="' + d.id + '">Delete</a></div>'; }).join('') : '<p class="muted" style="margin:0">You have not made any items yet.</p>') + '</div>';
+    + '<div class="box"><div class="sec-h"><span>My Items</span><span class="muted" style="font-size:13px">Earned so far: ' + tokp(earned) + '</span></div>' + (mine.length ? mine.map(d => { const it = ITEM_BY_ID[+d.id]; const sold = SALEDOCS.filter(x => x.seller === MYID && x.item === +d.id).length; return '<div class="lrow">' + (it ? '<img class="s" src="' + itemThumb(it) + '" alt="" width="60" height="60">' : '') + '<div class="grow"><b><a href="#/item/' + d.id + '">' + esc(d.name) + '</a></b><div class="status">' + TYPE_NAMES[d.type].replace(/s$/, '') + ' &middot; ' + tokp(d.price) + ' &middot; ' + sold + ' sold</div></div>' + (d.type === 'shirt' ? '<a class="btn small" data-act="itemBg" data-i="' + d.id + '">Background</a> ' : '') + '<a class="btn small" data-act="itemPrice" data-i="' + d.id + '">Set Price</a><a class="btn neutral small" data-act="itemDelete" data-i="' + d.id + '">Delete</a></div>'; }).join('') : '<p class="muted" style="margin:0">You have not made any items yet.</p>') + '</div>';
 }
 function createAdsHtml(){
   const mineG = GAMEDOCS.filter(d => d.owner === MYID), ads = ADDOCS.filter(a => a.owner === MYID).sort((a, b) => b.t - a.t), now = Date.now();
@@ -4821,13 +4837,15 @@ const ACTIONS = {
   reportUser:el => reportModal(el.dataset.n),
   editGame:el => editGameModal(el.dataset.g),
   createItem:() => {
-    const type = $('#ciType').value, name = $('#ciName').value.trim(), desc = $('#ciDesc').value.trim(), price = Math.round(+$('#ciPrice').value), err = m => { $('#ciErr').textContent = m; };
+    const t = $('#ciType').value, type = {shirt:'shirt', pants:'pants', hat:'hat', flag:'gear', sign:'gear'}[t], name = $('#ciName').value.trim(), desc = $('#ciDesc').value.trim(), price = Math.round(+$('#ciPrice').value), err = m => { $('#ciErr').textContent = m; };
     if(name.length < 2) return err('Give your item a name.'); if(!(price >= 0 && price <= 1000)) return err('Price must be between 0 and 1000 tokens.');
     if(U.tokens < 10) return err('You need 10 tokens to create an item.');
-    if(type === 'shirt' && !PICK.item) return err('Choose a picture for your shirt.');
-    const id = +(String(Date.now()) + String(Math.floor(Math.random() * 90) + 10)), doc = {creator:MYID, type, name, desc, price, t:Date.now(), img:type === 'shirt' ? PICK.item.data : '', c1:type === 'shirt' ? avgColor(PICK.item.cv) : $('#ciC1').value, c2:type === 'pants' ? $('#ciC2').value : '#ffffff'};
+    if((t === 'shirt' || t === 'flag' || t === 'sign') && !PICK.item) return err('Choose a picture first.');
+    const id = +(String(Date.now()) + String(Math.floor(Math.random() * 90) + 10)), kind = t === 'hat' ? $('#ciShape').value : (t === 'flag' || t === 'sign') ? t : '';
+    const doc = {creator:MYID, type, kind, name, desc, price, t:Date.now(), img:PICK.item ? PICK.item.data : '', c1:t === 'shirt' ? $('#ciBg').value : $('#ciC1').value, c2:t === 'pants' ? $('#ciC2').value : '#ffffff'};
     DB.doc('items/' + id).set(doc).then(() => { U.tokens -= 10; U.owned.push(id); persist(); delete PICK.item; toast('Item created! It is in the Catalog now.'); go('item/' + id); }).catch(() => err('Could not create the item. Try again.'));
   },
+  itemBg:el => { const d = ITEMDOCS.find(x => x.id === el.dataset.i); if(!d) return; modal('Shirt Background Color', '<p style="margin:0 0 8px">This color shows behind your picture and on the sleeves.</p><input type="color" id="ibC" value="' + esc(d.c1 || '#ffffff') + '">', [{label:'Cancel', cls:'neutral'}, {label:'Save', cls:'green', fn:() => { DB.doc('items/' + d.id).update({c1:$('#ibC').value}).then(() => toast('Color updated.')).catch(() => toast('Could not save.', true)); }}]); },
   itemPrice:el => { const d = ITEMDOCS.find(x => x.id === el.dataset.i); if(!d) return; modal('Set Price', '<label class="f" for="ipP" style="margin-top:0">Price in tokens (0 to 1000)</label><input id="ipP" type="number" min="0" max="1000" value="' + d.price + '">', [{label:'Cancel', cls:'neutral'}, {label:'Save', cls:'green', fn:() => { const v = Math.round(+$('#ipP').value); if(!(v >= 0 && v <= 1000)) return false; DB.doc('items/' + d.id).update({price:v}).then(() => toast('Price updated.')).catch(() => toast('Could not save.', true)); }}]); },
   itemDelete:el => { const d = ITEMDOCS.find(x => x.id === el.dataset.i); if(!d) return; confirmBox('Delete Item', 'Remove <b>' + esc(d.name) + '</b> from the Catalog? People who already own it keep it.', 'Delete', () => { DB.doc('items/' + d.id).delete().then(() => toast('Item deleted.')).catch(() => toast('Could not delete.', true)); }, 'red'); },
   createAd:() => {

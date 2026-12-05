@@ -88,7 +88,8 @@ const validPath = p => typeof p === 'string' && p.length < 400 && /^[A-Za-z0-9_\
 function allowRead(uid, collPath){ const s = segs(collPath); if(s[0] === 'data' && s[1] === 'users') return s[2] === uid; return true; }
 // write rules per collection: returns true when allowed
 const smallImg = v => v == null || (typeof v === 'string' && v.length < 60000 && (v === '' || v.startsWith('data:image/')));
-const validItem = d => ['shirt', 'pants'].includes(d.type) && typeof d.name === 'string' && d.name.length >= 2 && d.name.length <= 40 && Number.isInteger(d.price) && d.price >= 0 && d.price <= 1000 && smallImg(d.img);
+const HEXC = v => v == null || (typeof v === 'string' && /^#[0-9a-fA-F]{6}$/.test(v));
+const validItem = d => ['shirt', 'pants', 'hat', 'gear'].includes(d.type) && (d.type === 'hat' ? ['cap', 'top', 'fedora', 'box'].includes(d.kind) : d.type === 'gear' ? ['flag', 'sign'].includes(d.kind) : (d.kind == null || d.kind === '')) && HEXC(d.c1) && HEXC(d.c2) && (d.type !== 'gear' || (typeof d.img === 'string' && d.img.length > 0)) && typeof d.name === 'string' && d.name.length >= 2 && d.name.length <= 40 && Number.isInteger(d.price) && d.price >= 0 && d.price <= 1000 && smallImg(d.img);
 
 /* ---- word filter ---- */
 const BAD_WORDS = ['fuck','fucker','fucking','shit','shitty','bitch','bastard','asshole','dick','dickhead','cock','pussy','cunt','whore','slut','nigger','nigga','faggot','fag','retard','retarded','rape','rapist','nazi','hitler','porn','sex','sexy','nude','nudes','penis','vagina','boob','boobs','cum','kys'];

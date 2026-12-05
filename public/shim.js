@@ -6,7 +6,7 @@
   function sendRaw(o){ const s = JSON.stringify(o); if(open) ws.send(s); else queue.push(s); }
   function request(o){ return new Promise((res, rej) => { const i = ++reqId; pending[i] = {res, rej}; sendRaw(Object.assign({i}, o)); setTimeout(() => { if(pending[i]){ delete pending[i]; rej({code:'timeout'}); } }, 15000); }); }
   function connect(){
-    ws = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/ws' + (window.__MACHINE ? '?ro=1' : ''));
+    ws = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/ws' + (window.__MACHINE ? '?ro=1&v=' + window.__MACHINE : ''));
     ws.onopen = () => { open = true; backoff = 500; Object.keys(subsAll).forEach(k => { const s = subsAll[k]; ws.send(JSON.stringify({op:'sub', sid:k, coll:s.coll, where:s.where, order:s.order, limit:s.limit})); }); Object.keys(roomsAll).forEach(rejoin); while(queue.length) ws.send(queue.shift()); listeners.conn.forEach(f => f(true)); };
     ws.onmessage = ev => { let m; try{ m = JSON.parse(ev.data); }catch(e){ return; } onMsg(m); };
     ws.onclose = () => { const was = open; open = false; Object.keys(pending).forEach(i => { pending[i].rej({code:'unavailable'}); delete pending[i]; }); if(was) listeners.conn.forEach(f => f(false)); if(ws && ws.status === 401) return; setTimeout(connect, backoff); backoff = Math.min(backoff * 2, 8000); };

@@ -251,7 +251,7 @@ function frame(op, payload){
   if(len < 126){ h = Buffer.alloc(2); h[1] = len; } else if(len < 65536){ h = Buffer.alloc(4); h[1] = 126; h.writeUInt16BE(len, 2); } else { h = Buffer.alloc(10); h[1] = 127; h.writeBigUInt64BE(BigInt(len), 2); }
   h[0] = 0x80 | op; return Buffer.concat([h, payload]);
 }
-function send(conn, obj){ if(conn.dead) return; try{ conn.socket.write(frame(1, Buffer.from(JSON.stringify(obj)))); }catch(e){} }
+function send(conn, obj){ if(conn.dead) return; if(conn.ns && typeof obj.room === 'string' && obj.room.endsWith(conn.ns)) obj = Object.assign({}, obj, {room:obj.room.slice(0, -conn.ns.length)}); try{ conn.socket.write(frame(1, Buffer.from(JSON.stringify(obj)))); }catch(e){} }
 const conns = new Set();
 const rooms = {}; // name -> Map peer -> {conn, by, p}
 let peerSeq = 0;
@@ -265,12 +265,13 @@ function cleanup(conn){
   [...conn.peers].forEach(k => { const [name, peer] = k.split('\u0000'); leaveRoom(conn, name, peer); conn.peers.delete(k); });
   try{ conn.socket.destroy(); }catch(e){}
 }
-const ROOM_RE = /^[a-z0-9_.-]{0,48}$/;
+const ROOM_RE = /^[a-z0-9_.-]{0,48}$/, ROOM_RE_NS = /^[a-z0-9_.-]{0,64}$/;
 function handle(conn, m){
   const uid = conn.uid; if(!m || typeof m !== 'object') return;
   const now = Date.now(); if(now - conn.win > 1000){ conn.win = now; conn.cnt = 0; } if(++conn.cnt > 150) return;
   const reply = (ok, extra) => { if(m.i != null) send(conn, Object.assign({i:m.i, ok}, extra)); };
-  if(conn.ro && ['set','update','delete','add','acquire','join','pres','emit'].includes(m.op)) return reply(false, {code:'read_only'});
+  if(conn.ns && typeof m.room === 'string' && ['join','pres','emit','leave'].includes(m.op)){ if(m.op === 'join' && !ROOM_RE.test(m.room)) return reply(false, {code:'invalid_argument'}); m.room += conn.ns; }
+  if(conn.ro && ['set','update','delete','add','acquire'].includes(m.op)) return reply(false, {code:'read_only'});
   switch(m.op){
     case 'get': { if(!validPath(m.path) || !allowRead(uid, m.path.split('/').slice(0, -1).join('/'))) return reply(false, {code:'permission_denied'}); const e = S.docs[m.path]; if(e && !visible(uid, segs(m.path)[0], '', e.d)) return reply(true, {exists:false}); return reply(true, {exists:!!e, d:e ? e.d : null}); }
     case 'set': case 'update': case 'delete': { const r = writeDoc(uid, m.op, m.path, m.data); return reply(!!r.ok, r.code ? {code:r.code} : {}); }
@@ -279,7 +280,7 @@ function handle(conn, m){
     case 'sub': { if(typeof m.coll !== 'string' || !validPath(m.coll) || !allowRead(uid, m.coll)) return; if(conn.nsub > 80) return; conn.nsub++; const sub = {conn, sid:m.sid, coll:m.coll, where:Array.isArray(m.where) ? m.where.slice(0, 5) : [], order:m.order || null, limit:Math.min(+m.limit || 0, 1000), sent:new Map(), initDone:false}; subs.add(sub); pushSub(sub); return; }
     case 'unsub': { subs.forEach(s => { if(s.conn === conn && s.sid === m.sid){ subs.delete(s); conn.nsub--; } }); return; }
     case 'join': {
-      const name = String(m.room || ''); if(!ROOM_RE.test(name) || conn.peers.size > 6) return reply(false, {code:'invalid_argument'});
+      const name = String(m.room || ''); if(!(conn.ns ? ROOM_RE_NS : ROOM_RE).test(name) || conn.peers.size > 6) return reply(false, {code:'invalid_argument'});
       if((siteDown() && !isAdmin(uid)) || isLocked(uid)) return reply(false, {code:'maintenance'});
       if(name.charAt(0) === 'g'){ for(const c of conns){ if(c !== conn && c.uid === uid && !c.dead && c.socket && !c.socket.destroyed && [...c.peers].some(k => k.charAt(0) === 'g')) return reply(false, {code:'already_in_game'}); } }
       const peer = 'p' + (++peerSeq).toString(36), r = rooms[name] = rooms[name] || new Map();
@@ -294,12 +295,12 @@ function handle(conn, m){
 }
 function onUpgrade(req, socket){
   const u0 = userOf(req), u = u0 && !u0.must ? u0 : null; const origin = req.headers.origin;
-  const ro = /[?&]ro=1\b/.test(req.url);
+  const ro = /[?&]ro=1\b/.test(req.url), vm = /[?&]v=(\d{1,3})\b/.exec(req.url);
   if(!u || req.url.split('?')[0] !== '/ws' || (origin && new URL(origin).host !== req.headers.host)){ socket.write('HTTP/1.1 401 Unauthorized\r\n\r\n'); return socket.destroy(); }
   const key = req.headers['sec-websocket-key']; if(!key){ return socket.destroy(); }
   socket.write('HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: ' + crypto.createHash('sha1').update(key + GUID).digest('base64') + '\r\n\r\n');
   socket.setNoDelay(true);
-  const conn = {socket, uid:u.id, ro, dead:false, peers:new Set(), nsub:0, win:0, cnt:0}; conns.add(conn);
+  const conn = {socket, uid:u.id, ro, ns:ro && vm ? '.mv' + vm[1] : '', dead:false, peers:new Set(), nsub:0, win:0, cnt:0}; conns.add(conn);
   let buf = Buffer.alloc(0), frag = [];
   socket.on('data', d => {
     buf = Buffer.concat([buf, d]); if(buf.length > 2 * 1024 * 1024) return cleanup(conn);
@@ -339,7 +340,7 @@ function machinePage(){
    + '.row{display:flex;gap:12px;align-items:center;background:#22252c;border:1px solid #343842;border-left:4px solid #f5cd30;margin:8px 0;padding:11px 14px;color:#eee;text-decoration:none;border-radius:3px}.row:hover{background:#2b2f38}'
    + '.n{font-weight:bold;color:#f5cd30;min-width:84px}.t{flex:1;min-width:0}.d{color:#8a92a3;font-size:13px;white-space:nowrap}@media(max-width:520px){.row{flex-wrap:wrap}.d{width:100%}}'
    + '</style></head><body><div class="w"><div class="top"><a class="back" href="/">&larr; Back to Retro Blox</a><a class="now" href="/">Play the newest version</a></div><h1>The Machine</h1>'
-   + '<p>Travel back to every version of Retro Blox, from the very first one to today. Pick one to look around. Old versions are view-only: nothing you do in them is saved, and they are not multiplayer. Your account and items are never touched.</p>' + rows + '</div></body></html>';
+   + '<p>Travel back to every version of Retro Blox, from the very first one to today. Pick one to look around. You can play with other people who are in the same old version, but nothing you do in them is saved. Your account and items are never touched.</p>' + rows + '</div></body></html>';
 }
 
 const server = http.createServer((req, res) => {
@@ -453,7 +454,7 @@ const server = http.createServer((req, res) => {
       let html; try{ html = zlib.gunzipSync(fs.readFileSync(path.join(__dirname, 'machine', 'v' + (+mm[1]) + '.html.gz'))).toString('utf8'); }catch(e){ res.writeHead(404); return res.end('Not found'); }
       const me = JSON.stringify({id:u.id, name:u.name, admin:false, role:'', lvl:0, guest:!!u.guest, gender:u.gender || ''}).replace(/</g, '\\u003c');
       html = html.replace('/*ME*/', me).replace('<script src="/shim.js"></script>', '<script>window.__MACHINE=' + (+mm[1]) + ';</script><script src="/shim.js"></script>');
-      html = html.replace(/<body[^>]*>/, m => m + '<div style="position:fixed;left:0;right:0;bottom:0;z-index:99999;background:#1b1b1f;color:#fff;font:13px Arial,sans-serif;padding:7px 12px;display:flex;gap:10px;align-items:center;border-top:2px solid #f5cd30"><b style="color:#f5cd30">The Machine</b> <span>Old version ' + (+mm[1]) + '. Look around only: nothing you do here is saved and it is not multiplayer.</span><a href="/machine" style="margin-left:auto;color:#f5cd30;font-weight:bold">Back to The Machine</a></div>');
+      html = html.replace(/<body[^>]*>/, m => m + '<div style="position:fixed;left:0;right:0;bottom:0;z-index:99999;background:#1b1b1f;color:#fff;font:13px Arial,sans-serif;padding:7px 12px;display:flex;gap:10px;align-items:center;border-top:2px solid #f5cd30"><b style="color:#f5cd30">The Machine</b> <span>Old version ' + (+mm[1]) + '. Multiplayer works here with other people who are in this same old version. Nothing you do here is saved.</span><a href="/machine" style="margin-left:auto;color:#f5cd30;font-weight:bold">Back to The Machine</a></div>');
       res.writeHead(200, {'Content-Type':MIME['.html'], 'Cache-Control':'no-store'}); return res.end(html);
     } }
   if(url === '/' || url === '/index.html'){

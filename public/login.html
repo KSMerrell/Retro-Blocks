@@ -19,6 +19,7 @@ input{border-radius:5px;transition:box-shadow .15s,border-color .15s}input:focus
 .left h1{font-size:38px;font-weight:900;letter-spacing:.3px}
 .pills{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}.pills span{background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.35);border-radius:20px;padding:5px 12px;font-size:14px;font-weight:700}
 @media(prefers-reduced-motion:reduce){.left img{animation:none}}
+#mus{position:fixed;right:14px;bottom:14px;z-index:5;width:42px;height:42px;border-radius:50%;border:2px solid rgba(255,255,255,.7);background:rgba(20,40,70,.55);color:#fff;font-size:20px;cursor:pointer;display:grid;place-items:center;padding:0}#mus:hover{background:rgba(20,40,70,.8)}
 </style></head><body><canvas id="bg" aria-hidden="true"></canvas><div class="wrap"><div class="left"><img src="/word.png" alt="Retro Blox"><h1>Build it. Play it. Share it.</h1><p>Hop into blocky worlds with real friends, dress up your avatar, and publish games of your own.</p><div class="pills"><span>Free to play</span><span>Real multiplayer</span><span>Build Studio</span><span>Tokens &amp; pets</span></div></div>
 <div class="card"><div class="tabs"><button id="tSign" class="on" type="button">Sign Up</button><button id="tLog" type="button">Log In</button></div>
 <form id="f" autocomplete="on"><label for="u">Username</label><input id="u" name="username" maxlength="20" autocomplete="username" placeholder="3 to 20 letters, numbers or _" required><label for="p">Password</label><input id="p" name="password" type="password" autocomplete="new-password" placeholder="At least 6 characters" required><div class="err" id="e" role="alert"></div><button class="btn" id="go">Sign Up</button><button type="button" class="btn" id="inst" hidden style="background:#00a2ff;font-size:16px">Install the App</button><p class="fine" id="fine">Pick a name that is not your real name. Everyone you meet here is a real person.</p></form><div id="gst" style="margin-top:14px;border-top:1px solid #ddd;padding-top:12px"><div style="font-weight:700;margin-bottom:8px">Or play as a guest</div><div style="display:flex;gap:8px"><button type="button" class="btn" data-g="boy" style="margin:0;background:#00a2ff;font-size:17px">Boy</button><button type="button" class="btn" data-g="girl" style="margin:0;background:#e0589a;font-size:17px">Girl</button></div><p class="fine">No account needed. You can save your progress later.</p></div></div></div>
@@ -68,4 +69,12 @@ function frame(ts){var t=(ts||0)/1000;if(calm)t=0;
  BR.forEach(function(b,bi){if(W<700&&bi>8)return;var bw=(46+b.s*46),bh=bw*.45,px=((b.x+Math.sin(t*b.sp+b.ph)*.025)*W),py=(b.y*.3+.05)*H+Math.sin(t*b.sp*1.3+b.ph)*14;x.save();x.globalAlpha=W<700?.4:.92;brick(px,py,bw,bh,b.c,b.st,Math.sin(t*b.sp+b.ph)*b.rt);x.restore()});
  run=false;if(!calm&&!document.hidden){run=true;requestAnimationFrame(frame)}}
 var run=false;frame(0);document.addEventListener('visibilitychange',function(){if(!document.hidden&&!calm&&!run){run=true;requestAnimationFrame(frame)}});
+})();</script><button id="mus" type="button" title="Music on/off" aria-label="Music on/off">&#9835;</button><script>(function(){
+var b=document.getElementById('mus'),a=new Audio('/music/cloud-hopper.mp3');a.loop=true;a.volume=.35;a.preload='auto';var off=false;try{off=localStorage.getItem('rblogmus')==='0'}catch(e){}
+function ui(){b.textContent=off||a.paused?'\u266B':'\u266A';b.style.opacity=off?.55:1;b.style.textDecoration=off?'line-through':'none';b.title=off?'Music is off':'Music is on'}
+function go(){if(off||!a.paused)return;var p=a.play();if(p&&p.catch)p.catch(function(){});ui()}
+['pointerdown','keydown','touchstart'].forEach(function(ev){addEventListener(ev,function h(){go();if(!a.paused)removeEventListener(ev,h)},{passive:true})});
+b.onclick=function(e){e.stopPropagation();off=!off;try{localStorage.setItem('rblogmus',off?'0':'1')}catch(x){}if(off)a.pause();else go();ui()};
+a.addEventListener('play',ui);a.addEventListener('pause',ui);go();ui();
+document.addEventListener('visibilitychange',function(){if(document.hidden)a.pause();else go()});
 })();</script></body></html>

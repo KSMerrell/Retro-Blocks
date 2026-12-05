@@ -3,13 +3,23 @@
 <style>
 *{box-sizing:border-box}body{margin:0;font:16px 'Source Sans 3',system-ui,sans-serif;color:#222;min-height:100vh;background:linear-gradient(180deg,#5fb2f2 0,#a9d9fa 58%,#74c26e 58%,#4f9d4f 100%);display:flex;align-items:center;justify-content:center;padding:20px}
 .wrap{display:flex;gap:40px;align-items:center;justify-content:center;flex-wrap:wrap;max-width:900px;width:100%}
-.left{flex:1 1 300px;color:#fff;text-shadow:0 2px 4px rgba(0,0,0,.45)}.left img{width:min(100%,360px);display:block;margin-bottom:14px;filter:drop-shadow(0 3px 4px rgba(0,0,0,.4))}.left h1{font-size:34px;margin:0 0 8px}.left p{font-size:18px;margin:0}
+.left{flex:1 1 300px;color:#fff;text-shadow:0 2px 5px rgba(0,30,70,.7)}.left img{width:min(100%,360px);display:block;margin-bottom:14px;filter:drop-shadow(0 3px 4px rgba(0,0,0,.4))}.left h1{font-size:34px;margin:0 0 8px}.left p{font-size:18px;margin:0}
 .card{flex:0 1 340px;width:340px;max-width:100%;background:#fff;border:1px solid #999;box-shadow:0 3px 10px rgba(0,0,0,.3);padding:20px}
 .tabs{display:flex;margin:-20px -20px 14px;border-bottom:1px solid #ddd}.tabs button{flex:1;padding:12px;border:0;background:#f2f2f2;font:inherit;font-weight:700;color:#666;cursor:pointer}.tabs button.on{background:#fff;color:#222;box-shadow:inset 0 3px 0 #00a2ff}
 label{display:block;font-weight:600;margin:10px 0 4px}input{width:100%;padding:9px 10px;border:1px solid #b8b8b8;border-radius:3px;font:inherit}
 .btn{width:100%;margin-top:14px;padding:11px;border:0;border-radius:3px;background:#02b757;color:#fff;font:inherit;font-size:20px;font-weight:700;cursor:pointer}.btn:hover{background:#26d070}.btn[disabled]{opacity:.6}
 .err{color:#e2231a;min-height:20px;margin-top:8px;font-size:14px}.fine{font-size:12px;color:#777;margin:10px 0 0}
-</style></head><body><div class="wrap"><div class="left"><img src="/word.png" alt="Retro Blox"><h1>Build it. Play it. Share it.</h1><p>Hop into blocky worlds with real friends, dress up your avatar, and publish games of your own.</p></div>
+
+#bg{position:fixed;inset:0;width:100%;height:100%;z-index:0;display:block}
+.wrap{position:relative;z-index:1}
+.card{border:0;border-radius:10px;box-shadow:0 10px 34px rgba(10,40,80,.38),0 2px 0 rgba(255,255,255,.6) inset;overflow:hidden;background:#fff}
+.tabs button{transition:background .15s}.btn{border-radius:6px;box-shadow:0 3px 0 #018a42}.btn:active{transform:translateY(2px);box-shadow:0 1px 0 #018a42}
+input{border-radius:5px;transition:box-shadow .15s,border-color .15s}input:focus{outline:0;border-color:#00a2ff;box-shadow:0 0 0 3px rgba(0,162,255,.25)}
+.left img{animation:bob 4s ease-in-out infinite}@keyframes bob{50%{transform:translateY(-7px)}}
+.left h1{font-size:38px;font-weight:900;letter-spacing:.3px}
+.pills{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}.pills span{background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.35);border-radius:20px;padding:5px 12px;font-size:14px;font-weight:700}
+@media(prefers-reduced-motion:reduce){.left img{animation:none}}
+</style></head><body><canvas id="bg" aria-hidden="true"></canvas><div class="wrap"><div class="left"><img src="/word.png" alt="Retro Blox"><h1>Build it. Play it. Share it.</h1><p>Hop into blocky worlds with real friends, dress up your avatar, and publish games of your own.</p><div class="pills"><span>Free to play</span><span>Real multiplayer</span><span>Build Studio</span><span>Tokens &amp; pets</span></div></div>
 <div class="card"><div class="tabs"><button id="tSign" class="on" type="button">Sign Up</button><button id="tLog" type="button">Log In</button></div>
 <form id="f" autocomplete="on"><label for="u">Username</label><input id="u" name="username" maxlength="20" autocomplete="username" placeholder="3 to 20 letters, numbers or _" required><label for="p">Password</label><input id="p" name="password" type="password" autocomplete="new-password" placeholder="At least 6 characters" required><div class="err" id="e" role="alert"></div><button class="btn" id="go">Sign Up</button><button type="button" class="btn" id="inst" hidden style="background:#00a2ff;font-size:16px">Install the App</button><p class="fine" id="fine">Pick a name that is not your real name. Everyone you meet here is a real person.</p></form><div id="gst" style="margin-top:14px;border-top:1px solid #ddd;padding-top:12px"><div style="font-weight:700;margin-bottom:8px">Or play as a guest</div><div style="display:flex;gap:8px"><button type="button" class="btn" data-g="boy" style="margin:0;background:#00a2ff;font-size:17px">Boy</button><button type="button" class="btn" data-g="girl" style="margin:0;background:#e0589a;font-size:17px">Girl</button></div><p class="fine">No account needed. You can save your progress later.</p></div></div></div>
 <script>(function(){var d='';try{d=localStorage.getItem('rbdev')||'';if(!/^[a-z0-9]{16,40}$/.test(d)){d=Array.prototype.map.call(crypto.getRandomValues(new Uint8Array(12)),function(x){return('0'+x.toString(16)).slice(-2)}).join('');localStorage.setItem('rbdev',d)}}catch(e){}window.RB_DEV=d;var of=window.fetch;window.fetch=function(u,o){o=o||{};if(d&&typeof u==='string'&&u.charAt(0)==='/'){o.headers=Object.assign({},o.headers||{},{'x-dev':d})}return of.call(this,u,o)}})();fetch('/api/devcheck').then(function(r){return r.json()}).then(function(j){if(j&&j.blocked){document.body.innerHTML='<div style="font:18px sans-serif;text-align:center;padding:60px 20px;color:#fff;background:#232527;min-height:100vh"><h1>Retro Blox is closed on this device</h1><p>This app has been closed for good.</p></div>';setTimeout(function(){try{window.close()}catch(e){}},1500)}}).catch(function(){});
@@ -28,4 +38,34 @@ window.showRec=function(code){card.innerHTML='<h2 style="margin:0 0 8px">Save yo
 var fine=document.getElementById('fine');if(fine&&!window.MUST){var fl=el('<p class="fine" style="margin:8px 0 0"><a href="#" id="fgt" style="color:#00a2ff">Forgot your password?</a></p>');fine.after(fl);
 document.getElementById('fgt').onclick=function(e){e.preventDefault();card.innerHTML='<h2 style="margin:0 0 8px">Reset your password</h2><p class="fine" style="font-size:14px">Enter your username, the recovery code you saved when you signed up, and a new password.</p><label>Username</label><input id="rU" maxlength="20" autocomplete="username"><label>Recovery code</label><input id="rC" placeholder="XXXX-XXXX-XXXX" autocomplete="off"><label>New password</label><input id="rP" type="password" autocomplete="new-password" placeholder="At least 6 characters"><div class="err" id="rE" role="alert"></div><button class="btn" id="rGo" type="button">Reset Password</button><p class="fine"><a href="/" style="color:#00a2ff">Back to log in</a></p>';
 document.getElementById('rGo').onclick=async function(){var b=this;b.disabled=true;document.getElementById('rE').textContent='';try{var r=await fetch('/api/reset',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:document.getElementById('rU').value,code:document.getElementById('rC').value,password:document.getElementById('rP').value})});var j=await r.json();if(r.ok){window.showRec(j.recovery);return}document.getElementById('rE').textContent=j.error||'Something went wrong.'}catch(x){document.getElementById('rE').textContent='Could not reach the server.'}b.disabled=false}}}})()</script>
-</body></html>
+<script>(function(){
+var c=document.getElementById('bg');if(!c||!c.getContext)return;var x=c.getContext('2d'),W=0,H=0,D=1,t0=0,calm=false;try{calm=matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){}
+function rs(){D=Math.min(2,window.devicePixelRatio||1);W=innerWidth;H=innerHeight;c.width=W*D;c.height=H*D;x.setTransform(D,0,0,D,0,0)}rs();addEventListener('resize',rs);
+function rnd(a){a=(a*9301+49297)%233280;return a/233280}
+var COL=['#c4281c','#0d69ac','#f5cd30','#287f47','#e8731f','#6d3fa0','#f2f3f3','#e05a9a'];
+function sh(h,f){var n=parseInt(h.slice(1),16),r=(n>>16)&255,g=(n>>8)&255,b=n&255;return 'rgb('+Math.min(255,r*f|0)+','+Math.min(255,g*f|0)+','+Math.min(255,b*f|0)+')'}
+function brick(cx,cy,w,h,col,studs,rot){var d=h*.55;x.save();x.translate(cx,cy);x.rotate(rot||0);
+ x.fillStyle=sh(col,1);x.fillRect(-w/2,-h/2,w,h);
+ x.fillStyle=sh(col,1.25);x.beginPath();x.moveTo(-w/2,-h/2);x.lineTo(-w/2+d*.6,-h/2-d);x.lineTo(w/2+d*.6,-h/2-d);x.lineTo(w/2,-h/2);x.fill();
+ x.fillStyle=sh(col,.72);x.beginPath();x.moveTo(w/2,-h/2);x.lineTo(w/2+d*.6,-h/2-d);x.lineTo(w/2+d*.6,h/2-d);x.lineTo(w/2,h/2);x.fill();
+ var sw=w/studs;for(var i=0;i<studs;i++){var sx=-w/2+sw*(i+.5)+d*.3,sy=-h/2-d*.5;x.fillStyle=sh(col,1.12);x.fillRect(sx-sw*.22,sy-h*.2,sw*.44,h*.2);x.fillStyle=sh(col,1.3);x.beginPath();x.ellipse(sx,sy-h*.2,sw*.22,h*.09,0,0,6.3);x.fill()}
+ x.strokeStyle='rgba(0,0,0,.18)';x.lineWidth=1;x.strokeRect(-w/2,-h/2,w,h);x.restore()}
+var BR=[];for(var i=0;i<16;i++){BR.push({x:rnd(i+3),y:rnd(i*7+11),s:.55+rnd(i*13+5)*.9,c:COL[i%COL.length],st:2+(i%3),sp:.2+rnd(i+31)*.5,ph:rnd(i+41)*6.3,rt:(rnd(i+51)-.5)*.5})}
+var CL=[];for(var i=0;i<7;i++){CL.push({x:rnd(i+71),y:.06+rnd(i+81)*.34,s:.6+rnd(i+91)*.9,v:.004+rnd(i+101)*.006})}
+function cloud(px,py,s){x.fillStyle='rgba(255,255,255,.92)';var u=26*s;x.fillRect(px,py,u*5,u);x.fillRect(px+u*.7,py-u*.8,u*2.2,u*.9);x.fillRect(px+u*2.3,py-u*1.3,u*1.9,u*1.4);x.fillStyle='rgba(180,215,245,.7)';x.fillRect(px,py+u*.75,u*5,u*.25)}
+function hills(base,amp,col,seed,step){x.fillStyle=col;for(var px=0;px<W+step;px+=step){var hh=amp*(.55+.45*Math.sin(px*.004+seed)*Math.cos(px*.0021+seed*2));hh=Math.round(hh/14)*14;x.fillRect(px,base-hh,step+1,hh+H)}}
+function frame(ts){var t=(ts||0)/1000;if(calm)t=0;
+ var g=x.createLinearGradient(0,0,0,H*.7);g.addColorStop(0,'#3d9be9');g.addColorStop(1,'#bfe4fb');x.fillStyle=g;x.fillRect(0,0,W,H);
+ var sx=W*.82,sy=H*.16,r=Math.min(W,H)*.07;var gl=x.createRadialGradient(sx,sy,r*.4,sx,sy,r*4);gl.addColorStop(0,'rgba(255,240,170,.75)');gl.addColorStop(1,'rgba(255,240,170,0)');x.fillStyle=gl;x.fillRect(sx-r*4,sy-r*4,r*8,r*8);x.fillStyle='#ffe566';x.fillRect(sx-r/2,sy-r/2,r,r);
+ CL.forEach(function(k){var px=((k.x+t*k.v)%1.25-.15)*W;cloud(px,k.y*H,k.s)});
+ hills(H*.72,H*.2,'#8fcf8a',1.3,28);hills(H*.78,H*.17,'#6fbb6a',4.1,28);
+ var gy=H*.8;x.fillStyle='#4f9d4f';x.fillRect(0,gy,W,H-gy);
+ var cell=44,off=(t*18)%(cell*2);for(var row=0;row<8;row++){var yy=gy+row*row*2.2+row*6,hh=6+row*5+row*row*.9;if(yy>H)break;var sc=1+row*.28,cw=cell*sc;for(var col=-2;col<W/cw+3;col++){x.fillStyle=((col+row)&1)?'#5bab5a':'#4a9649';x.fillRect(col*cw-(off*sc)%(cw*2),yy,cw+1,hh+1)}}
+ x.fillStyle='rgba(0,0,0,.08)';x.fillRect(0,gy,W,3);
+ // brick tower left, tree right
+ var bw=Math.min(90,W*.12),bh=bw*.42,bx=W*.08;for(var i=0;i<5;i++){brick(bx+(i%2?5:-5),gy-bh*.5-i*bh+bh*.25,bw,bh,COL[(i*3)%COL.length],3)}
+ var tx=W*.9;x.fillStyle='#7a4e2b';x.fillRect(tx-9,gy-70,18,72);x.fillStyle='#2f8a3e';x.fillRect(tx-44,gy-130,88,64);x.fillRect(tx-30,gy-168,60,46);x.fillStyle='#3da34d';x.fillRect(tx-44,gy-130,88,10);
+ BR.forEach(function(b,bi){if(W<700&&bi>8)return;var bw=(46+b.s*46),bh=bw*.45,px=((b.x+Math.sin(t*b.sp+b.ph)*.025)*W),py=(b.y*.3+.05)*H+Math.sin(t*b.sp*1.3+b.ph)*14;x.save();x.globalAlpha=W<700?.4:.92;brick(px,py,bw,bh,b.c,b.st,Math.sin(t*b.sp+b.ph)*b.rt);x.restore()});
+ run=false;if(!calm&&!document.hidden){run=true;requestAnimationFrame(frame)}}
+var run=false;frame(0);document.addEventListener('visibilitychange',function(){if(!document.hidden&&!calm&&!run){run=true;requestAnimationFrame(frame)}});
+})();</script></body></html>

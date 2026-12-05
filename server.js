@@ -400,8 +400,8 @@ const server = http.createServer((req, res) => {
     if(S.docs['bans/' + a.id]){ const rs = String((S.docs['bans/' + a.id].d || {}).reason || '').slice(0, 120); return json(res, 403, {error:'This account has been banned.' + (rs ? ' Reason: ' + rs : '')}); }
     startSession(res, a.id, req); json(res, 200, {ok:true, must:!!a.must});
   }); }
-  if(req.method === 'POST' && url === '/api/recovery'){ return json(res, 410, {error:'Password reset by code is no longer available. Email retroperson.real@gmail.com for help.'}); const a = userOf(req); if(!a || a.guest) return json(res, 401, {error:'Please log in first.'}); return body(req, b => { if(!b || throttled(ip)) return json(res, 429, {error:'Too many tries. Wait a few minutes.'}); if(!crypto.timingSafeEqual(Buffer.from(hashPw(String(b.password || ''), a.salt), 'hex'), Buffer.from(a.hash, 'hex'))) return json(res, 401, {error:'Incorrect password.'}); json(res, 200, {ok:true, recovery:mkRecovery(a)}); }); }
-  if(req.method === 'POST' && url === '/api/reset'){ return json(res, 410, {error:'Password reset by code is no longer available. Email retroperson.real@gmail.com for help.'}); return body(req, b => {
+  if(req.method === 'POST' && url === '/api/recovery'){ const a = userOf(req); if(!a || a.guest) return json(res, 401, {error:'Please log in first.'}); return body(req, b => { if(!b || throttled(ip)) return json(res, 429, {error:'Too many tries. Wait a few minutes.'}); if(!crypto.timingSafeEqual(Buffer.from(hashPw(String(b.password || ''), a.salt), 'hex'), Buffer.from(a.hash, 'hex'))) return json(res, 401, {error:'Incorrect password.'}); json(res, 200, {ok:true, recovery:mkRecovery(a)}); }); }
+  if(req.method === 'POST' && url === '/api/reset'){ return body(req, b => {
     if(!b || throttled(ip)) return json(res, 429, {error:'Too many tries. Wait a few minutes.'});
     const a = S.accounts[byLower[String(b.username || '').trim().toLowerCase()]], pw = String(b.password || ''), code = normRec(b.code), bad = {error:'That username and recovery code do not match.'};
     if(!a || a.guest || !a.rhash || code.length !== 12) return json(res, 401, bad);
@@ -420,7 +420,7 @@ const server = http.createServer((req, res) => {
     if(pw.toLowerCase() === a.name.toLowerCase()) return json(res, 400, {error:'Your password cannot be the same as your username.'});
     a.salt = crypto.randomBytes(16).toString('hex'); a.hash = hashPw(pw, a.salt); delete a.must; markDirty(); json(res, 200, {ok:true});
   }); }
-  if(req.method === 'GET' && url === '/api/me/email'){ const a = userOf(req); if(!a) return json(res, 401, {}); return json(res, 200, {email:a.email || ''}); }
+  if(req.method === 'GET' && url === '/api/me/email'){ const a = userOf(req); if(!a) return json(res, 401, {}); return json(res, 200, {email:a.email || '', code:!!a.rhash}); }
   if(req.method === 'POST' && url === '/api/email'){ const a = userOf(req); if(!a || a.guest || a.must) return json(res, 401, {error:'Please log in with a full account first.'}); return body(req, b => {
     if(!b || throttled(ip)) return json(res, 429, {error:'Too many tries. Wait a few minutes.'});
     if(hashPw(String(b.password || ''), a.salt) !== a.hash) return json(res, 400, {error:'That password is not right.'});

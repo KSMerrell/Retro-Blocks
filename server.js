@@ -185,7 +185,7 @@ function allowWrite(uid, p, op, data, old){
 function visible(uid, coll, id, d){ // per-doc read privacy
   if(coll === 'devs' || coll === 'blockdev') return false;
   if(coll === 'stafflog') return lvl(uid) >= 3;
-  if(coll === 'errlog') return lvl(uid) >= 1;
+  if(coll === 'errlog' || coll === 'uerr') return lvl(uid) >= 1;
   if(coll === 'games') return d.approved !== false || d.owner === uid || lvl(uid) >= 2;
   if(coll === 'payouts') return d.to === uid || d.from === uid;
   if(coll === 'gifts') return d.to === '*' || d.to === uid || d.from === uid || isAdmin(uid);
@@ -435,6 +435,7 @@ const server = http.createServer((req, res) => {
     if(!b || throttled(ip + 'e')) return json(res, 200, {ok:true});
     const code = String(b.code || ''), msg = String(b.msg || '').replace(/\s+/g, ' ').trim().slice(0, 200); if(!/^E\d{4}$/.test(code) || !msg) return json(res, 200, {ok:true});
     const k = 'errlog/' + code, e = S.docs[k], u = userOf(req), now = Date.now();
+    if(u && !u.guest){ const uk = 'uerr/' + u.id, ue = S.docs[uk], lst = ((ue && ue.d.list) || []).filter(x => !(x.code === code && now - x.t < 60000)); lst.unshift({code, msg, t:now}); S.docs[uk] = {d:{list:lst.slice(0, 25)}, v:(ue ? ue.v : 0) + 1}; }
     S.docs[k] = {d:{code, msg, n:((e && e.d.n) || 0) + 1, first:(e && e.d.first) || now, last:now, who:u ? u.name : '', page:String(b.page || '').slice(0, 40)}, v:(e ? e.v : 0) + 1};
     const keys = Object.keys(S.docs).filter(x => x.startsWith('errlog/')); if(keys.length > 500){ keys.sort((x, y) => S.docs[x].d.last - S.docs[y].d.last).slice(0, keys.length - 500).forEach(x => delete S.docs[x]); }
     markDirty(); notifyColl('errlog'); json(res, 200, {ok:true}); }); }
@@ -443,6 +444,12 @@ const server = http.createServer((req, res) => {
     const own = lvl(u.id) >= 4, strip = x => own ? x : Object.assign({}, x, {fk:undefined}, x.fk ? {who:''} : {});
     if(q){ const r = all.find(x => x.code === q); return r ? json(res, 200, {found:true, err:strip(r)}) : json(res, 200, {found:false}); }
     return json(res, 200, {list:all.sort((x, y) => y.last - x.last).slice(0, 40).map(strip)}); }
+  if(req.method === 'GET' && url === '/api/admin/playercheck'){ const u = userOf(req); if(!u || lvl(u.id) < 1) return json(res, 403, {error:'Mods only.'});
+    const nm = decodeURIComponent((req.url.split('name=')[1] || '').split('&')[0]).trim().toLowerCase(), a = S.accounts[byLower[nm]]; if(!a) return json(res, 404, {error:'No player with that username.'});
+    const now = Date.now(), docs = k => Object.keys(S.docs).filter(x => x.startsWith(k)).map(x => S.docs[x].d), nameOf = id => (S.accounts[id] || {}).name || 'Unknown';
+    const rep = docs('reports/'), about = rep.filter(r => r.who === a.id).sort((x, y) => y.t - x.t).slice(0, 15).map(r => ({by:nameOf(r.by), reason:r.reason, detail:String(r.detail || '').slice(0, 200), ctx:r.ctx, t:r.t})), byMe = rep.filter(r => r.by === a.id).length;
+    const ban = S.docs['bans/' + a.id], lk = S.docs['locks/' + a.id], mu = S.docs['mutes/' + a.id], ue = S.docs['uerr/' + a.id];
+    return json(res, 200, {name:a.name, guest:!!a.guest, created:a.created || 0, role:roleOf(a.id) || '', online:[...conns].some(c => c.uid === a.id), banned:ban ? {reason:String(ban.d.reason || '')} : null, locked:isLocked(a.id), muted:isMuted(a.id), hasEmail:!!a.email, errors:(ue && ue.d.list) || [], reports:about, reportsMade:byMe}); }
   if(req.method === 'GET' && url === '/api/me/code'){ const a = userOf(req); if(!a || a.guest || a.must) return json(res, 401, {}); if(!a.rcode && !a.rhash) mkRecovery(a); return json(res, 200, {code:a.rcode || '', old:!a.rcode && !!a.rhash}); }
   if(req.method === 'GET' && url === '/api/me/email'){ const a = userOf(req); if(!a) return json(res, 401, {}); return json(res, 200, {email:a.email || '', code:!!a.rhash}); }
   if(req.method === 'POST' && url === '/api/email'){ const a = userOf(req); if(!a || a.guest || a.must) return json(res, 401, {error:'Please log in with a full account first.'}); return body(req, b => {

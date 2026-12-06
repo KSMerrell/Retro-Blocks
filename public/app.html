@@ -32,8 +32,8 @@ h1,h2,h3{margin:0;font-weight:700}
 .hwrap{max-width:1040px;margin:0 auto;height:100%;display:flex;align-items:center;gap:6px;padding:0 max(10px,env(safe-area-inset-left,0px))}
 .logo{display:flex;align-items:center;gap:7px;color:#fff;font-weight:900;letter-spacing:.08em;font-size:16px;margin-right:10px;text-decoration:none!important}
 .logo img{display:block}
-.hmark{height:30px;width:auto;margin:-3px 0}
-.hword{height:20px;width:auto;filter:drop-shadow(0 1px 0 rgba(255,255,255,.25))}
+.hmark{height:24px;width:auto;background:#fff;border-radius:3px;padding:3px 5px;box-sizing:border-box}
+.hword{height:15px;width:auto;filter:brightness(0) invert(1)}
 #hdr nav{display:flex;height:100%}
 #hdr nav a{color:#fff;font-weight:600;padding:0 12px;display:flex;align-items:center;height:100%;font-size:15px;text-decoration:none}
 #hdr nav a:hover,#hdr nav a.on{background:#3b3e41}
@@ -439,7 +439,7 @@ body:not(.in-game) #app{padding-bottom:56px}
 .tpl .ti{font-size:26px}
 @media (max-width:760px){#sPop{width:220px}}
 
-@media (max-width:760px){.logo{flex:none;margin-right:4px}.hmark{height:32px;width:auto;max-width:none}.logo .hword{display:none}#hdr nav a{padding:0 6px}}
+@media (max-width:760px){.logo{flex:none;margin-right:4px}.hmark{height:26px;width:auto;max-width:none}.logo .hword{display:none}#hdr nav a{padding:0 6px}}
 
 .vote .vn{font-size:13px;color:var(--muted);margin-left:-4px}
 .rate .pc{font-size:11px;white-space:nowrap}
@@ -3892,7 +3892,7 @@ function applySite(){
   if(down){
     const msg = (lk && lk.msg) || (all && d.msg) || '', until = lk ? lk.until : d.until;
     if(!ov){ ov = document.createElement('div'); ov.id = 'siteDown'; document.body.appendChild(ov); }
-    ov.innerHTML = '<img src="/word.png" alt="Retro Blox" style="height:44px;width:auto"><h1>' + (lk && !all ? (lk.forever ? 'Retro Blox is closed for you' : 'Retro Blox is closed for you right now') : 'We will be right back') + '</h1><p></p><p class="siteLeft" style="font-size:15px;opacity:.85"></p><a data-act="logout" class="btn neutral small">Log Out</a>';
+    ov.innerHTML = '<img src="/word.png" alt="Retro Blox" style="height:34px;width:auto;filter:brightness(0) invert(1)"><h1>' + (lk && !all ? (lk.forever ? 'Retro Blox is closed for you' : 'Retro Blox is closed for you right now') : 'We will be right back') + '</h1><p></p><p class="siteLeft" style="font-size:15px;opacity:.85"></p><a data-act="logout" class="btn neutral small">Log Out</a>';
     const kick = !!lk;
     if(kick){ ov.querySelector('p').textContent = ''; ov.querySelector('.siteLeft').textContent = ''; ov.querySelector('h1').textContent = 'Retro Blox is closed for you'; }
     else { ov.querySelector('p').textContent = msg || 'Retro Blox is down for maintenance right now. Please check back soon.'; ov.dataset.until = until || ''; ov.querySelector('.siteLeft').textContent = until ? 'Back in ' + clockTxt(until - Date.now()) : ''; }

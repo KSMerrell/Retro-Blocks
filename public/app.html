@@ -1568,7 +1568,7 @@ const Engine = (function(){
     // coins
     G.coins = []; const cr = rng(77);
     for(let i = 0; i < 34; i++){ let x, z, tries = 0; do{ const onX = cr() < .5; x = onX ? (cr() - .5) * 220 : (cr() < .5 ? -56 : 56) + (cr() - .5) * 4; z = onX ? ((cr() < .5 ? -56 : 56) + (cr() - .5) * 4) : (cr() - .5) * 220; if(cr() < .35){ x = (cr() - .5) * 8; z = (cr() - .5) * 200; } tries++; }while(tries < 20 && spots.some(s => Math.abs(s[0] - x) < 10 && Math.abs(s[1] - z) < 9));
-      const c = decor(new THREE.CylinderGeometry(1, 1, .3, 16), 0xffd23c, x, 3, z, {emi:'#6b5000'}); c.rotation.x = Math.PI / 2; G.coins.push({m:c, x, z, y:2.6, on:true, t:0}); }
+      const c = decor(new THREE.CylinderGeometry(1, 1, .3, 16), 0xffd23c, x, 3, z, {emi:'#6b5000'}); c.geometry.rotateX(Math.PI / 2); G.coins.push({m:c, x, z, y:2.6, on:true, t:0}); }
     G.statCols = ['Coins']; G.mainStat = 'coins'; G.sunTarget = [0, 0, 0]; G.title = {a:'Brick Town', b:'Collect coins and hang out'}; G.titleView = [0, 4, 0];
     G.botHomes = () => { const o = []; for(let i = 0; i < 10; i++) o.push({x:(Math.random() - .5) * 80, y:.05, z:(Math.random() - .5) * 80}); return o; };
   }
@@ -1605,7 +1605,7 @@ const Engine = (function(){
     block(0, 0, 0, 120, 120, 0x5fa84a, 'solid', {h:2, cast:false});
     decor(new THREE.BoxGeometry(2400, .2, 2400), 0x3a9ce0, 0, -6, 0, {cast:false});
     G.coins = []; const r = rng(91);
-    const addCoin = (cx, top, cz) => { const c = decor(new THREE.CylinderGeometry(1, 1, .3, 16), 0xffd23c, cx, top + 3, cz, {emi:'#6b5000'}); c.rotation.x = Math.PI / 2; G.coins.push({m:c, x:cx, z:cz, y:top + 2.6, on:true, t:0}); };
+    const addCoin = (cx, top, cz) => { const c = decor(new THREE.CylinderGeometry(1, 1, .3, 16), 0xffd23c, cx, top + 3, cz, {emi:'#6b5000'}); c.geometry.rotateX(Math.PI / 2); G.coins.push({m:c, x:cx, z:cz, y:top + 2.6, on:true, t:0}); };
     for(let k = 0; k < 8; k++){
       const a = k / 8 * 6.283 + .3, R = 34 + (k % 2) * 8, px = Math.cos(a) * R, pz = Math.sin(a) * R;
       block(px, 28, pz, 3, 3, COL.dgrey, 'solid', {h:28, studs:false});
@@ -2318,10 +2318,10 @@ const Engine = (function(){
   const bg = b => b[8] | 0, bpar = b => b[9] | 0, btxt = b => b[10] || '';
   function bset(b, i, v){ while(b.length < i) b.push(0); b[i] = v; }
   /* Part types (stored in b[7]). b[8] = group id, b[9] = parameter, b[10] = text. */
-  const PTYPES = [[0, 'Block'], [4, 'Wedge (ramp)'], [5, 'Stairs'], [1, 'Cylinder'], [2, 'Sphere'], [3, 'Cone'], [10, 'Spawn Point'], [11, 'Checkpoint'], [12, 'Bounce Pad'], [13, 'Speed Pad'], [14, 'Ice'], [15, 'Glass'], [16, 'Neon'], [17, 'Light'], [18, 'Moving Platform'], [19, 'Vanishing Block'], [20, 'Finish'], [21, 'Script (when touched)'], [22, 'Teleporter'], [23, 'Door'], [24, 'Button'], [25, 'Text Sign'], [26, 'Decal (emoji)'], [27, 'Music Zone'], [28, 'Sound Button'], [29, 'Water'], [30, 'Grass'], [31, 'Sand'], [32, 'Snow'], [33, 'Patrol Enemy'], [34, 'Chaser Enemy'], [35, 'Car (drivable)'], [36, 'Conveyor Belt'], [37, 'Ladder'], [38, 'Wind Fan'], [39, 'Tree'], [40, 'Campfire']];
+  const PTYPES = [[0, 'Block'], [4, 'Wedge (ramp)'], [5, 'Stairs'], [1, 'Cylinder'], [2, 'Sphere'], [3, 'Cone'], [10, 'Spawn Point'], [11, 'Checkpoint'], [12, 'Bounce Pad'], [13, 'Speed Pad'], [14, 'Ice'], [15, 'Glass'], [16, 'Neon'], [17, 'Light'], [18, 'Moving Platform'], [19, 'Vanishing Block'], [20, 'Finish'], [21, 'Script (when touched)'], [22, 'Teleporter'], [23, 'Door'], [24, 'Button'], [25, 'Text Sign'], [26, 'Decal (emoji)'], [27, 'Music Zone'], [28, 'Sound Button'], [29, 'Water'], [30, 'Grass'], [31, 'Sand'], [32, 'Snow'], [33, 'Patrol Enemy'], [34, 'Chaser Enemy'], [35, 'Car (drivable)'], [36, 'Conveyor Belt'], [37, 'Ladder'], [38, 'Wind Fan'], [39, 'Tree'], [40, 'Campfire'], [41, 'Coin Spawn'], [42, 'Token Spawn']];
   const PNAME = {}; PTYPES.forEach(t => { PNAME[t[0]] = t[1]; });
-  const PT_DESC = {36:'Conveyor Belt: carries players along in the direction you pick', 37:'Ladder: walk into it and hold Space to climb up, or S / back to climb down', 38:'Wind Fan: blows players up into the air while they stand in the column', 39:'Tree: decoration you can walk through', 40:'Campfire: glowing decoration you can walk through', 0:'Normal brick', 1:'Cylinder shape (box hitbox)', 2:'Sphere shape (box hitbox)', 3:'Cone shape (box hitbox)', 4:'Wedge: a real slope you can walk up', 5:'Stairs: real steps you can walk up', 10:'Spawn Point: players start here', 11:'Checkpoint: touch it to save your spot', 12:'Bounce Pad: launches players high', 13:'Speed Pad: gives a speed burst', 14:'Ice: slippery floor', 15:'Glass: see-through but solid', 16:'Neon: glows', 17:'Light: shines on nearby parts', 18:'Moving Platform: slides side to side', 19:'Vanishing Block: falls away after you step on it', 20:'Finish: reach it to win', 21:'Script: does something when a player touches it', 22:'Teleporter: touch it to jump to another teleporter with the same Link ID', 23:'Door: Link ID 0 opens when you walk up. Link ID 1-99 opens when a Button with the same ID is pressed', 24:'Button: opens Doors with the same Link ID', 35:'Car: walk up and press E to drive it. W/S gas and brake, A/D steer, Space handbrake, E to get out. The brick color is the car color', 25:'Text Sign: shows your text', 26:'Decal: shows an emoji (walk-through)', 27:'Music Zone: plays a tune while you are inside it', 28:'Sound Button: plays a sound when touched', 29:'Water: players can swim in it', 30:'Grass tile', 31:'Sand tile', 32:'Snow tile', 33:'Patrol Enemy: walks back and forth. Jump on its head to beat it', 34:'Chaser Enemy: chases nearby players. Jump on its head to beat it'};
-  const TYPE_SIZE = {36:[8, 1, 4], 37:[2, 10, .5], 38:[6, 14, 6], 39:[6, 9, 6], 40:[3, 2.5, 3], 4:[8, 4, 6], 5:[6, 4, 6], 21:[4, .3, 4], 22:[4, .3, 4], 23:[6, 8, 1], 24:[2, .3, 2], 25:[8, 4, .5], 26:[4, 4, .2], 27:[14, 8, 14], 28:[2, .3, 2], 29:[8, 3, 8], 33:[2, 4, 2], 34:[2, 4, 2]};
+  const PT_DESC = {41:'Coin Spawn: a spinning coin appears here and comes back 30 seconds after someone grabs it (worth 1 point)', 42:'Token Spawn: a spinning Token can appear on one of these spots every 5 minutes (worth 5 tokens)', 36:'Conveyor Belt: carries players along in the direction you pick', 37:'Ladder: walk into it and hold Space to climb up, or S / back to climb down', 38:'Wind Fan: blows players up into the air while they stand in the column', 39:'Tree: decoration you can walk through', 40:'Campfire: glowing decoration you can walk through', 0:'Normal brick', 1:'Cylinder shape (box hitbox)', 2:'Sphere shape (box hitbox)', 3:'Cone shape (box hitbox)', 4:'Wedge: a real slope you can walk up', 5:'Stairs: real steps you can walk up', 10:'Spawn Point: players start here', 11:'Checkpoint: touch it to save your spot', 12:'Bounce Pad: launches players high', 13:'Speed Pad: gives a speed burst', 14:'Ice: slippery floor', 15:'Glass: see-through but solid', 16:'Neon: glows', 17:'Light: shines on nearby parts', 18:'Moving Platform: slides side to side', 19:'Vanishing Block: falls away after you step on it', 20:'Finish: reach it to win', 21:'Script: does something when a player touches it', 22:'Teleporter: touch it to jump to another teleporter with the same Link ID', 23:'Door: Link ID 0 opens when you walk up. Link ID 1-99 opens when a Button with the same ID is pressed', 24:'Button: opens Doors with the same Link ID', 35:'Car: walk up and press E to drive it. W/S gas and brake, A/D steer, Space handbrake, E to get out. The brick color is the car color', 25:'Text Sign: shows your text', 26:'Decal: shows an emoji (walk-through)', 27:'Music Zone: plays a tune while you are inside it', 28:'Sound Button: plays a sound when touched', 29:'Water: players can swim in it', 30:'Grass tile', 31:'Sand tile', 32:'Snow tile', 33:'Patrol Enemy: walks back and forth. Jump on its head to beat it', 34:'Chaser Enemy: chases nearby players. Jump on its head to beat it'};
+  const TYPE_SIZE = {41:[2, 2, 2], 42:[2, 2, 2], 36:[8, 1, 4], 37:[2, 10, .5], 38:[6, 14, 6], 39:[6, 9, 6], 40:[3, 2.5, 3], 4:[8, 4, 6], 5:[6, 4, 6], 21:[4, .3, 4], 22:[4, .3, 4], 23:[6, 8, 1], 24:[2, .3, 2], 25:[8, 4, .5], 26:[4, 4, .2], 27:[14, 8, 14], 28:[2, .3, 2], 29:[8, 3, 8], 33:[2, 4, 2], 34:[2, 4, 2]};
   const TYPE_DEF = {22:[1], 24:[1], 28:[1], 21:[1, 'Hello!'], 25:[0, 'Hello!'], 26:[0, '😀']};
   const TERRAIN = {30:'#5fae45', 31:'#e3cf91', 32:'#f4f8fb'}, TERRAIN_T = [29, 30, 31, 32];
   const SCRIPT_ACTS = [[1, 'Show a message'], [2, 'Give points'], [3, 'Heal'], [4, 'Launch up'], [5, 'Knock out (reset)'], [6, 'Win the game'], [7, 'Play a sound'], [8, 'Send to spawn']];
@@ -2401,6 +2401,7 @@ const Engine = (function(){
     if(t === 26){
       const dm = new THREE.MeshLambertMaterial({map:emojiTex(btxt(b) || '😀'), transparent:true, alphaTest:.05, side:THREE.DoubleSide}); m.material = dm; p.mats = [dm, dm]; m.castShadow = false; p.kind = 'none'; return p;
     }
+    if(t === 41 || t === 42){ const pc = t === 41 ? '#ffd23c' : '#2a3cff'; p.mats.forEach(x => { x.color.set(pc); x.transparent = true; x.opacity = live ? 0 : .18; }); m.castShadow = false; p.kind = 'none'; if(live) m.visible = false; return p; }
     if(t === 27){ mat.transparent = true; mat.opacity = .22; mat.color.set('#b04adf'); m.castShadow = false; p.kind = 'none'; if(live){ m.visible = false; reg(G.zones, {p, idx:((bpar(b) % TRACKS.length) + TRACKS.length) % TRACKS.length}); } return p; }
     if(t === 29){ mat.transparent = true; mat.opacity = .55; mat.color.set('#2f8fe8'); p.mats[1].transparent = true; p.mats[1].opacity = .55; p.mats[1].color.set('#2f8fe8'); m.castShadow = false; p.kind = 'none'; if(live) reg(G.waters, {p}); return p; }
     if(t === 36){
@@ -2454,6 +2455,84 @@ const Engine = (function(){
     return p;
   }
   const sPart = b => G.pm.get(b) || G.brickParts.find(p => p.brick === b);
+
+  /* ---------- Coins & Tokens: spinning pickups. Coins pop up in games, a Token spawns every 5 minutes, and Studio has spawn parts ---------- */
+  const TOK_MS = 300000, TOK_VAL = 5, COIN_RESPAWN = 30;
+  let _tokTex = null;
+  function tokTex(){
+    if(_tokTex) return _tokTex; const c = document.createElement('canvas'); c.width = 512; c.height = 256; const g = c.getContext('2d');
+    g.fillStyle = '#000'; g.fillRect(0, 0, 512, 256); g.fillStyle = '#1c00aa'; g.fillRect(14, 14, 484, 228);
+    g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '900 118px "Courier New", monospace'; g.fillText('Tokens', 256, 132);
+    _tokTex = new THREE.CanvasTexture(c); return _tokTex;
+  }
+  function pkCoinMesh(){
+    const g = new THREE.Group(), gold = new THREE.MeshLambertMaterial({color:0xffd23c, emissive:new THREE.Color('#6b5000')}), face = new THREE.MeshLambertMaterial({color:0xffe985, emissive:new THREE.Color('#7a6400')});
+    const a = new THREE.Mesh(new THREE.CylinderGeometry(1.15, 1.15, .3, 26).rotateX(Math.PI / 2), gold), b = new THREE.Mesh(new THREE.CylinderGeometry(.8, .8, .38, 26).rotateX(Math.PI / 2), face), bar = new THREE.Mesh(new THREE.BoxGeometry(.28, 1, .42), gold);
+    g.add(a); g.add(b); g.add(bar); a.castShadow = true; return g;
+  }
+  function pkTokMesh(beam){
+    const g = new THREE.Group(), side = new THREE.MeshLambertMaterial({color:0x000000}), fr = new THREE.MeshLambertMaterial({map:tokTex(), emissive:new THREE.Color('#1a1a66')});
+    const m = new THREE.Mesh(new THREE.BoxGeometry(3.8, 1.9, .32), [side, side, side, side, fr, fr]); m.castShadow = true; g.add(m);
+    if(beam){ const bm = new THREE.Mesh(new THREE.CylinderGeometry(.7, .7, 70, 14, 1, true), new THREE.MeshBasicMaterial({color:0x4d6bff, transparent:true, opacity:.28, depthWrite:false, side:THREE.DoubleSide})); bm.position.y = 35; g.add(bm); g.userData.beam = bm; }
+    return g;
+  }
+  function pkSpotsAuto(){
+    const key = '_pkAuto'; if(G[key]) return G[key];
+    const r = rng(hashStr(String(G.game.id)) * 13 + 5), c = [], all = [];
+    G.colliders.forEach(p => { if(p.kind !== 'solid' || p.move || !p.mesh || p.hx < 2 || p.hz < 2) return; const top = p.cy + p.hy; if(top < -1) return; for(let k = 0; k < 2; k++){ all.push([p.cx + (r() * 2 - 1) * (p.hx - 1), top + 2.3, p.cz + (r() * 2 - 1) * (p.hz - 1)]); } });
+    for(let i = all.length - 1; i > 0; i--){ const j = Math.floor(r() * (i + 1)); const t = all[i]; all[i] = all[j]; all[j] = t; }
+    const far = (a, list, d) => list.every(q => Math.hypot(a[0] - q[0], a[2] - q[2]) + Math.abs(a[1] - q[1]) > d);
+    const coins = [], toks = []; all.forEach(a => { if(coins.length < 12 && far(a, coins, 9)) coins.push(a); }); all.forEach(a => { if(toks.length < 24 && far(a, toks, 10) && Math.hypot(a[0] - G.spawn.x, a[2] - G.spawn.z) > 6) toks.push(a); });
+    return G[key] = {coins, toks};
+  }
+  function pkSpotsBricks(){ const coins = [], toks = []; G.bricks.forEach(b => { const t = b[7] | 0; if(t === 41) coins.push([b[0], b[1], b[2]]); else if(t === 42) toks.push([b[0], b[1], b[2]]); }); return {coins, toks}; }
+  const pkSlot = () => Math.floor(Date.now() / TOK_MS);
+  const pkGot = () => { try{ return +localStorage.getItem('rbTok' + G.game.id) || 0; }catch(e){ return 0; } };
+  const pkSetGot = s => { try{ localStorage.setItem('rbTok' + G.game.id, String(s)); }catch(e){} };
+  function pkClear(){ const K = G.pk; if(!K) return; K.all.forEach(o => G.scene.remove(o.g)); K.fx.forEach(o => G.scene.remove(o.g)); K.all = []; K.fx = []; K.coins = []; K.tok = null; }
+  function pkBuild(mode, sig){
+    if(!G.pk) G.pk = {all:[], fx:[], coins:[], tok:null, slot:-1, gone:-1, chk:0, t:0};
+    const K = G.pk; pkClear(); K.mode = mode; K.sig = sig; const cu = G.game.kind === 'custom' || G.game.kind === 'studio';
+    const sp = cu ? pkSpotsBricks() : pkSpotsAuto(); K.spots = sp;
+    const addC = a => { const g = pkCoinMesh(); g.position.set(a[0], a[1], a[2]); G.scene.add(g); const o = {g, x:a[0], y:a[1], z:a[2], on:true, t:0, pop:0, ph:Math.random() * 6}; K.all.push(o); K.coins.push(o); return o; };
+    if(mode === 'edit'){ sp.coins.forEach(a => addC(a).pop = 1); sp.toks.forEach(a => { const g = pkTokMesh(false); g.position.set(a[0], a[1], a[2]); G.scene.add(g); K.all.push({g, y:a[1], ph:Math.random() * 6, mark:1, pop:1}); }); return; }
+    if(!(G.coins && !cu)) sp.coins.forEach(addC);
+    K.slot = -1;
+  }
+  function pkSpawnTok(announce){
+    const K = G.pk, sp = K.spots.toks; if(!sp.length) return; const r = rng(hashStr(String(G.game.id)) * 31 + K.slot * 7919), a = sp[Math.floor(r() * sp.length) % sp.length];
+    const g = pkTokMesh(true); g.position.set(a[0], a[1], a[2]); G.scene.add(g); const o = {g, x:a[0], y:a[1], z:a[2], pop:0, ph:0, tok:1}; K.all.push(o); K.tok = o;
+    if(announce && G.state === 'play'){ toast('A Token appeared!', 'Follow the blue beam'); sfx.coin(); }
+  }
+  function pkFx(x, y, z, col){ const m = new THREE.Mesh(new THREE.RingGeometry(.6, 1, 28), new THREE.MeshBasicMaterial({color:col, transparent:true, opacity:.9, side:THREE.DoubleSide, depthWrite:false})); m.position.set(x, y, z); m.rotation.x = -Math.PI / 2; G.scene.add(m); const m2 = m.clone(); m2.material = m.material.clone(); m2.rotation.set(0, 0, 0); const g = new THREE.Group(); g.add(m); g.add(m2); G.scene.add(g); g.position.set(x, y, z); m.position.set(0, 0, 0); m2.position.set(0, 0, 0); G.scene.remove(m); G.pk.fx.push({g, t:0, mats:[m.material, m2.material]}); }
+  function pkRemote(d){ const K = G && G.pk; if(!K || !d || K.mode === 'edit' || d.s !== K.slot) return; K.gone = d.s; if(K.tok){ pkFx(K.tok.x, K.tok.y, K.tok.z, 0x4d6bff); G.scene.remove(K.tok.g); K.all = K.all.filter(o => o !== K.tok); K.tok = null; toast('Someone grabbed the Token', 'A new one comes in a few minutes'); } }
+  function pkUpdate(dt){
+    if(!G || !G.P || !G.scene) return; const cu = G.game.kind === 'custom' || G.game.kind === 'studio';
+    if(cu && !G.bricks) return; const mode = cu ? (isLive() ? 'live' : 'edit') : 'game';
+    if(!cu && !G.pkBuilt){ G.pkBuilt = 1; }
+    const K = G.pk; let sig = K ? K.sig : null;
+    if(cu){ if(!K || (G.pk.chk -= dt) <= 0){ if(K) K.chk = .5; sig = G.bricks.filter(b => { const t = b[7] | 0; return t === 41 || t === 42; }).map(b => b[0] + ',' + b[1] + ',' + b[2] + ':' + (b[7] | 0)).join(';'); } }
+    else sig = 'g';
+    if(!K || K.mode !== mode || K.sig !== sig){ pkBuild(mode, sig); }
+    const k = G.pk, P = G.P, tt = performance.now() / 1000;
+    k.all.forEach(o => { if(!o.g.visible) return; o.g.rotation.y += dt * (o.tok ? 2.2 : 3.4); if(o.pop < 1){ o.pop = Math.min(1, o.pop + dt * 2.6); const e = o.pop, s = 1 + 2.7 * Math.pow(e - 1, 3) + 1.7 * Math.pow(e - 1, 2); o.g.scale.setScalar(Math.max(.01, s)); } o.g.position.y = (o.y == null ? o.g.position.y : o.y) + Math.sin(tt * 2.4 + (o.ph || 0)) * .35; });
+    for(let i = k.fx.length - 1; i >= 0; i--){ const f = k.fx[i]; f.t += dt; const e = f.t / .55; f.g.scale.setScalar(1 + e * 3); f.mats.forEach(m => m.opacity = Math.max(0, .9 - e)); if(e >= 1){ G.scene.remove(f.g); k.fx.splice(i, 1); } }
+    if(mode === 'edit') return;
+    if(G.state !== 'play' || P.dead) return;
+    const near = o => Math.hypot(P.x - o.x, P.z - o.z) < 3 && P.y < o.y + 1.8 && P.y + PH > o.y - 1.6;
+    k.coins.forEach(o => {
+      if(!o.on){ o.t -= dt; if(o.t <= 0){ o.on = true; o.g.visible = true; o.pop = 0; o.g.scale.setScalar(.01); } return; }
+      if(near(o)){ o.on = false; o.g.visible = false; o.t = COIN_RESPAWN; pkFx(o.x, o.y, o.z, 0xffd23c); sfx.coin();
+        if(cu){ if(mode === 'live'){ P.stats.pts = (P.stats.pts || 0) + 1; toast('+1 point', 'Coin collected'); updateBoard(); } }
+        else { G.opts.onReward && G.opts.onReward('tokens', 1); toast('+1 token', 'Coin collected'); } }
+    });
+    const slot = pkSlot();
+    if(k.slot !== slot){ const first = k.slot === -1; if(k.tok){ G.scene.remove(k.tok.g); k.all = k.all.filter(o => o !== k.tok); k.tok = null; } k.slot = slot; if(k.gone !== slot && (mode === 'live' || pkGot() !== slot)) pkSpawnTok(!first); }
+    if(k.tok && near(k.tok)){ const o = k.tok; k.tok = null; G.scene.remove(o.g); k.all = k.all.filter(x => x !== o); k.gone = slot; pkFx(o.x, o.y, o.z, 0x4d6bff); sfx.win();
+      if(mode === 'live' && G.game.kind === 'studio'){ toast('Token collected!', 'In a published game this gives 5 tokens'); }
+      else { pkSetGot(slot); G.opts.onReward && G.opts.onReward('tokens', TOK_VAL); toast('+' + TOK_VAL + ' tokens', 'Token collected!'); }
+      G.net && G.net.room.emit('tok', {s:slot}).catch(() => {}); }
+  }
   function sSpawnFrom(){ const sb = G.bricks.find(b => (b[7] | 0) === 10); if(sb) G.spawn = {x:sb[0], y:sb[1] + sb[4] / 2 + .05, z:sb[2]}; else if(G.game.kind === 'studio') G.spawn = {x:0, y:.05, z:20}; }
   function sDrop(p){
     if(p.light) G.lightCount = Math.max(0, G.lightCount - 1); (p.lists || []).forEach(l => { const i = l[0].indexOf(l[1]); if(i >= 0) l[0].splice(i, 1); }); p.lists = null;
@@ -3135,6 +3214,7 @@ const Engine = (function(){
       N.room.on('emo', m => { if(m.isMe || (N.isBlocked && N.isBlocked(m.by))) return; const e = G.remotes[m.peer], em = EMO_BY_ID[String((m.data || {}).id)]; if(e && em) showEmo(e, em.e); }),
       N.room.on('chat', m => { if(m.isMe || (N.isBlocked && N.isBlocked(m.by))) return; const d = m.data || {}, t = (typeof cleanText === 'function' ? cleanText : x => x)(String(d.t || '').slice(0, 120)); if(!t) return; const e = G.remotes[m.peer]; const nm = e ? e.user.name : ((N.nameOf && N.nameOf(m.by)) || 'Player'); chatMsg('say', t, nm); if(e) say(e, t); }),
       N.room.on('hit', m => { const d = m.data || {}; if(m.isMe || d.to !== G.myId || G.P.dead || !G.pvp) return; const from = remoteByUid(m.by); if(G.team && from && teamOf(from) === teamOf(G.P)) return; damage(G.P, Math.max(0, Math.min(30, +d.d || 0)), from, +d.dx || 0, +d.dz || 0); }),
+      N.room.on('tok', m => { if(!m.isMe) pkRemote(m.data); }),
       N.room.on('ko', m => { const d = m.data || {}; if(G.team && d.k && !m.isMe) teamTally(d.k); if(m.isMe || d.k !== G.myId) return; G.P.kills++; G.opts.onReward && G.opts.onReward('tokens', 2); G.opts.onEvent && G.opts.onEvent('ko'); const nm = (m.by && N.nameOf && N.nameOf(m.by)) || 'a player'; toast('Knockout!', 'You knocked out ' + nm + '. +2 tokens'); chatMsg('sys', 'You knocked out ' + nm + '. +2 tokens'); updateBoard(); })];
     sync();
   }
@@ -3314,7 +3394,8 @@ const Engine = (function(){
     G.mt += dt; if(G.mt > .5){ G.mt = 0; remoteMusicStep(); }
     remoteStep(dt); netPublish(dt); botPublish(dt); botPrune(); if(!G.botChk && G.state === 'play'){ G.botChk = 1; botsSync(); } G.ents.forEach(e => { refreshTag(e); animEnt(e, dt); }); if(G.R) G.R.cust.forEach(c => animEnt(c.e, dt));
     for(let i = G.debris.length - 1; i >= 0; i--){ const d = G.debris[i]; d.vy -= 90 * dt; d.m.position.x += d.vx * dt; d.m.position.y += d.vy * dt; d.m.position.z += d.vz * dt; d.m.rotation.x += d.spin * dt; d.m.rotation.z += d.spin * .7 * dt; d.life -= dt; const sc = Math.max(.01, Math.min(1, d.life / .4)); d.m.scale.set(sc, sc, sc); if(d.life <= 0){ G.scene.remove(d.m); G.debris.splice(i, 1); } }
-    if(G.coins) G.coins.forEach(c => { if(c.on) c.m.rotation.z += dt * 3; else { c.t -= dt; if(c.t <= 0){ c.on = true; c.m.visible = true; } } });
+    if(G.coins) G.coins.forEach(c => { if(c.on) c.m.rotation.y += dt * 3; else { c.t -= dt; if(c.t <= 0){ c.on = true; c.m.visible = true; } } });
+    pkUpdate(dt);
     updateCamera(dt);
     const P = G.P, st = G.state === 'intro' ? G.sunTarget : [P.x, P.y, P.z];
     G.sun.position.set(st[0] + 50, st[1] + 90, st[2] + 35); G.sun.target.position.set(st[0], st[1], st[2]);

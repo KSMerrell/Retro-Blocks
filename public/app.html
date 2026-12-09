@@ -2609,7 +2609,7 @@ const Engine = (function(){
   function sDragEnd(){ const d = G.drag; G.drag = null; if(d && d.moved) sCommit(); }
   function sFree(w, h, d, x, z){ let top = 0; G.bricks.forEach(o => { if(Math.abs(o[0] - x) < (o[3] + w) / 2 - .01 && Math.abs(o[2] - z) < (o[5] + d) / 2 - .01) top = Math.max(top, o[1] + o[4] / 2); }); return top + h / 2; }
   function sInsert(){
-    if(G.bricks.length >= 1000){ chatMsg('sys', 'Brick limit reached (1000).'); return; }
+    if(G.bricks.length >= 2500){ chatMsg('sys', 'Brick limit reached (2500).'); return; }
     const s = curSize(), x = sClamp(snapV(G.focus.x), -78, 78), z = sClamp(snapV(G.focus.z), -78, 78), b = mkBrick(x, sFree(s[1], s[2], s[3], x, z), z, s[1], s[2], s[3], G.colorIdx, G.partType | 0);
     addBrick(b, true); sfx.place(); sSelect(b); sCommit();
   }
@@ -2619,7 +2619,7 @@ const Engine = (function(){
     sSetSel((G.sels || []).filter(x => G.bricks.indexOf(x) >= 0)); sfx.del(); sCommit();
   }
   function sPaste(src){
-    src = src || G.clip; if(!src || !src.length) return; if(G.bricks.length + src.length > 1000){ toast('Too many parts', 'The limit is 1000.'); return; }
+    src = src || G.clip; if(!src || !src.length) return; if(G.bricks.length + src.length > 2500){ toast('Too many parts', 'The limit is 2500.'); return; }
     const gm = {}, out = []; let ng = nextGid();
     src.forEach(s => { const b = s.slice(); b[0] = sClamp(b[0] + 2, -78, 78); b[2] = sClamp(b[2] + 2, -78, 78); if(bg(b)){ if(!gm[bg(b)]) gm[bg(b)] = ng++; b[8] = gm[bg(b)]; } addBrick(b, true); out.push(b); });
     sfx.place(); sSetSel(out, out[out.length - 1]); sCommit();
@@ -2708,13 +2708,13 @@ const Engine = (function(){
     const L = selList(); name = String(name || '').trim().slice(0, 40);
     if(!L.length){ toast('Nothing selected', 'Select parts first, then save them as a model.'); return; }
     if(name.length < 3){ toast('Name too short', 'Use at least 3 characters.'); return; }
-    if(L.length > 200){ toast('Too many parts', 'Models can have up to 200 parts.'); return; }
+    if(L.length > 600){ toast('Too many parts', 'Models can have up to 600 parts.'); return; }
     if(typeof badText === 'function' && badText(name)){ toast('Name not allowed', ''); return; }
     const bb = selBB(), minY = bb[1] - bb[4] / 2, out = L.map(b => { const c = b.slice(); c[0] = Math.round((b[0] - bb[0]) * 4) / 4; c[2] = Math.round((b[2] - bb[2]) * 4) / 4; c[1] = Math.round((b[1] - minY) * 4) / 4; bset(c, 8, 1); return c; });
     if(G.opts.models && G.opts.models.save){ G.opts.models.save(name, packBricks(out), out.length); toast('Model saved', 'Find it under Models. It is shared with everyone.'); }
   }
   function sInsertModel(m){
-    const L = unpackBricks(m.bricks); if(!L.length) return; if(G.bricks.length + L.length > 1000){ toast('Too many parts', 'The limit is 1000.'); return; }
+    const L = unpackBricks(m.bricks); if(!L.length) return; if(G.bricks.length + L.length > 2500){ toast('Too many parts', 'The limit is 2500.'); return; }
     const x0 = sClamp(snapV(G.focus.x), -60, 60), z0 = sClamp(snapV(G.focus.z), -60, 60); let top = 0; L.forEach(b => { top = Math.max(top, sFree(b[3], b[4], b[5], x0 + b[0], z0 + b[2]) - b[4] / 2 - (b[1] - b[4] / 2)); });
     const g = nextGid(), out = []; L.forEach(b => { const c = b.slice(); c[0] = sClamp(c[0] + x0, -78, 78); c[2] = sClamp(c[2] + z0, -78, 78); c[1] = c[1] + top; bset(c, 8, L.length > 1 ? g : 0); addBrick(c, true); out.push(c); });
     sfx.place(); sSetSel(out, out[0]); sCommit(); toast('Inserted ' + (m.name || 'model'), 'It moves as one group. Press Ctrl+Shift+G to ungroup.');
@@ -2769,7 +2769,7 @@ const Engine = (function(){
       + '<div id="sStatus"></div>';
   }
   function sUI(){ if(!G || G.game.kind !== 'studio' || G.uiT) return; G.uiT = setTimeout(() => { if(!G) return; G.uiT = 0; sExplorer(); sProps(); sStatus(); if(G.pop === 'models') sPopRender(); }, 70); }
-  function sStatus(){ const el = document.getElementById('sStatus'); if(el) el.textContent = G.bricks.length + ' / 1000 parts  |  ' + selList().length + ' selected  |  Tool: ' + G.tool + '  |  ' + (G.saveMsg || 'Auto-save on') + '  |  WASD move camera, Q/E down/up, drag to look, scroll to zoom, Shift-click to multi-select'; }
+  function sStatus(){ const el = document.getElementById('sStatus'); if(el) el.textContent = G.bricks.length + ' / 2500 parts  |  ' + selList().length + ' selected  |  Tool: ' + G.tool + '  |  ' + (G.saveMsg || 'Auto-save on') + '  |  WASD move camera, Q/E down/up, drag to look, scroll to zoom, Shift-click to multi-select'; }
   function sExplorer(){
     const el = document.getElementById('sExpList'); if(!el) return; const set = new Set(selList());
     el.innerHTML = '<div class="xr top">Workspace <i>' + G.bricks.length + '</i></div>' + G.bricks.slice(0, 400).map((b, i) => '<div class="xr' + (set.has(b) ? ' on' : '') + '" data-i="' + i + '"><span class="xs" style="background:' + (TERRAIN[b[7] | 0] || (BRICK_COLORS[b[6]] ? BRICK_COLORS[b[6]][1] : '#999')) + '"></span>' + (PNAME[b[7] | 0] || 'Part') + ' ' + (i + 1) + (bg(b) ? ' <em>G' + bg(b) + '</em>' : '') + '</div>').join('') + (G.bricks.length > 400 ? '<div class="xr">... and ' + (G.bricks.length - 400) + ' more</div>' : '');
@@ -2852,7 +2852,7 @@ const Engine = (function(){
     const hit = studioTarget(ev); if(!hit) return; const t = G.brushT || 30, part = G.brickParts.find(q => q.mesh === hit.object);
     if(ev.shiftKey){ if(part && TERRAIN_T.indexOf(part.brick[7] | 0) >= 0){ const b = part.brick; sDrop(part); G.brickParts.splice(G.brickParts.indexOf(part), 1); G.bricks.splice(G.bricks.indexOf(b), 1); G.paint.changed = true; } return; }
     if(part && TERRAIN_T.indexOf(part.brick[7] | 0) >= 0){ if((part.brick[7] | 0) !== t && !(t === 29 || (part.brick[7] | 0) === 29)){ bset(part.brick, 7, t); sRebuild(part.brick); G.paint.changed = true; } return; }
-    const p = hit.point, n = hit.face.normal, x = Math.round(p.x / 4) * 4, z = Math.round(p.z / 4) * 4; if(Math.abs(x) > 76 || Math.abs(z) > 76 || G.bricks.length >= 1000) return;
+    const p = hit.point, n = hit.face.normal, x = Math.round(p.x / 4) * 4, z = Math.round(p.z / 4) * 4; if(Math.abs(x) > 76 || Math.abs(z) > 76 || G.bricks.length >= 2500) return;
     const th = t === 29 ? 2 : 1, top = n.y > .5 ? Math.round(p.y * 2) / 2 : 0, y = top + th / 2;
     if(G.bricks.some(o => (o[7] | 0) >= 29 && (o[7] | 0) <= 32 && o[0] === x && o[2] === z && Math.abs(o[1] - y) < .6)) return;
     addBrick(mkBrick(x, y, z, 4, th, 4, 5, t), true); G.paint.changed = true;
@@ -2862,7 +2862,7 @@ const Engine = (function(){
     const hit = studioTarget(ev), part = hit && G.brickParts.find(q => q.mesh === hit.object), multi = ev.shiftKey || ev.ctrlKey || ev.metaKey;
     if(G.tool === 'place'){
       if(!hit) return; if(ev.shiftKey){ if(part) sDelete(part.brick); return; }
-      if(G.bricks.length >= 1000){ chatMsg('sys', 'Brick limit reached (1000).'); return; }
+      if(G.bricks.length >= 2500){ chatMsg('sys', 'Brick limit reached (2500).'); return; }
       const pl = placement(hit), b = mkBrick(pl.c.x, pl.c.y, pl.c.z, pl.sz.x, pl.sz.y, pl.sz.z, G.colorIdx, G.partType | 0);
       if(Math.abs(b[0]) > 78 || Math.abs(b[2]) > 78 || b[1] > 120) return;
       addBrick(b, true); sfx.place(); sCommit(); return;
@@ -3386,9 +3386,28 @@ const Engine = (function(){
 
   /* ---------- frame ---------- */
   let last = 0;
+  /* ---------- Controller support (Xbox / PlayStation / Switch pads through the browser Gamepad API) ---------- */
+  function padPoll(dt){
+    if(!G || !navigator.getGamepads) return; let gp = null; try{ const l = navigator.getGamepads(); for(let i = 0; i < l.length; i++) if(l[i] && l[i].connected){ gp = l[i]; break; } }catch(e){}
+    if(!gp){ if(G.padOn){ G.padOn = false; if(G.joy.id === null) G.joy.vx = G.joy.vy = 0; G.jumpBtn = false; } return; }
+    const dz = v => Math.abs(v) < .2 ? 0 : v, B = i => !!(gp.buttons[i] && gp.buttons[i].pressed), pb = G.padB || (G.padB = {});
+    const edge = (i) => { const d = B(i), was = !!pb[i]; pb[i] = d; return d && !was; };
+    if(!G.padOn){ G.padOn = true; try{ toast('Controller connected', 'Left stick move, right stick look, A jump, X/RT use item, Y interact, Start pause'); }catch(e){} }
+    if(edge(9)){ if(G.state === 'play') pause(); else if(G.state === 'paused') resume(); }
+    if(G.state !== 'play'){ return; }
+    let lx = dz(gp.axes[0] || 0), ly = dz(gp.axes[1] || 0); if(B(14)) lx -= 1; if(B(15)) lx += 1; if(B(12)) ly -= 1; if(B(13)) ly += 1;
+    if(G.joy.id === null){ if(lx || ly){ const m = Math.hypot(lx, ly), k = m > 1 ? 1 / m : 1; G.joy.vx = lx * k; G.joy.vy = -ly * k; G.padMoved = true; } else if(G.padMoved){ G.joy.vx = G.joy.vy = 0; G.padMoved = false; } }
+    const rx = dz(gp.axes[2] || 0), ry = dz(gp.axes[3] || 0); if(rx || ry){ G.yaw -= rx * dt * 3.4; G.pitch = Math.max(-.15, Math.min(1.3, G.pitch + ry * dt * 2.3)); }
+    const a = B(0); if(a !== !!G.padA){ G.padA = a; G.jumpBtn = a; }
+    if(G.typing) return;
+    if(edge(2) || edge(7)){ try{ if(G.sMode !== 'edit') toolUse(); }catch(e){} }
+    if(edge(3)){ window.dispatchEvent(new KeyboardEvent('keydown', {code:'KeyE', key:'e'})); window.dispatchEvent(new KeyboardEvent('keyup', {code:'KeyE', key:'e'})); }
+    if(edge(1)){ window.dispatchEvent(new KeyboardEvent('keydown', {code:'KeyR', key:'r'})); window.dispatchEvent(new KeyboardEvent('keyup', {code:'KeyR', key:'r'})); }
+    if(edge(4)) G.zoom = Math.min(G.game.kind === 'studio' ? 120 : 60, G.zoom + 4); if(edge(5)) G.zoom = Math.max(4, G.zoom - 4);
+  }
   function frame(now){
     if(!G) return; raf = requestAnimationFrame(frame);
-    const dt = Math.min(.05, (now - last) / 1000); last = now; G.tR += dt;
+    const dt = Math.min(.05, (now - last) / 1000); last = now; G.tR += dt; padPoll(dt);
     if(G.state === 'play'){ G.acc += dt; let n = 0; while(G.acc >= STEP && n < 8){ simulate(STEP); G.acc -= STEP; n++; } if(n === 8) G.acc = 0; const s = Math.floor(G.T); if(s !== G.lastSec){ G.lastSec = s; } }
     else if(G.state === 'intro' || G.state === 'paused'){ G.acc = 0; if(G.state === 'paused') {} }
     G.mt += dt; if(G.mt > .5){ G.mt = 0; remoteMusicStep(); }
@@ -3884,6 +3903,8 @@ const streakNext = () => (U.lastDay === dayKey(new Date(Date.now() - 86400000)) 
 const STREAK_MS = {14:[100, 'Streak Flame Crown'], 30:[300, 'Streak Frost Halo'], 60:[600, 'Streak Legend Crown']};
 const dailyAmt = () => DAILY[(streakNext() - 1) % 7];
 function dailyBody(){ const st = streakNext(), cur = (st - 1) % 7; return '<p style="margin:0 0 10px">Log in every day to keep your streak going. Day 7 pays the most!</p><div class="daily">' + DAILY.map((a, i) => '<div class="dd' + (i === cur ? ' now' : i < cur ? ' done' : '') + '"><span>Day ' + (i + 1) + '</span><b><i class="tok"></i>' + a + '</b></div>').join('') + '</div><p style="margin:10px 0 0"><b>Streak bonuses:</b> day 14 = +100 tokens and the Flame Crown, day 30 = +300 tokens and the Frost Halo, day 60 = +600 tokens and the Legend Crown.</p><p class="muted" style="margin:10px 0 0">Current streak: ' + (st - 1) + ' day' + (st - 1 === 1 ? '' : 's') + '. You also get 10 tickets.</p>'; }
+const NEW_VER = 'v2026-12-08', NEW_LIST = ['<b>Tokens</b> now spawn in every game every 5 minutes. Follow the blue beam to grab one (+5 tokens).', '<b>Spinning coins</b> pop up in all games, and Builder Studio has new <b>Coin Spawn</b> and <b>Token Spawn</b> parts.', '<b>Controller support:</b> plug in a gamepad. Sticks move and look, A jumps, X or RT uses your item, Y interacts, Start pauses.', 'Builder Studio now allows <b>2500 parts</b> per place.'];
+function newsModal(){ if(!U || U.newSeen === NEW_VER || Engine.active()) return; modal("What's New", '<ul style="margin:0;padding-left:20px;line-height:1.6">' + NEW_LIST.map(t => '<li>' + t + '</li>').join('') + '</ul>', [{label:'Nice!', cls:'green', fn:() => { U.newSeen = NEW_VER; persist(); }}]); }
 function dailyModal(){ if(!U || !dailyReady() || Engine.active()) return; modal('Daily Reward', dailyBody(), [{label:'Later', cls:'neutral'}, {label:'Claim +' + dailyAmt() + ' tokens', cls:'green', fn:() => { ACTIONS.claimDaily(); }}]); }
 function statusOf(id){ const pg = playingOf(id); return pg && gameById(pg.g) ? 'Playing ' + gameById(pg.g).name : isOnline(id) ? 'Online' : 'Offline'; }
 function findByName(name){ const l = String(name).toLowerCase(); if(U && U.name.toLowerCase() === l) return MYID; return Object.keys(P).find(id => (P[id].nameLower || '') === l) || null; }
@@ -5092,7 +5113,7 @@ document.addEventListener('click', e => { if(!Engine.active() && e.target.closes
     if(STATUS === 'onboard'){ try{ const me = await USERCAP.me(); const n = String((me && me.name) || ''); window.__suggest = n; if(NAME_RE.test(n) && await finishOnboard(n)){} }catch(e){ console.warn(e); } }
     try{ if(ROOM && ROOM.onConnection) ROOM.onConnection(c => toast(c ? 'Reconnected.' : 'Connection lost. Reconnecting...', !c)); }catch(e){}
     if(STATUS === 'ready' && (!location.hash || location.hash === '#/')) location.hash = '#/home';
-    render(); if(STATUS === 'ready'){ setTimeout(dailyModal, 1500); acctRememberSelf(); try{ if(adminUnlockAll()) refreshChrome(); }catch(e){} }
+    render(); if(STATUS === 'ready'){ setTimeout(() => { if(dailyReady()) dailyModal(); else newsModal(); }, 1500); acctRememberSelf(); try{ if(adminUnlockAll()) refreshChrome(); }catch(e){} }
   }catch(e){ clearTimeout(guard); console.warn(e); STATUS = 'gate'; render(); }
 })();
 

@@ -561,6 +561,7 @@ body.th-winter .evbadge{display:none}
 
 .plusBox{padding:0;overflow:hidden;text-align:center}.plusBox img{display:block;width:100%;height:auto;max-height:190px;object-fit:cover}.plusT{font-weight:900;font-size:20px;padding:10px 12px;background:#0b0b9a;color:#fff;letter-spacing:.3px}
 .plusBox a{cursor:pointer}.plusBox a:hover .plusT{background:#1414c8}
+.plusBeta{display:inline-block;vertical-align:middle;margin-left:8px;padding:2px 8px;border-radius:4px;background:#ffd23c;color:#1d2233;font-size:12px;font-weight:900;letter-spacing:1px}
 
 </style><script>try{if(localStorage.rbtheme==="dark")document.documentElement.classList.add("dark")}catch(e){}</script></head><body>
 <div id="shell">
@@ -4111,7 +4112,7 @@ function leadersHtml(){
 function renderHome(){
   const cg = customGames().sort((a, b) => playingCount(b.id) - playingCount(a.id) || b.t - a.t), fr = friendIds().sort((a, b) => isOnline(b) - isOnline(a)), rec = GAMES.slice().sort((a, b) => playingCount(b.id) - playingCount(a.id)), recents = U.recent.map(id => gameById(id)).filter(Boolean), favs = U.favs.map(id => gameById(id)).filter(Boolean);
   setAppAds(guestBox() + eventBanner() + questsHtml() + '<div class="box"><div class="hello"><div class="avs">' + myImg('bust') + '</div><div><h1>Hello, ' + esc(U.name) + '!</h1><div class="muted" style="margin:-4px 0 6px">Today is ' + todayStr() + '</div><div class="pillrow"><span>' + tokp(U.tokens) + ' Tokens</span><span>' + tixp(U.tix) + ' Tickets</span>' + (dailyReady() ? '<a class="btn green small" data-act="claimDaily">Claim Daily Reward (+' + dailyAmt() + ' tokens)</a>' : '<span class="muted" style="font-size:13px">Daily reward claimed. Streak: ' + (U.streak || 0) + ' day' + ((U.streak || 0) === 1 ? '' : 's') + '. Come back tomorrow.</span>') + '</div><div class="pillrow"><a class="btn neutral small" href="#/avatar">Edit Avatar</a><a class="btn neutral small" href="#/catalog">Shop Catalog</a><a class="btn neutral small" href="#/create">Create a Place</a></div></div></div></div>'
-    + '<div class="box plusBox"><a href="https://retroblox-plus.onrender.com" target="_blank" rel="noopener" style="display:block;color:inherit;text-decoration:none"><img src="/plus.png" alt="RetroBlox+"><div class="plusT">Join RetroBlox+ for more FUN!</div></a></div>'
+    + '<div class="box plusBox"><a href="https://retroblox-plus.onrender.com" target="_blank" rel="noopener" style="display:block;color:inherit;text-decoration:none"><img src="/plus.png" alt="RetroBlox+"><div class="plusT">Join RetroBlox+ for more FUN! <span class="plusBeta">BETA</span></div></a></div>'
     + '<div class="box"><div class="sec-h"><span>Friends (' + fr.length + ')</span><a href="#/friends">See All</a></div>' + (fr.length ? '<div class="pcards">' + fr.slice(0, 8).map(id => pcard(id)).join('') + '</div>' : '<p class="muted">You have no friends yet. <a href="#/friends?tab=find">Find some people.</a></p>') + '</div>'
     + (recents.length ? '<div class="box"><div class="sec-h"><span>Recently Played</span><a href="#/games">See All</a></div><div class="gcards">' + recents.slice(0, 6).map(gcard).join('') + '</div></div>' : '')
     + '<div class="box"><div class="sec-h"><span>Games</span><a href="#/games">See All</a></div><div class="gcards">' + rec.map(gcard).join('') + '</div></div>' + leadersHtml()

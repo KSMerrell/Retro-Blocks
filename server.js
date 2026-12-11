@@ -13,6 +13,10 @@ const DB_FILE = path.join(DATA_DIR, 'db.json');
 // free hosted Redis database (survives restarts and free-tier sleeping). Otherwise it is saved to DATA_DIR/db.json.
 const REDIS_URL = (process.env.UPSTASH_REDIS_REST_URL || '').replace(/\/$/, ''), REDIS_TOKEN = process.env.UPSTASH_REDIS_REST_TOKEN || '';
 const USE_REDIS = !!(REDIS_URL && REDIS_TOKEN);
+// Or, if DATABASE_URL is set, everything is saved in that Postgres database.
+const PG_URL = process.env.DATABASE_URL || '', USE_PG = !!PG_URL && !USE_REDIS;
+let pool = null;
+if(USE_PG){ const {Pool} = require('pg'); let host = ''; try{ host = new URL(PG_URL).hostname; }catch(e){} pool = new Pool({connectionString:PG_URL, max:3, ssl:host.includes('.') ? {rejectUnauthorized:false} : undefined}); pool.on('error', e => console.error('pg', e.message)); }
 let S = {accounts:{}, sessions:{}, docs:{}};
 const byLower = {};
 let dirty = false, saving = false;
@@ -23,7 +27,12 @@ async function redis(cmds){
   if(!r.ok) throw new Error('redis ' + r.status); return r.json();
 }
 async function loadAll(){
-  if(USE_REDIS){
+  if(USE_PG){
+    await pool.query('CREATE TABLE IF NOT EXISTS kv (h text NOT NULL, f text NOT NULL, v text NOT NULL, PRIMARY KEY (h, f))');
+    const r = await pool.query('SELECT h, f, v FROM kv');
+    r.rows.forEach(x => { const k = Object.keys(HASHES).find(n => HASHES[n] === x.h); if(!k) return; try{ S[k][x.f] = JSON.parse(x.v); saved.set(k + '\0' + x.f, x.v); }catch(e){} });
+    console.log('Loaded from Postgres:', Object.keys(S.accounts).length, 'accounts,', Object.keys(S.docs).length, 'documents');
+  } else if(USE_REDIS){
     for(const k of Object.keys(HASHES)){
       const j = await redis([['HGETALL', HASHES[k]]]), arr = (j && j.result) || [];
       for(let i = 0; i < arr.length; i += 2){ try{ S[k][arr[i]] = JSON.parse(arr[i + 1]); saved.set(k + '\0' + arr[i], arr[i + 1]); }catch(e){} }
@@ -37,7 +46,21 @@ function markDirty(){ dirty = true; }
 async function flush(sync){
   if(!dirty || (saving && !sync)) return; dirty = false; saving = true;
   try{
-    if(USE_REDIS){
+    if(USE_PG){
+      const up = [], del = [], seen = new Set();
+      for(const k of Object.keys(HASHES)) for(const f in S[k]){ const key = k + '\0' + f, v = JSON.stringify(S[k][f]); seen.add(key); if(saved.get(key) !== v) up.push([k, f, v]); }
+      for(const key of [...saved.keys()]) if(!seen.has(key)){ const [k, f] = key.split('\0'); del.push([k, f]); }
+      if(up.length || del.length){
+        const c = await pool.connect();
+        try{
+          await c.query('BEGIN');
+          for(const [k, f, v] of up) await c.query('INSERT INTO kv (h, f, v) VALUES ($1, $2, $3) ON CONFLICT (h, f) DO UPDATE SET v = EXCLUDED.v', [HASHES[k], f, v]);
+          for(const [k, f] of del) await c.query('DELETE FROM kv WHERE h = $1 AND f = $2', [HASHES[k], f]);
+          await c.query('COMMIT');
+        }catch(e){ await c.query('ROLLBACK').catch(() => {}); throw e; } finally { c.release(); }
+        up.forEach(([k, f, v]) => saved.set(k + '\0' + f, v)); del.forEach(([k, f]) => saved.delete(k + '\0' + f));
+      }
+    } else if(USE_REDIS){
       const cmds = [], seen = new Set();
       for(const k of Object.keys(HASHES)) for(const f in S[k]){ const key = k + '\0' + f, v = JSON.stringify(S[k][f]); seen.add(key); if(saved.get(key) !== v) cmds.push(['HSET', HASHES[k], f, v, key, v]); }
       for(const key of [...saved.keys()]) if(!seen.has(key)){ const [k, f] = key.split('\0'); cmds.push(['HDEL', HASHES[k], f, key]); }
@@ -267,7 +290,7 @@ const server = http.createServer((req, res) => {
     });
   }
   if(req.method !== 'GET' && req.method !== 'HEAD'){ res.writeHead(405); return res.end(); }
-  if(url === '/healthz') return json(res, 200, {ok:true, saved:USE_REDIS});
+  if(url === '/healthz') return json(res, 200, {ok:true, saved:USE_REDIS || USE_PG});
   if(url === '/api/me/email') return userOf(req) ? json(res, 200, {}) : json(res, 401, {});
   if(url === '/' || url === '/index.html'){
     const u = userOf(req);
@@ -279,4 +302,4 @@ const server = http.createServer((req, res) => {
   res.writeHead(404); res.end('Not found');
 });
 server.on('upgrade', onUpgrade);
-loadAll().then(() => server.listen(PORT, () => console.log('RetroBlox+ running on port ' + PORT + (USE_REDIS ? ' (data in Redis)' : ' (data in a local file: lost when a free host restarts)')))).catch(e => { console.error('Could not load saved data:', e.message); process.exit(1); });
+loadAll().then(() => server.listen(PORT, () => console.log('RetroBlox+ running on port ' + PORT + (USE_PG ? ' (data in Postgres)' : USE_REDIS ? ' (data in Redis)' : ' (data in a local file: lost when a free host restarts)')))).catch(e => { console.error('Could not load saved data:', e.message); process.exit(1); });

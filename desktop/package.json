@@ -1,0 +1,18 @@
+{
+  "name": "retroblox-plus-desktop",
+  "version": "1.0.0",
+  "description": "RetroBlox+",
+  "main": "main.js",
+  "author": "RetroBlox+",
+  "license": "UNLICENSED",
+  "scripts": { "start": "electron .", "dist": "electron-builder --win --publish never" },
+  "devDependencies": { "electron": "33.2.1", "electron-builder": "25.1.8" },
+  "build": {
+    "appId": "com.retrobloxplus.app",
+    "productName": "RetroBlox+",
+    "files": ["main.js", "offline.html", "build/icon.ico"],
+    "win": { "target": ["nsis", "portable"], "icon": "build/icon.ico" },
+    "nsis": { "oneClick": true, "perMachine": false, "createDesktopShortcut": true, "createStartMenuShortcut": true, "shortcutName": "RetroBlox+", "artifactName": "RetroBlox-Plus-Setup.${ext}" },
+    "portable": { "artifactName": "RetroBlox-Plus-Portable.${ext}" }
+  }
+}

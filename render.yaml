@@ -1,0 +1,23 @@
+# Links the RetroBlox+ site to its own database.
+databases:
+  - name: retroblox-plus-db
+    plan: free
+    region: ohio
+    databaseName: retroblox_plus_db
+    user: retroblox_plus_db_user
+    postgresMajorVersion: "16"
+services:
+  - type: web
+    name: retroblox-plus
+    runtime: node
+    plan: free
+    region: ohio
+    branch: retroblox-plus
+    buildCommand: echo "no build needed"
+    startCommand: node server.js
+    autoDeployTrigger: commit
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: retroblox-plus-db
+          property: connectionString

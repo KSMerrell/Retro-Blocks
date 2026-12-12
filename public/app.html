@@ -44,6 +44,20 @@ h1,h2,h3{margin:0;font-weight:700}
 .hright{margin-left:auto;display:flex;align-items:center;gap:2px;height:100%}
 .hbtn{position:relative;height:100%;min-width:38px;display:flex;align-items:center;justify-content:center;color:#fff;padding:0 8px;cursor:pointer;background:none;border:0;gap:5px;font-weight:600;text-decoration:none}
 .hbtn:hover{background:#e02e2e;text-decoration:none}
+.ownertag{display:inline-block;vertical-align:middle;margin-left:4px;padding:1px 6px;font:800 10px/14px var(--ui);letter-spacing:.06em;color:#3a2a00;background:linear-gradient(#ffe27a,#f5b800);border:1px solid #b88400;border-radius:3px;text-transform:uppercase}
+.prof h1 .ownertag{font-size:12px;padding:2px 8px;margin-left:8px}
+#closedOv{position:fixed;inset:0;z-index:100000;background:linear-gradient(180deg,rgba(13,13,80,.94),rgba(10,20,40,.97));display:grid;place-items:center;padding:20px max(16px,env(safe-area-inset-left,0px))}
+#closedOv .cbox{width:min(520px,100%);background:#fff;color:#222;border-top:8px solid #e02d2d;box-shadow:0 12px 40px rgba(0,0,0,.5);padding:26px 24px;text-align:center}
+#closedOv h1{margin:0 0 10px;font-size:28px;color:#0d0dae;text-wrap:balance}
+#closedOv p{margin:0;font-size:18px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere}
+#closedOv .cfine{margin-top:18px;font-size:13px;color:#666}
+.ostat{display:flex;align-items:center;gap:12px;padding:10px 12px;margin-bottom:6px;border:1px solid var(--line)}
+.ostat b{font-size:18px;letter-spacing:.04em;padding:2px 10px;color:#fff;background:#02a84f}
+.ostat.closed b{background:#e02d2d}
+.orow{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.opre{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+#ownerPill{position:fixed;right:max(10px,env(safe-area-inset-right,0px));bottom:max(10px,env(safe-area-inset-bottom,0px));z-index:99990;display:flex;align-items:center;gap:8px;background:#e02d2d;color:#fff;font-weight:700;font-size:13px;padding:6px 8px 6px 12px;box-shadow:0 2px 10px rgba(0,0,0,.4)}
+#ownerPill button{font:inherit;font-weight:700;border:0;background:#fff;color:#c4281c;padding:3px 10px;cursor:pointer}
 .badge-n{position:absolute;top:4px;right:2px;min-width:16px;height:16px;border-radius:8px;background:#e02e2e;color:#fff;font-size:11px;font-weight:700;display:grid;place-items:center;padding:0 3px}
 .drop{position:absolute;top:40px;right:0;width:210px;background:#fff;border:1px solid #888;box-shadow:0 4px 8px rgba(0,0,0,.35);color:var(--ink);z-index:60}
 .drop a,.drop div{display:block;padding:8px 12px;color:var(--ink);border-bottom:1px solid #eee;font-size:14px;font-weight:400;text-align:left}
@@ -499,7 +513,55 @@ const ITEM_DEFS = [
  ['gear','Gravity Coil',250,'R',{k:'grav'},'Jump much higher. Obbies will never be the same.'],
  ['gear','Boombox',150,'R',{k:'boombox'},'Click to play a bouncy tune for the whole server.'],
  ['gear','Fizzy Cola',40,'T',{k:'cola'},'Click to drink. Gives a short speed boost.'],
- ['gear','Flaming Torch',60,'R',{k:'torch'},'It is hot. Do not touch the flame.']
+ ['gear','Flaming Torch',60,'R',{k:'torch'},'It is hot. Do not touch the flame.'],
+ ['hat','Pirate Hat',110,'R',{k:'pirate',c:'#1b2a34'},'Yarr. Comes with a tiny skull.'],
+ ['hat','Cowboy Hat',85,'R',{k:'cowboy',c:'#8a5a2b'},'Yeehaw, partner.'],
+ ['hat','Chef Hat',55,'R',{k:'chef',c:'#f2f3f3'},'Tall, white and ready to cook.'],
+ ['hat','Bunny Ears',70,'R',{k:'bunny',c:'#f2f3f3'},'Long ears. Hopping not included.'],
+ ['hat','Cat Ears',45,'T',{k:'cat',c:'#1b2a34'},'Purr-fect for any outfit.'],
+ ['hat','Party Hat',35,'R',{k:'party',c:'#e0589a'},'Every day is a party.'],
+ ['hat','Santa Hat',65,'R',{k:'santa',c:'#c4281c'},'Ho ho ho. A winter favorite.'],
+ ['hat','Knight Helmet',200,'R',{k:'knight',c:'#a3a2a5'},'Shiny steel with a red plume.'],
+ ['hat','Pumpkin Hat',95,'R',{k:'pumpkin',c:'#da8541'},'Fresh from the patch.'],
+ ['hat','Reindeer Antlers',80,'R',{k:'antlers',c:'#7c5c46'},'Rudolph would be proud.'],
+ ['hat','Ninja Headband',60,'R',{k:'ninja',c:'#c4281c'},'Silent, swift and stylish.'],
+ ['hat','Rain Cloud',500,'R',{k:'cloud',c:'#f2f3f3'},'Your own personal rain cloud. Limited item.',800],
+ ['face','Sleepy',20,'R',{k:'sleepy'},'Five more minutes.'],
+ ['face','Heart Eyes',45,'R',{k:'love'},'Love at first stud.'],
+ ['face','Sad',15,'T',{k:'sad'},'Somebody ate the last slice.'],
+ ['face','Silly Tongue',30,'R',{k:'tongue'},'Blep.'],
+ ['face','Big Laugh',35,'R',{k:'laugh'},'Ha ha ha ha ha!'],
+ ['face','Evil Grin',50,'R',{k:'evil'},'You have a plan. It is a good plan.'],
+ ['face','Dizzy',25,'T',{k:'dizzy'},'Too many spinners.'],
+ ['face','Star Struck',60,'R',{k:'stars'},'Sparkly eyes for sparkly days.'],
+ ['shirt','Heart Tee',30,'R',{c1:'#f2f3f3',c2:'#e02d5a',p:'heart'},'Wear your heart on your chest.'],
+ ['shirt','Gold Star Tee',35,'R',{c1:'#1b2a34',c2:'#f5cd30',p:'star'},'A star for every day you play.'],
+ ['shirt','Flame Shirt',55,'R',{c1:'#1b2a34',c2:'#ff8a1f',p:'flame'},'Looks fast even when standing still.'],
+ ['shirt','Checker Tee',30,'R',{c1:'#f2f3f3',c2:'#1b2a34',p:'checker'},'Race day, every day.'],
+ ['shirt','Rainbow Shirt',70,'R',{c1:'#f2f3f3',c2:'#e0589a',p:'rainbow'},'Every color at once.'],
+ ['shirt','Lightning Hoodie',90,'R',{c1:'#6b327c',c2:'#f5cd30',p:'bolt'},'Fast and a little bit shocking.'],
+ ['shirt','Smiley Tee',25,'T',{c1:'#f5cd30',c2:'#1b2a34',p:'smiley'},'Always smiling for you.'],
+ ['shirt','Robot Suit',120,'R',{c1:'#a3a2a5',c2:'#12a89d',p:'robot'},'Beep boop. Fully automatic.'],
+ ['shirt','Purple Hoodie',35,'R',{c1:'#6b327c',c2:'#4d2459',p:'hood'},'Cozy and a little mysterious.'],
+ ['shirt','Orange Stripes',20,'R',{c1:'#f2f3f3',c2:'#da8541',p:'stripes'},'Horizontal stripes in orange and white.'],
+ ['shirt','Black Tee',10,'R',{c1:'#1b2a34',c2:'#1b2a34',p:'plain'},'Goes with everything.'],
+ ['shirt','Pink Tee',10,'R',{c1:'#e0589a',c2:'#e0589a',p:'plain'},'Bright and bold.'],
+ ['shirt','Holiday Sweater',60,'R',{c1:'#287f47',c2:'#c4281c',p:'checker'},'So ugly it is cool.'],
+ ['pants','Green Cargo',25,'R',{c:'#4b974b',s:'#2f6a2f'},'Lots of pockets.'],
+ ['pants','Pink Jeans',20,'R',{c:'#e0589a',s:'#b03a74'},'Bold denim.'],
+ ['pants','White Pants',20,'R',{c:'#f2f3f3',s:'#c8c8c8'},'Stay away from the lava.'],
+ ['pants','Orange Sweats',20,'R',{c:'#da8541',s:'#b8642a'},'Comfy for long obbies.'],
+ ['pants','Purple Track Pants',30,'R',{c:'#6b327c',s:'#f5cd30'},'With a gold racing stripe.'],
+ ['pants','Teal Shorts',15,'T',{c:'#12a89d',s:'#0d7a72'},'Beach ready.'],
+ ['pants','Dark Denim',25,'R',{c:'#1d3557',s:'#12233a'},'Deep blue and sharp.'],
+ ['pants','Golden Pants',350,'R',{c:'#f5cd30',s:'#c8a000'},'Pure shiny gold. Limited item.',600],
+ ['gear','Party Balloon',30,'T',{k:'balloon'},'Float along with a red balloon. Click to bounce it.'],
+ ['gear','Glow Lantern',90,'R',{k:'lantern'},'A warm light for dark places.'],
+ ['gear','Rainy Umbrella',70,'R',{k:'umbrella'},'Click to twirl it.'],
+ ['gear','Rock Guitar',200,'R',{k:'guitar'},'Click to play a rock riff.'],
+ ['gear','Magic Wand',180,'R',{k:'wand'},'Click to cast a sparkle.'],
+ ['gear','Pizza Slice',20,'T',{k:'pizza'},'Click to take a bite. Restores a little health.'],
+ ['gear','Team Flag',45,'R',{k:'flag'},'Wave it proudly.']
 ];
 const ITEMS = ITEM_DEFS.map((d, i) => ({id:i+1, type:d[0], name:d[1], price:d[2], cur:d[3], s:d[4], desc:d[5], val:d[6] || 0, ltd:!!d[6],
   creator:'RetroBlox+', updated:Date.now() - i*86400000*3}));
@@ -519,13 +581,24 @@ const GAMES = [
  {id:4, kind:'studio', name:'Brick Builder Studio', creator:'RetroBlox+', color:['#f2b705','#a36a00'], max:1,
   desc:'Build anything. Click to place bricks, press E to switch to delete mode, R to rotate, and pick a brick size and color from the toolbar. Your creation is saved to your place.'},
  {id:5, kind:'tower', name:'Sky Tower Obby', creator:'RetroBlox+', color:['#8e5bd9','#2c1670'], max:12,
-  desc:'A tall tower of moving platforms and vanishing tiles. How high can you climb before you fall? Every server builds its own tower, and everyone in it climbs the same one.'}
+  desc:'A tall tower of moving platforms and vanishing tiles. How high can you climb before you fall? Every server builds its own tower, and everyone in it climbs the same one.'},
+ {id:6, kind:'obby', course:'candy', name:'Candy Land Obby', creator:'RetroBlox+', color:['#ff8fc7','#a8326f'], max:12,
+  desc:'Hop across gumdrops, wobbly lollipop bridges and crumbling cookies. Six sweet stages above a sea of sticky goo. Touch the goo and you go back to your last checkpoint. Reach the golden sprinkle platform to win tokens.'},
+ {id:7, kind:'obby', course:'spooky', name:'Haunted Manor Obby', creator:'RetroBlox+', color:['#7a3fb0','#1b1033'], max:12,
+  desc:'A spooky course through the graveyard, across a creaky bridge and up to the manor roof. Spinning spiders and vanishing floors will test your nerves. The green slime is not friendly.'},
+ {id:8, kind:'tower', theme:{seed:21, N:60, pal:[0xffffff, 0x9fd8ff, 0xc7b6ff, 0xffd6a5, 0xb5f0c8], sky:['#4aa3ff', '#e6f6ff'], lava:0xaee4ff, track:3, title:{a:'Cloud Kingdom', b:'Climb the clouds to the sky castle!'}}, name:'Cloud Kingdom Climb', creator:'RetroBlox+', color:['#6ec1ff','#2b5fa8'], max:12,
+  desc:'A taller, trickier tower built from soft clouds and floating islands. Sixty platforms, lots of movers and vanishing puffs. Everyone in your server climbs the same kingdom together.'},
+ {id:9, kind:'arena', course:'snow', name:'Snow Fort Showdown', creator:'RetroBlox+', color:['#8fd0ff','#2d5a8c'], max:16,
+  desc:'Four snow forts, one frozen rink and everybody swinging swords. Duck behind the walls, rush the center and earn 2 tokens for every knockout. Grab a Linked Sword from the Catalog if you do not have one. It is free in here.'},
+ {id:10, kind:'town', theme:{ground:0xf0dd9a, road:0x8a7a55, hc:[0xff8fc7, 0x7ee0c3, 0xffe066, 0x8fd0ff, 0xffb07c, 0xc3a6ff, 0xf2f3f3, 0xff6b6b], palm:true, sea:true, sky:['#3fa7ff', '#fff2cc'], track:5, title:{a:'Sunny Beach', b:'Collect coins and hang out by the sea'}}, name:'Sunny Beach Hangout', creator:'RetroBlox+', color:['#ffd45e','#e07b39'], max:20,
+  desc:'Sand, palm trees and pastel beach houses by the sea. Chat with friends, type /e dance on the plaza and collect coins along the shore. Every coin is worth 1 token.'}
 ];
 const GAME_BY_ID = {}; GAMES.forEach(g => GAME_BY_ID[g.id] = g);
 
 /* ===================== blog ===================== */
 const DAY = 86400000;
 const BLOG = [
+ {t:'Five new games, more clothes and new music', d:new Date(2026, 11, 11).getTime(), a:'The RetroBlox+ Team', b:'Play Candy Land Obby, Haunted Manor Obby, Cloud Kingdom Climb, Snow Fort Showdown and Sunny Beach Hangout. The Catalog has 8 new faces, 12 hats, 13 shirts, 8 pants and 7 gear items, from a Rock Guitar to a Magic Wand. Every game now has its own music. Change the song from the game menu, or click a Boombox to switch tracks.'},
  {t:'A new look for the home page', d:new Date(2026, 11, 10).getTime(), a:'The RetroBlox+ Team', b:'The front page and home page have been redesigned. What is New now sits at the top of your home page, with shortcuts to your avatar, the catalog, building and friends.'},
  {t:'RetroBlox+ is now a real multiplayer app', d:new Date(2026, 11, 10).getTime(), a:'The RetroBlox+ Team', b:'Everyone you see in a game is a real person. Pick a username, add friends, send messages, trade items and hop into the same server together. Tokens are the currency you earn by playing and spend in the Catalog.'},
  {t:'Build and publish your own game', d:new Date(2026, 11, 10).getTime(), a:'The RetroBlox+ Team', b:'Open Create, press Edit on a place and build with bricks. Red bricks are lava. Yellow bricks are the goal. When you are happy with it, press Publish and your game shows up under Community Games for everybody to play together.'},
@@ -554,6 +627,14 @@ function faceTex(item){
     else if(k === 'wink'){ g.beginPath(); g.ellipse(44, 48, 6, 10, 0, 0, 6.3); g.fill(); g.lineWidth = 6; g.beginPath(); g.moveTo(72, 50); g.lineTo(96, 50); g.stroke(); smile(27); }
     else if(k === 'cyclops'){ g.fillStyle = '#fff'; g.beginPath(); g.arc(64, 48, 22, 0, 6.3); g.fill(); g.lineWidth = 5; g.stroke(); g.fillStyle = '#1b1b1b'; g.beginPath(); g.arc(64, 48, 10, 0, 6.3); g.fill(); smile(20, 6); }
     else if(k === 'oh'){ eyes(44, 7, 11); g.beginPath(); g.ellipse(64, 86, 10, 14, 0, 0, 6.3); g.fill(); }
+    else if(k === 'sleepy'){ g.lineWidth = 7; [44, 84].forEach(x => { g.beginPath(); g.arc(x, 50, 10, .15, Math.PI - .15); g.stroke(); }); g.beginPath(); g.ellipse(64, 90, 7, 5, 0, 0, 6.3); g.fill(); g.font = '700 22px Arial'; g.fillText('z', 100, 30); }
+    else if(k === 'love'){ const heart = (x, y, z) => { g.fillStyle = '#e02d5a'; g.beginPath(); g.moveTo(x, y + z * .45); g.bezierCurveTo(x - z * 1.1, y - z * .2, x - z * .6, y - z * 1, x, y - z * .35); g.bezierCurveTo(x + z * .6, y - z * 1, x + z * 1.1, y - z * .2, x, y + z * .45); g.fill(); }; heart(44, 48, 16); heart(84, 48, 16); g.fillStyle = '#1b1b1b'; smile(27); }
+    else if(k === 'sad'){ eyes(50, 6, 10); g.lineWidth = 7; g.beginPath(); g.arc(64, 104, 24, Math.PI + .5, -.5); g.stroke(); g.lineWidth = 6; g.beginPath(); g.moveTo(30, 30); g.lineTo(54, 36); g.moveTo(98, 30); g.lineTo(74, 36); g.stroke(); }
+    else if(k === 'tongue'){ eyes(46, 6, 10); smile(27); g.fillStyle = '#e0589a'; g.beginPath(); g.ellipse(64, 98, 9, 13, 0, 0, 6.3); g.fill(); }
+    else if(k === 'laugh'){ g.lineWidth = 7; [44, 84].forEach(x => { g.beginPath(); g.arc(x, 56, 11, Math.PI + .2, -.2); g.stroke(); }); g.fillStyle = '#7a1f1f'; g.beginPath(); g.moveTo(32, 74); g.quadraticCurveTo(64, 122, 96, 74); g.closePath(); g.fill(); g.fillStyle = '#fff'; g.fillRect(44, 75, 40, 7); }
+    else if(k === 'evil'){ eyes(54, 6, 7); g.lineWidth = 8; g.beginPath(); g.moveTo(28, 34); g.lineTo(56, 46); g.moveTo(100, 34); g.lineTo(72, 46); g.stroke(); g.lineWidth = 7; g.beginPath(); g.arc(64, 70, 34, .15, Math.PI - .15); g.stroke(); }
+    else if(k === 'dizzy'){ g.lineWidth = 6; [44, 84].forEach(x => { g.beginPath(); g.moveTo(x - 10, 38); g.lineTo(x + 10, 58); g.moveTo(x + 10, 38); g.lineTo(x - 10, 58); g.stroke(); }); g.beginPath(); g.moveTo(38, 92); g.quadraticCurveTo(51, 80, 64, 92); g.quadraticCurveTo(77, 104, 90, 92); g.stroke(); }
+    else if(k === 'stars'){ const star = (x, y, r) => { g.fillStyle = '#f5cd30'; g.beginPath(); for(let i = 0; i < 10; i++){ const a = i * Math.PI / 5 - Math.PI / 2, rr = i % 2 ? r * .45 : r; g.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); } g.closePath(); g.fill(); g.lineWidth = 3; g.strokeStyle = '#1b1b1b'; g.stroke(); }; star(44, 48, 18); star(84, 48, 18); g.fillStyle = '#1b1b1b'; g.strokeStyle = '#1b1b1b'; smile(27); }
     else if(k === 'robot'){ g.fillStyle = '#12a89d'; g.fillRect(18, 34, 92, 26); g.fillStyle = '#e8fffb'; g.fillRect(26, 42, 76, 10); g.fillStyle = '#1b1b1b'; g.fillRect(40, 84, 48, 10); g.fillStyle = '#12a89d'; for(let i = 0; i < 4; i++) g.fillRect(46 + i * 10, 84, 4, 10); }
   });
 }
@@ -568,6 +649,14 @@ function shirtTex(item){
     else if(s.p === 'tux'){ g.fillStyle = s.c2; g.beginPath(); g.moveTo(40, 0); g.lineTo(88, 0); g.lineTo(64, 90); g.closePath(); g.fill(); g.fillStyle = '#c4281c'; g.beginPath(); g.moveTo(64, 14); g.lineTo(46, 4); g.lineTo(46, 26); g.closePath(); g.moveTo(64, 14); g.lineTo(82, 4); g.lineTo(82, 26); g.closePath(); g.fill(); }
     else if(s.p === 'pizza'){ g.fillStyle = '#e8a33c'; g.beginPath(); g.moveTo(24, 34); g.lineTo(104, 34); g.lineTo(64, 108); g.closePath(); g.fill(); g.fillStyle = s.c2; [[52, 50], [76, 52], [64, 72], [60, 90]].forEach(p => { g.beginPath(); g.arc(p[0], p[1], 6, 0, 6.3); g.fill(); }); }
     else if(s.p === 'camo'){ const r = rng(item.id); for(let i = 0; i < 28; i++){ g.fillStyle = r() < .5 ? s.c2 : '#8a9a5b'; g.beginPath(); g.ellipse(r() * N, r() * N, 10 + r() * 16, 8 + r() * 12, r() * 3, 0, 6.3); g.fill(); } }
+    else if(s.p === 'heart'){ g.fillStyle = s.c2; g.beginPath(); g.moveTo(64, 92); g.bezierCurveTo(14, 56, 34, 20, 64, 46); g.bezierCurveTo(94, 20, 114, 56, 64, 92); g.fill(); }
+    else if(s.p === 'star'){ g.fillStyle = s.c2; g.beginPath(); for(let i = 0; i < 10; i++){ const a = i * Math.PI / 5 - Math.PI / 2, rr = i % 2 ? 20 : 44; g.lineTo(64 + Math.cos(a) * rr, 58 + Math.sin(a) * rr); } g.closePath(); g.fill(); }
+    else if(s.p === 'flame'){ g.fillStyle = s.c2; for(let i = 0; i < 5; i++){ const x = i * 26, h = 50 + (i % 2) * 28; g.beginPath(); g.moveTo(x, N); g.quadraticCurveTo(x + 6, N - h * .6, x + 13, N - h); g.quadraticCurveTo(x + 20, N - h * .5, x + 26, N); g.fill(); } g.fillStyle = '#ffd23c'; for(let i = 0; i < 5; i++){ const x = i * 26 + 6, h = 24 + (i % 2) * 14; g.beginPath(); g.moveTo(x, N); g.quadraticCurveTo(x + 4, N - h * .6, x + 7, N - h); g.quadraticCurveTo(x + 11, N - h * .5, x + 14, N); g.fill(); } }
+    else if(s.p === 'checker'){ g.fillStyle = s.c2; for(let y = 0; y < N; y += 16) for(let x = 0; x < N; x += 16) if(((x + y) / 16) % 2 === 0) g.fillRect(x, y, 16, 16); }
+    else if(s.p === 'rainbow'){ ['#e02d2d', '#ff8a1f', '#f5cd30', '#4b974b', '#0d69ac', '#6b327c'].forEach((c, i) => { g.fillStyle = c; g.fillRect(0, 14 + i * 16, N, 16); }); }
+    else if(s.p === 'bolt'){ g.fillStyle = s.c2; g.beginPath(); g.moveTo(74, 8); g.lineTo(34, 66); g.lineTo(60, 66); g.lineTo(48, 112); g.lineTo(96, 48); g.lineTo(68, 48); g.closePath(); g.fill(); }
+    else if(s.p === 'smiley'){ g.fillStyle = s.c2; g.lineWidth = 7; g.strokeStyle = s.c2; g.beginPath(); g.arc(64, 62, 36, 0, 6.3); g.stroke(); g.beginPath(); g.arc(50, 52, 5, 0, 6.3); g.arc(78, 52, 5, 0, 6.3); g.fill(); g.beginPath(); g.arc(64, 64, 20, .3, Math.PI - .3); g.stroke(); }
+    else if(s.p === 'robot'){ g.fillStyle = s.c2; g.fillRect(28, 24, 72, 56); g.fillStyle = '#e8fffb'; g.fillRect(36, 32, 56, 12); g.fillStyle = '#c4281c'; g.fillRect(38, 56, 14, 14); g.fillStyle = '#f5cd30'; g.fillRect(60, 56, 14, 14); g.fillStyle = '#0d69ac'; g.fillRect(82, 56, 10, 14); g.fillStyle = '#635f62'; g.fillRect(0, 100, N, 10); }
     else if(s.p === 'galaxy'){ const r = rng(item.id); const gr = g.createRadialGradient(64, 60, 4, 64, 60, 80); gr.addColorStop(0, 'rgba(224,88,154,.8)'); gr.addColorStop(1, 'rgba(29,23,71,0)'); g.fillStyle = gr; g.fillRect(0, 0, N, N); g.fillStyle = '#fff'; for(let i = 0; i < 40; i++) g.fillRect(r() * N, r() * N, 2, 2); g.fillStyle = '#f5cd30'; g.beginPath(); g.arc(90, 40, 8, 0, 6.3); g.fill(); }
   });
 }
@@ -587,6 +676,18 @@ function buildHat(item, A){
   else if(k === 'cone'){ add(_cyl(.12, .62, 1.3, c, 0, 5.6, 0, 16)); add(_cyl(.3, .4, .22, '#f2f3f3', 0, 5.75, 0, 16)); add(_box(1.3, .08, 1.3, c, 0, 4.98, 0)); }
   else if(k === 'halo'){ const t = new THREE.Mesh(new THREE.TorusGeometry(.62, .08, 8, 24), _M(c)); t.material.emissive = new THREE.Color('#665000'); t.rotation.x = Math.PI / 2; t.position.set(0, 5.75, 0); add(t); }
   else if(k === 'fedora'){ add(_cyl(.95, .95, .08, c, 0, 5.04, 0, 20)); add(_cyl(.56, .56, .6, c, 0, 5.34, 0, 18)); add(_cyl(.58, .58, .16, '#e0589a', 0, 5.18, 0, 18)); }
+  else if(k === 'pirate'){ add(_cyl(.7, .7, .4, c, 0, 5.2, 0, 18)); [-1, 1].forEach(sg => { const w = add(_box(.9, .14, 1.5, c, sg * .7, 5.12, 0)); w.rotation.z = -sg * .35; }); add(_box(.34, .3, .06, '#f2f3f3', 0, 5.2, .72)); add(_box(.12, .1, .06, '#1b2a34', -.08, 5.22, .76)); add(_box(.12, .1, .06, '#1b2a34', .08, 5.22, .76)); }
+  else if(k === 'cowboy'){ add(_cyl(1.1, 1.1, .08, c, 0, 5.04, 0, 20)); add(_cyl(.6, .6, .55, c, 0, 5.3, 0, 18)); add(_cyl(.62, .62, .12, '#c4281c', 0, 5.12, 0, 18)); }
+  else if(k === 'chef'){ add(_cyl(.62, .62, .35, c, 0, 5.17, 0, 18)); add(_cyl(.95, .95, .75, c, 0, 5.72, 0, 18)); add(_cyl(.72, .72, .2, c, 0, 6.2, 0, 18)); }
+  else if(k === 'bunny'){ add(_cyl(.65, .65, .12, c, 0, 5.05, 0, 16)); [-1, 1].forEach(sg => { add(_box(.28, 1.5, .2, c, sg * .3, 5.85, 0)); add(_box(.14, 1.2, .08, '#e0589a', sg * .3, 5.85, .11)); }); }
+  else if(k === 'cat'){ add(_cyl(.64, .64, .1, c, 0, 5.03, 0, 16)); [-1, 1].forEach(sg => { add(_cyl(0, .3, .55, c, sg * .4, 5.3, 0, 4)); add(_cyl(0, .17, .35, '#e0589a', sg * .4, 5.27, .06, 4)); }); }
+  else if(k === 'party'){ add(_cyl(0, .5, 1.3, c, 0, 5.65, 0, 16)); add(_cyl(.5, .5, .06, '#f5cd30', 0, 5.03, 0, 16)); add(_cyl(.26, .38, .12, '#f5cd30', 0, 5.72, 0, 16)); add(_box(.2, .2, .2, '#f5cd30', 0, 6.35, 0)); }
+  else if(k === 'santa'){ add(_cyl(.7, .7, .25, '#f2f3f3', 0, 5.12, 0, 18)); add(_cyl(.12, .6, 1.3, c, 0, 5.75, 0, 16)); add(_box(.3, .3, .3, '#f2f3f3', .25, 6.45, 0)); }
+  else if(k === 'knight'){ add(_cyl(.72, .72, .6, c, 0, 5.15, 0, 18)); add(_box(.9, .14, .1, '#1b2a34', 0, 5.05, .7)); add(_box(.18, .6, .9, '#c4281c', 0, 5.7, -.1)); }
+  else if(k === 'pumpkin'){ add(_cyl(.85, .85, .7, c, 0, 5.35, 0, 12)); add(_box(.2, .35, .2, '#287f47', 0, 5.85, 0)); }
+  else if(k === 'antlers'){ [-1, 1].forEach(sg => { const a = add(_box(.12, 1, .12, c, sg * .45, 5.45, 0)); a.rotation.z = -sg * .3; const b = add(_box(.1, .5, .1, c, sg * .72, 5.8, 0)); b.rotation.z = -sg * .8; }); }
+  else if(k === 'ninja'){ const t = new THREE.Mesh(new THREE.TorusGeometry(.66, .1, 6, 20), _M(c)); t.rotation.x = Math.PI / 2; t.position.y = 4.8; add(t); add(_box(.3, .3, .2, c, 0, 4.8, -.72)); add(_box(.14, .8, .06, c, .12, 4.4, -.82)); }
+  else if(k === 'cloud'){ add(_box(1.3, .45, .9, c, 0, 6.1, 0)); add(_box(.8, .45, .7, c, -.5, 6.4, 0)); add(_box(.8, .45, .7, c, .5, 6.35, 0)); [-.4, 0, .4].forEach(x => add(_box(.08, .3, .08, '#4aa8e8', x, 5.7, 0))); }
   else if(k === 'bean'){ const s = new THREE.Mesh(new THREE.SphereGeometry(.7, 14, 8, 0, 6.283, 0, 1.7), _M(c)); s.position.y = 4.95; s.castShadow = true; add(s); const p = new THREE.Mesh(new THREE.SphereGeometry(.2, 8, 6), _M('#f2f3f3')); p.position.y = 5.7; add(p); }
   return g;
 }
@@ -596,6 +697,13 @@ function buildGear(item, A){
   else if(k === 'speed' || k === 'grav'){ const col = k === 'speed' ? '#c4281c' : '#0d69ac'; const b = add(_cyl(.6, .6, 1, col, 0, 0, .8, 16)); b.rotation.x = Math.PI / 2; const t = new THREE.Mesh(new THREE.TorusGeometry(.62, .12, 8, 18), _M('#f2f3f3')); t.position.z = .8; add(t); const h = add(_cyl(.17, .17, .7, '#1b2a34', 0, 0, .1, 8)); h.rotation.x = Math.PI / 2; }
   else if(k === 'boombox'){ add(_box(1.9, .7, 1.1, '#1b2a34', 0, 0, .75)); [-1, 1].forEach(s => { const sp = add(_cyl(.32, .32, .08, '#a3a2a5', s * .5, .36, .75, 14)); }); add(_box(.5, .1, .06, '#f5cd30', 0, .36, 1.2)); A.boom = g; }
   else if(k === 'cola'){ const b = add(_cyl(.38, .38, 1.2, '#c4281c', 0, 0, .75, 14)); b.rotation.x = Math.PI / 2; const w = add(_cyl(.39, .39, .4, '#f2f3f3', 0, 0, .75, 14)); w.rotation.x = Math.PI / 2; const cap = add(_cyl(.2, .2, .15, '#a3a2a5', 0, 0, 1.4, 10)); cap.rotation.x = Math.PI / 2; }
+  else if(k === 'balloon'){ add(_box(.05, 1.8, .05, '#f2f3f3', 0, .9, .4)); add(_box(.9, 1.1, .9, '#e02d5a', 0, 2.3, .4)); add(_box(.3, .2, .3, '#e02d5a', 0, 1.65, .4)); }
+  else if(k === 'lantern'){ add(_box(.55, .1, .55, '#7c5c46', 0, -.35, .6)); add(_box(.55, .1, .55, '#7c5c46', 0, .45, .6)); const core = add(_box(.35, .6, .35, '#ffd23c', 0, .05, .6, '#ffb000')); [-1, 1].forEach(sx => [-1, 1].forEach(sz => add(_box(.06, .8, .06, '#1b2a34', sx * .24, .05, .6 + sz * .24)))); add(_box(.06, .35, .06, '#1b2a34', 0, .65, .6)); A.flame = [core, core]; }
+  else if(k === 'umbrella'){ add(_box(.1, .1, 2.2, '#1b2a34', 0, 0, .6)); const cn = add(_cyl(.08, 1.5, .5, '#c4281c', 0, 0, 1.9, 16)); cn.rotation.x = Math.PI / 2; }
+  else if(k === 'guitar'){ add(_box(1.1, .2, 1.2, '#da8541', 0, 0, .6)); add(_box(.2, .12, 1.8, '#7c5c46', 0, 0, 1.9)); add(_cyl(.25, .25, .24, '#1b2a34', 0, 0, .6, 12)); add(_box(.3, .14, .3, '#1b2a34', 0, 0, 2.85)); }
+  else if(k === 'wand'){ add(_box(.14, .14, 1.8, '#1b2a34', 0, 0, .7)); const tip = add(_box(.4, .4, .4, '#f5cd30', 0, 0, 1.75, '#ffb000')); A.flame = [tip, tip]; }
+  else if(k === 'pizza'){ const sl = add(_cyl(0, .9, .2, '#e8a33c', 0, 0, .8, 3)); sl.rotation.x = Math.PI / 2; [[.0, 0, .6], [.2, 0, 1.0], [-.2, 0, 1.0]].forEach(p => add(_cyl(.12, .12, .24, '#c4281c', p[0], 0, p[2], 10)).rotation.x = Math.PI / 2); }
+  else if(k === 'flag'){ add(_box(.12, .12, 2.6, '#a3a2a5', 0, 0, .9)); add(_box(.06, .7, 1.1, '#c4281c', 0, .4, 2.0)); add(_box(.07, .25, .35, '#f5cd30', 0, .4, 2.0)); }
   else if(k === 'torch'){ add(_box(.3, .3, 1.5, '#7c5c46', 0, 0, .45)); const f = add(_box(.6, .6, .8, '#ff8a1f', 0, 0, 1.6, '#ff5a00')); const f2 = add(_box(.35, .35, .6, '#ffd23c', 0, 0, 1.95, '#ffb000')); A.flame = [f, f2]; }
   return g;
 }
@@ -709,12 +817,103 @@ const Engine = (function(){
     try{ const t0 = actx.currentTime + (delay || 0), o = actx.createOscillator(), g = actx.createGain(); o.type = type; o.frequency.setValueAtTime(f, t0); if(slide) o.frequency.exponentialRampToValueAtTime(slide, t0 + dur); g.gain.setValueAtTime(vol, t0); g.gain.exponentialRampToValueAtTime(.0001, t0 + dur); o.connect(g); g.connect(actx.destination); o.start(t0); o.stop(t0 + dur + .02); }catch(e){}
   }
   const sfx = {jump:() => tone(300, .12, 'square', .04, 560), oof:() => tone(240, .26, 'sawtooth', .08, 70), coin:() => { tone(880, .08, 'square', .05); tone(1320, .14, 'square', .05, 0, .07); }, check:() => { tone(660, .14, 'triangle', .1); tone(990, .24, 'triangle', .1, 0, .12); }, win:() => [523, 659, 784, 1047].forEach((f, i) => tone(f, .22, 'triangle', .1, 0, i * .13)), swing:() => tone(500, .12, 'sawtooth', .04, 180), hit:() => tone(160, .12, 'square', .08, 90), drink:() => { tone(400, .08, 'sine', .08, 700); tone(500, .08, 'sine', .08, 900, .1); }, place:() => tone(220, .08, 'square', .05, 330), del:() => tone(180, .1, 'sawtooth', .05, 90)};
-  function musicToggle(on){
-    clearInterval(musicTimer); musicTimer = 0; if(!on) return;
-    const seq = [0, 4, 7, 12, 7, 4, 0, 7, 5, 9, 12, 17, 12, 9, 5, 12], bass = [0, 0, 5, 5, 7, 7, 3, 3];
-    let i = 0;
-    musicTimer = setInterval(() => { if(!G || !G.sound) return; const n = seq[i % 16]; tone(262 * Math.pow(2, n / 12), .2, 'square', .035); if(i % 2 === 0) tone(131 * Math.pow(2, bass[(i >> 1) % 8] / 12), .3, 'triangle', .06); i++; }, 170);
+  /* ---------- music: a small synth band (lead, pad, bass, drums, echo) ---------- */
+  const MAJ = [0, 2, 4, 5, 7, 9, 11], MIN = [0, 2, 3, 5, 7, 8, 10], HMIN = [0, 2, 3, 5, 7, 8, 11];
+  const X = null, M4 = [0, 4, 7], m3 = [0, 3, 7];
+  const K4 = [1,0,0,0, 1,0,0,0, 1,0,0,0, 1,0,0,0], S24 = [0,0,0,0, 1,0,0,0, 0,0,0,0, 1,0,0,0];
+  const MTRACKS = [
+    {name:'Brick Beat', bpm:132, tonic:60, scale:MAJ, swing:0, chords:[[0, M4], [7, M4], [9, m3], [5, M4]],
+     hook:[[7,X,9,11,9,7,4,X],[8,X,6,4,6,8,11,X],[9,X,7,5,7,9,11,X],[7,8,7,5,3,5,7,X],[11,X,9,7,9,11,14,X],[11,X,13,11,8,11,13,X],[12,X,11,9,7,9,11,X],[10,9,7,5,3,5,7,X]],
+     lead:{type:'square', vol:.075, len:.8, send:.18}, bass:{type:'triangle', vol:.2, pat:[0,X,2,X,0,X,2,X,0,X,2,X,0,X,1,X]}, pad:{type:'triangle', vol:.03},
+     drums:{k:[1,0,0,0, 1,0,0,0, 1,0,0,0, 1,0,0,1], s:S24, h:[1,0,1,0, 1,0,1,0, 1,0,1,0, 1,0,1,0], oh:[14], vol:1}},
+    {name:'Lava Rush', bpm:150, tonic:57, scale:MIN, swing:0, chords:[[0, m3], [8, M4], [3, M4], [10, M4]],
+     hook:[[7,X,9,7,11,9,7,X],[12,X,9,7,5,7,9,X],[9,X,11,13,11,9,11,X],[13,X,10,8,6,8,10,X],[11,X,9,7,9,11,14,X],[12,X,14,12,9,12,9,X],[13,X,11,9,11,13,16,X],[13,11,10,8,10,11,13,X]],
+     lead:{type:'sawtooth', vol:.05, len:.7, send:.12}, bass:{type:'sawtooth', vol:.11, pat:[0,0,2,0, 0,0,2,0, 0,0,2,0, 0,0,2,1]}, pad:{type:'triangle', vol:.025},
+     drums:{k:K4, s:S24, h:[1,1,1,1, 1,1,1,1, 1,1,1,1, 1,1,1,1], oh:[6,14], vol:1}},
+    {name:'Chill Town', bpm:92, tonic:60, scale:MAJ, swing:.2, chords:[[0, [0,4,7,11]], [9, [0,3,7,10]], [2, [0,3,7,10]], [7, [0,4,7,10]]],
+     hook:[[11,X,X,9,X,7,X,X],[9,X,12,X,11,X,9,X],[8,X,X,10,X,12,X,10],[8,X,11,X,10,X,8,X],[9,X,11,X,13,X,11,9],[12,X,11,9,X,7,9,X],[10,X,12,X,14,X,12,10],[11,X,10,8,X,10,11,X]],
+     lead:{type:'triangle', vol:.13, len:1.5, send:.32, atk:.02}, bass:{type:'triangle', vol:.22, pat:[0,X,X,1,X,X,2,X, 0,X,X,1,X,2,X,X]}, pad:{type:'sine', vol:.05},
+     drums:{k:[1,0,0,0,0,0,1,0, 0,0,1,0,0,0,0,0], s:[0,0,0,0,1,0,0,0, 0,0,0,0,1,0,0,0], h:[0,0,1,0, 0,0,1,0, 0,0,1,0, 0,0,1,0], oh:[], vol:.55}},
+    {name:'Frosty Bells', bpm:104, tonic:53, scale:MAJ, swing:0, chords:[[0, M4], [9, m3], [5, M4], [7, M4]],
+     hook:[[7,X,9,X,11,X,9,7],[9,X,7,X,5,X,7,9],[10,X,12,X,14,X,12,10],[11,X,13,X,15,X,13,11],[14,X,11,X,9,X,11,14],[12,X,9,X,7,X,9,12],[14,X,12,X,10,X,12,14],[15,X,13,X,11,X,X,X]],
+     lead:{type:'bell', vol:.11, len:2.2, send:.38}, bass:{type:'sine', vol:.25, pat:[0,X,X,X,X,X,X,X, 1,X,X,X,X,X,X,X]}, pad:{type:'sine', vol:.05},
+     drums:{k:[1,0,0,0,0,0,0,0, 1,0,0,0,0,0,0,0], s:[0,0,0,0,0,0,0,0, 1,0,0,0,0,0,0,0], h:[0,0,1,0, 0,0,1,0, 0,0,1,0, 0,0,1,1], oh:[], vol:.5}},
+    {name:'Haunted Hall', bpm:112, tonic:50, scale:HMIN, swing:0, chords:[[0, m3], [5, m3], [7, M4], [0, m3]],
+     hook:[[7,X,X,9,X,11,X,9],[10,X,X,12,X,14,X,12],[11,X,13,X,15,X,13,X],[14,X,11,9,7,X,X,X],[7,9,11,9,7,X,4,X],[10,12,14,12,10,X,7,X],[11,13,15,13,11,13,11,10],[9,X,7,X,X,X,X,X]],
+     lead:{type:'square', vol:.06, len:.9, send:.3}, bass:{type:'triangle', vol:.24, pat:[0,X,X,X,0,X,X,X, 0,X,X,X,1,X,X,X]}, pad:{type:'sawtooth', vol:.018},
+     drums:{k:[1,0,0,0,0,0,0,0, 1,0,0,1,0,0,0,0], s:[0,0,0,0,1,0,0,0, 0,0,0,0,1,0,0,0], h:[0,0,0,0, 1,0,0,0, 0,0,0,0, 1,0,0,0], oh:[], vol:.7}},
+    {name:'Sunny Beach', bpm:100, tonic:55, scale:MAJ, swing:.1, chords:[[0, M4], [5, M4], [7, M4], [5, M4]],
+     hook:[[7,X,9,X,11,9,7,X],[10,X,12,X,14,12,10,X],[11,X,13,X,15,13,11,X],[10,12,10,X,9,X,7,X],[9,11,14,11,9,X,7,X],[10,12,15,12,10,X,8,X],[11,13,16,13,11,X,8,X],[12,X,10,X,9,X,7,X]],
+     lead:{type:'pluck', vol:.16, len:.9, send:.25}, bass:{type:'triangle', vol:.24, pat:[0,X,X,0,X,X,1,X, 2,X,X,1,X,X,0,X]}, pad:{type:'sine', vol:.03}, chop:{steps:[2,6,10,14], vol:.07},
+     drums:{k:[0,0,0,0,0,0,0,0, 1,0,0,0,0,0,0,0], s:[0,0,0,0,0,0,0,0, 1,0,0,0,0,0,0,0], h:[1,0,1,0, 1,0,1,0, 1,0,1,0, 1,0,1,0], oh:[], vol:.7}},
+    {name:'Battle Drums', bpm:140, tonic:52, scale:MIN, swing:0, chords:[[0, m3], [8, M4], [10, M4], [0, m3]],
+     hook:[[7,7,X,9,7,X,11,X],[12,12,X,14,12,X,16,X],[13,13,X,15,13,X,17,X],[14,X,11,X,9,X,7,X],[7,9,11,14,11,9,7,X],[12,14,16,14,12,X,9,X],[13,15,17,15,13,X,10,X],[14,11,9,7,X,X,X,X]],
+     lead:{type:'sawtooth', vol:.06, len:.75, send:.1}, bass:{type:'sawtooth', vol:.13, pat:[0,0,X,0, 0,0,X,0, 0,0,X,0, 0,0,1,X]}, pad:{type:'sawtooth', vol:.02},
+     drums:{k:[1,0,0,1, 0,0,1,0, 1,0,0,1, 0,0,1,0], s:S24, h:[1,0,1,0, 1,0,1,0, 1,0,1,0, 1,0,1,1], oh:[10], vol:1.1}}
+  ];
+  const MUS = {tracks:MTRACKS, timer:0, S:null, bus:null, noise:null};
+  const mf = n => 440 * Math.pow(2, (n - 69) / 12);
+  function musBus(c){
+    if(MUS.bus && MUS.bus.c === c) return MUS.bus;
+    const out = c.createGain(); out.gain.value = .55;
+    const comp = c.createDynamicsCompressor(); comp.threshold.value = -16; comp.knee.value = 12; comp.ratio.value = 5; comp.attack.value = .004; comp.release.value = .18;
+    out.connect(comp); comp.connect(c.destination);
+    const dly = c.createDelay(1); dly.delayTime.value = .3; const fb = c.createGain(); fb.gain.value = .28; const wet = c.createGain(); wet.gain.value = .5;
+    const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 3200; dly.connect(lp); lp.connect(fb); fb.connect(dly); lp.connect(wet); wet.connect(out);
+    const len = c.sampleRate, nb = c.createBuffer(1, len, c.sampleRate), d = nb.getChannelData(0); for(let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+    return MUS.bus = {c, out, dly, noise:nb};
   }
+  function mNote(b, f, t, dur, type, vol, send, atk){
+    const c = b.c, o = c.createOscillator(), g = c.createGain(); o.type = type; o.frequency.value = f; atk = atk || .004;
+    g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(vol, t + atk); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+    o.connect(g); g.connect(b.out); if(send){ const s = c.createGain(); s.gain.value = send; g.connect(s); s.connect(b.dly); }
+    o.start(t); o.stop(t + dur + .05);
+  }
+  function mNoise(b, t, dur, ft, freq, vol, q){
+    const c = b.c, s = c.createBufferSource(); s.buffer = b.noise; const f = c.createBiquadFilter(); f.type = ft; f.frequency.value = freq; if(q) f.Q.value = q;
+    const g = c.createGain(); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + dur); s.connect(f); f.connect(g); g.connect(b.out); s.start(t, Math.random() * .5); s.stop(t + dur + .02);
+  }
+  function musStep(c, tr, s, t){
+    const b = musBus(c), st = s % 16, bar = Math.floor(s / 16) % 8, ch = tr.chords[bar % 4], root = ch[0], q = ch[1], sd = 60 / tr.bpm / 4, d = tr.drums;
+    const deg = n => tr.tonic + tr.scale[((n % 7) + 7) % 7] + 12 * Math.floor(n / 7);
+    // drums
+    if(d.k[st]){ const o = c.createOscillator(), g = c.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(42, t + .13); g.gain.setValueAtTime(.85 * d.vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + .24); o.connect(g); g.connect(b.out); o.start(t); o.stop(t + .26); }
+    if(d.s[st]){ mNoise(b, t, .17, 'bandpass', 1900, .38 * d.vol, .7); mNote(b, 190, t, .09, 'triangle', .2 * d.vol, 0); }
+    if(d.h[st]){ const open = d.oh.indexOf(st) >= 0; mNoise(b, t, open ? .16 : .045, 'highpass', 7500, (st % 4 === 0 ? .1 : .06) * d.vol * (open ? 1.4 : 1)); }
+    // bass
+    const bp = tr.bass.pat[st];
+    if(bp != null){ const bn = tr.tonic - 24 + root + (bp === 1 ? 7 : bp === 2 ? 12 : 0); mNote(b, mf(bn), t, sd * 1.9, tr.bass.type, tr.bass.vol, 0, .006); }
+    // pad
+    if(st === 0 && tr.pad){ q.forEach(iv => mNote(b, mf(tr.tonic - 12 + root + iv), t, sd * 15, tr.pad.type, tr.pad.vol, .2, .25)); }
+    // reggae-style chops
+    if(tr.chop && tr.chop.steps.indexOf(st) >= 0){ q.forEach(iv => mNote(b, mf(tr.tonic + root + iv), t, sd * 1.2, 'square', tr.chop.vol / 2, .1, .004)); }
+    // lead
+    if(st % 2 === 0){
+      const n = tr.hook[bar][st / 2]; if(n != null){
+        const f = mf(deg(n)), L = tr.lead, dur = sd * 2 * L.len;
+        if(L.type === 'bell'){ mNote(b, f, t, dur, 'sine', L.vol, L.send, .003); mNote(b, f * 2.76, t, dur * .5, 'sine', L.vol * .35, L.send, .002); mNote(b, f * 5.4, t, dur * .25, 'sine', L.vol * .12, L.send, .002); }
+        else if(L.type === 'pluck'){ mNote(b, f, t, dur, 'triangle', L.vol, L.send, .002); mNote(b, f * 2, t, dur * .4, 'sine', L.vol * .35, L.send, .002); }
+        else mNote(b, f, t, dur, L.type, L.vol, L.send, L.atk || .005);
+      }
+    }
+  }
+  MUS.step = musStep;
+  MUS.play = function(i){
+    MUS.stop(); const c = actx; if(!c) return; const tr = MTRACKS[((i % MTRACKS.length) + MTRACKS.length) % MTRACKS.length];
+    if(c.state === 'suspended') c.resume();
+    const S = MUS.S = {tr, s:0, next:c.currentTime + .12}; musBus(c);
+    const tick = () => {
+      if(MUS.S !== S) return;
+      const sd = 60 / tr.bpm / 4;
+      while(S.next < c.currentTime + .3){ const off = (S.s % 2) ? tr.swing * sd : 0; try{ musStep(c, tr, S.s, S.next + off); }catch(e){} S.next += sd; S.s++; }
+    };
+    MUS.timer = setInterval(tick, 50); tick();
+  };
+  MUS.stop = function(){ clearInterval(MUS.timer); MUS.timer = 0; MUS.S = null; };
+  const musicPlay = i => { ensureAudio(); MUS.play(i); };
+  function musicToggle(on){ if(!on) MUS.stop(); else if(G) musicPlay(G.trackIdx || 0); }
+  function musicPref(){ try{ return localStorage.getItem('rbp_music') !== '0'; }catch(e){ return true; } }
+  function defaultTrack(game){ const m = {candy:5, spooky:4, snow:3}; if(game.course && m[game.course] != null) return m[game.course]; if(game.theme && game.theme.track != null) return game.theme.track; return {obby:1, tower:0, town:2, arena:6, studio:0, custom:0}[game.kind] || 0; }
 
   /* ---------- sprites ---------- */
   function textSprite(text, opt){
@@ -796,8 +995,10 @@ const Engine = (function(){
   function lavaSea(y, cz){
     const t = canvasTex('lava', 256, (g) => { g.fillStyle = '#ff6a00'; g.fillRect(0, 0, 256, 256); const r = rng(5); for(let i = 0; i < 260; i++){ const rad = 5 + r() * 24, x = r() * 256, yy = r() * 256; g.fillStyle = r() < .55 ? 'rgba(255,214,70,.30)' : 'rgba(150,30,0,.32)'; [-256, 0, 256].forEach(ox => [-256, 0, 256].forEach(oy => { g.beginPath(); g.arc(x + ox, yy + oy, rad, 0, 6.28); g.fill(); })); } });
     t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(150, 150); G.lavaTex = t;
-    const m = new THREE.Mesh(new THREE.PlaneGeometry(3800, 3800), new THREE.MeshBasicMaterial({map:t})); m.rotation.x = -Math.PI / 2; m.position.set(0, y, cz); G.scene.add(m);
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(3800, 3800), new THREE.MeshBasicMaterial({map:t})); m.rotation.x = -Math.PI / 2; m.position.set(0, y, cz); G.scene.add(m); G.lavaMesh = m;
   }
+  function palm(x, z){ block(x, 8, z, 1.6, 1.6, 0xa87c4f, 'solid', {h:8, studs:false}); [[0, 0], [4, 0], [-4, 0], [0, 4], [0, -4]].forEach(o => decor(new THREE.BoxGeometry(o[0] || o[1] ? 5 : 3, .5, o[0] ? 2 : o[1] ? 2 : 3), 0x2fa84f, x + o[0], 8.6 + (o[0] || o[1] ? -.4 : .2), z + o[1])); }
+  function skyTheme(th){ if(th.sky){ G.sky.material.uniforms.top.value.set(th.sky[0]); G.sky.material.uniforms.bottom.value.set(th.sky[1]); } if(th.lava && G.lavaMesh){ const lm = G.lavaMesh.material; lm.map = null; lm.color.set(th.lava); lm.needsUpdate = true; } }
   function tree(x, z){ block(x, 7, z, 2, 2, COL.brown, 'solid', {h:7, studs:false}); decor(new THREE.BoxGeometry(8, 6, 8), 0x2e7d32, x, 10, z); decor(new THREE.BoxGeometry(5, 4, 5), 0x3d9a42, x, 15, z); }
 
   /* ---------- world builders ---------- */
@@ -832,16 +1033,16 @@ const Engine = (function(){
     G.titleView = [0, 8, -45];
   }
   function buildTower(){
-    const r = rng(G.opts.seed || 7);
+    const th = G.game.theme || {}, r = rng(th.seed || G.opts.seed || 7), pal = th.pal || CYCLE;
     G.spawn = {x:0, y:.05, z:10}; G.lavaY = -4.2; G.stageNames = ['Base', 'Cloud Road', 'High Rise', 'Summit'];
     block(0, 0, 0, 60, 50, COL.green, 'solid', {h:2, cast:false});
     [[-26, -16], [26, -14], [-24, 18], [25, 18]].forEach(t => tree(t[0], t[1]));
-    let x = 0, y = 0, z = -14, ang = 0; const N = 46, h = 2.3; G.towerTop = 0;
+    let x = 0, y = 0, z = -14, ang = 0; const N = th.N || 46, h = 2.3; G.towerTop = 0;
     block(x, y, z, 8, 8, COL.blue);
     for(let i = 1; i <= N; i++){
       ang += .5 + r() * .5; const dist = 9 + r() * 2.5; x += Math.cos(ang) * dist * .9; z += Math.sin(ang) * dist * .9 - 4; y += h; if(i === 1) y = 2;
       x = Math.max(-45, Math.min(45, x * .92));
-      const roll = r(), c = CYCLE[i % 7];
+      const roll = r(), c = pal[i % pal.length];
       if(i % 15 === 0){ pad(i / 15, x, y, z); y += 0; }
       else if(roll < .18) block(x, y, z, 6, 6, c, 'vanish', {delay:.7});
       else if(roll < .36) block(x, y, z, 6, 6, c, 'move', {ax:r() < .5 ? 'x' : 'z', amp:4, spd:.8 + r() * .6, ph:r() * 6});
@@ -851,8 +1052,68 @@ const Engine = (function(){
     const goal = block(x, y + h, z - 10, 14, 14, 0xffffff, 'goal', {stage:4, topMap:labelTex('TOP', '#f2b705', 110)}); goal.mats[0].color.set(0xf2b705); G.towerTop = y + h;
     const gold = new THREE.MeshLambertMaterial({color:0xffd23c, emissive:0x4a3500}); const tr = new THREE.Mesh(new THREE.BoxGeometry(3, 3, 3), gold); tr.position.set(x, y + h + 2.5, z - 10); G.scene.add(tr);
     lavaSea(-5, -150);
-    G.statCols = ['Height']; G.mainStat = 'height'; G.sunTarget = [0, 20, -50]; G.title = {a:'Sky Tower', b:'Climb to the top!'}; G.titleView = [0, 30, -60];
+    G.statCols = ['Height']; G.mainStat = 'height'; G.sunTarget = [0, 20, -50]; G.title = th.title || {a:'Sky Tower', b:'Climb to the top!'}; G.titleView = [0, 30, -60]; skyTheme(th);
     G.botHomes = () => { const o = []; for(let i = 0; i < 6; i++) o.push({x:(Math.random() - .5) * 20, y:.05, z:8 + Math.random() * 10, st:0}); return o; };
+  }
+  function buildCandy(){
+    G.spawn = {x:0, y:.05, z:10}; G.lavaY = -4.2; G.stageNames = ['Sprinkle Start', 'Lollipop Lane', 'Gumdrop Gap', 'Cookie Crumble', 'Candy Cane Spin', 'Sugar Summit'];
+    const CD = [0xff8fc7, 0x7ee0c3, 0xffe066, 0xc3a6ff, 0xffb07c, 0x8fd0ff];
+    block(0, 0, 0, 80, 60, 0xffc6e4, 'solid', {h:2, cast:false});
+    [[-30, -14], [30, -14], [-26, 20], [27, 20]].forEach(t => { block(t[0], 4, t[1], 1.6, 1.6, 0xf2f3f3, 'solid', {h:4, studs:false}); decor(new THREE.CylinderGeometry(3.4, 3.4, 1.4, 16), CD[(t[0] + 60) % 6 | 0], t[0], 5, t[1]); });
+    [[0, 0, -40, 8], [5, 1, -52, 6], [-5, 2, -63, 6], [4, 3, -74, 6], [-4, 4, -85, 6], [0, 5, -96, 6]].forEach((a, i) => block(a[0], a[1], a[2], a[3], a[3], CD[i % 6]));
+    pad(1, 0, 5, -110);
+    block(0, 5, -128, 3, 18, 0xf2f3f3); block(0, 5.4, -128, 1, 18, 0xff4a6e, 'solid', {h:.4, studs:false}); block(0, 5, -146, 9, 9, CD[2]);
+    block(-8, 6, -158, 5, 5, CD[3], 'move', {ax:'x', amp:6, spd:.9, ph:0}); block(8, 7, -170, 5, 5, CD[4], 'move', {ax:'x', amp:6, spd:.9, ph:Math.PI});
+    block(0, 8, -182, 8, 8, CD[1]); pad(2, 0, 8, -196);
+    for(let i = 0; i < 5; i++) block(i % 2 ? 6 : -6, 8 + i * .8, -210 - i * 11, 7, 7, CD[i % 6], i % 2 ? 'move' : 'solid', {ax:'z', amp:3, spd:1.1, ph:i});
+    block(0, 12, -270, 9, 9, CD[0]); pad(3, 0, 12, -286);
+    for(let i = 0; i < 12; i++) block(i % 3 === 1 ? 4 : i % 3 === 2 ? -4 : 0, 12, -300 - i * 8, 5, 5, CD[(i + 3) % 6], 'vanish', {delay:.5});
+    pad(4, 0, 12, -406);
+    block(0, 12, -432, 30, 36, 0xffe9a8); addSpinner(0, 12, -424, 24, 1.5); addSpinner(0, 12, -440, 24, -1.9);
+    pad(5, 0, 12, -466);
+    for(let i = 0; i < 9; i++){ const top = 15 + i * 3, z = -480 - i * 9; if(i % 3 === 2) block(0, top, z, 6, 6, CD[i % 6], 'move', {ax:'x', amp:5, spd:1.3, ph:i}); else block(i % 2 ? 4 : -4, top, z, 5, 5, CD[i % 6]); }
+    const goal = block(0, 42, -570, 14, 14, 0xffffff, 'goal', {stage:6, topMap:labelTex('FINISH', '#ff6fb1', 74)}); goal.mats[0].color.set(0xff6fb1); pillar(0, 42, -570, 8);
+    const gold = new THREE.MeshLambertMaterial({color:0xffd23c, emissive:0x4a3500}); [[2.4, 1, 2.4, 42.5], [.9, 2, .9, 44], [3, 2.4, 3, 46.2]].forEach(a => { const m = new THREE.Mesh(new THREE.BoxGeometry(a[0], a[1], a[2]), gold); m.position.set(0, a[3], -570); m.castShadow = true; G.scene.add(m); });
+    lavaSea(-5, -260); skyTheme({sky:['#ff9ad5', '#fff0f8'], lava:0xff77cc});
+    G.statCols = ['Stage']; G.mainStat = 'stage'; G.sunTarget = [0, 0, -40]; G.title = {a:'Stage 1', b:G.stageNames[0]}; G.titleView = [0, 8, -45];
+    G.botHomes = () => { const out = []; for(let i = 0; i < 6; i++) out.push(i === 0 ? {x:(Math.random() - .5) * 10, y:.05, z:G.spawn.z + (Math.random() - .5) * 10, st:0} : {x:G.pads[i - 1].x, y:G.pads[i - 1].y + .05, z:G.pads[i - 1].z, st:i}); return out; };
+  }
+  function buildSpooky(){
+    G.spawn = {x:0, y:.05, z:10}; G.lavaY = -4.2; G.stageNames = ['Graveyard Gate', 'Creepy Corridor', 'Haunted Bridge', 'Spinning Spiders', 'Ghost Stairs', 'Manor Roof'];
+    const SP = [0x6b327c, 0xda8541, 0x3b3b4f, 0x12a89d, 0xa3a2a5];
+    block(0, 0, 0, 80, 60, 0x2f3a2f, 'solid', {h:2, cast:false});
+    [[-30, -16], [30, -10], [-28, 18], [29, 20], [-10, 24], [12, 26]].forEach((t, i) => { if(i < 4){ block(t[0], 7, t[1], 1.4, 1.4, 0x2b2118, 'solid', {h:7, studs:false}); decor(new THREE.BoxGeometry(6, .8, .8), 0x2b2118, t[0], 8, t[1]); } else { decor(new THREE.SphereGeometry(1.6, 10, 8), 0xda8541, t[0], 1.8, t[1], {emi:'#552200'}); } });
+    const moon = decor(new THREE.SphereGeometry(18, 16, 12), 0xfff2b8, 140, 160, -260, {emi:'#ccb860', cast:false}); moon.castShadow = false;
+    [[0, 0, -40, 8], [-5, 1, -50, 5], [5, 1.5, -60, 5], [-4, 2, -71, 5], [4, 2.5, -81, 5], [0, 3, -92, 6]].forEach((a, i) => block(a[0], a[1], a[2], a[3], a[3], SP[i % 5]));
+    pad(1, 0, 3, -106);
+    block(0, 3, -124, 4, 22, SP[2]); killStrip(-4, 3, -124, 2, 22); killStrip(4, 3, -124, 2, 22); block(0, 3, -144, 10, 10, SP[1]);
+    for(let i = 0; i < 4; i++) block(i % 2 ? 4 : -4, 3, -156 - i * 9, 5, 5, SP[(i + 3) % 5], 'move', {ax:'x', amp:3, spd:1 + i * .15, ph:i});
+    block(0, 3, -196, 8, 8, SP[0]); pad(2, 0, 3, -210);
+    for(let i = 0; i < 14; i++) block(i % 3 === 1 ? 3 : i % 3 === 2 ? -3 : 0, 3, -224 - i * 8, 4.5, 4.5, SP[i % 5], 'vanish', {delay:.45});
+    pad(3, 0, 3, -342);
+    block(0, 3, -372, 30, 44, 0x3b3b4f); [-382, -366, -350].forEach((z, i) => addSpinner(i % 2 ? -6 : 6, 3, z - 12, 22, (i % 2 ? -1 : 1) * (1.4 + i * .35)));
+    pad(4, 0, 3, -406);
+    for(let i = 0; i < 11; i++){ const top = 6 + i * 2.8, z = -420 - i * 8; if(i % 4 === 3) block(0, top, z, 6, 6, SP[i % 5], 'vanish', {delay:.4}); else if(i % 4 === 1) block(0, top, z, 6, 6, SP[i % 5], 'move', {ax:'x', amp:5, spd:1.2, ph:i}); else block(i % 2 ? 3 : -3, top, z, 5, 5, SP[i % 5]); }
+    pad(5, 0, 36.8, -516);
+    block(0, 36.8, -540, 6, 24, SP[2]); killStrip(0, 36.8, -552, 8, 1.5);
+    const goal = block(0, 36.8, -566, 14, 14, 0xffffff, 'goal', {stage:6, topMap:labelTex('ESCAPE', '#da8541', 60)}); goal.mats[0].color.set(0xda8541); pillar(0, 36.8, -566, 8);
+    lavaSea(-5, -260); skyTheme({sky:['#150b2e', '#6a3a7e'], lava:0x3f9f3f});
+    G.statCols = ['Stage']; G.mainStat = 'stage'; G.sunTarget = [0, 0, -40]; G.title = {a:'Stage 1', b:G.stageNames[0]}; G.titleView = [0, 8, -45];
+    G.botHomes = () => { const out = []; for(let i = 0; i < 6; i++) out.push(i === 0 ? {x:(Math.random() - .5) * 10, y:.05, z:G.spawn.z + (Math.random() - .5) * 10, st:0} : {x:G.pads[i - 1].x, y:G.pads[i - 1].y + .05, z:G.pads[i - 1].z, st:i}); return out; };
+  }
+  function buildSnow(){
+    G.spawn = {x:0, y:.05, z:40}; G.lavaY = -60; G.pvp = true;
+    const W = 150;
+    block(0, 0, 0, W, W, 0xe6f0f8, 'solid', {h:2});
+    [[-W / 2 - 1, 0, 2, W + 4], [W / 2 + 1, 0, 2, W + 4], [0, -W / 2 - 1, W + 4, 2], [0, W / 2 + 1, W + 4, 2]].forEach(w => block(w[0], 10, w[1], w[2], w[3], 0x9ec7e6, 'solid', {h:10}));
+    block(0, 1.5, 0, 46, 46, 0xbfe3ff, 'solid', {h:1.5, studs:false}); block(0, 3, 0, 18, 18, 0xdff1ff, 'solid', {h:1.5, studs:false});
+    [[-45, -45], [45, -45], [-45, 45], [45, 45]].forEach(f => { block(f[0], 4, f[1] - 9, 22, 3, 0xffffff, 'solid', {h:4}); block(f[0] - 9, 4, f[1], 3, 15, 0xffffff, 'solid', {h:4}); block(f[0] + 9, 4, f[1], 3, 15, 0xffffff, 'solid', {h:4}); });
+    [[-20, -25], [24, -22], [-24, 26], [22, 28], [0, -58], [0, 58], [-58, 0], [58, 0]].forEach(p => { decor(new THREE.SphereGeometry(3.2, 12, 10), 0xffffff, p[0], 3.4, p[1]); decor(new THREE.SphereGeometry(2.3, 12, 10), 0xffffff, p[0], 7.3, p[1]); decor(new THREE.BoxGeometry(.4, .4, 1.2), 0xda8541, p[0], 7.4, p[1] + 2.2); });
+    [[-60, -20], [60, 15], [-62, 45], [58, -48]].forEach(t => { block(t[0], 3, t[1], 1.6, 1.6, COL.brown, 'solid', {h:3, studs:false}); decor(new THREE.ConeGeometry(5, 9, 8), 0x2d7a46, t[0], 8, t[1]); decor(new THREE.ConeGeometry(3.6, 6, 8), 0xf2f8ff, t[0], 11, t[1]); });
+    skyTheme({sky:['#7fb2ee', '#f0f8ff']});
+    G.statCols = ['KOs', 'Wipeouts']; G.mainStat = 'kills'; G.sunTarget = [0, 0, 0]; G.title = {a:'Snow Fort Showdown', b:'Defeat everyone!'}; G.titleView = [0, 6, 0];
+    G.botHomes = () => { const o = []; for(let i = 0; i < 8; i++){ const a = i / 8 * 6.28; o.push({x:Math.cos(a) * 30, y:.05, z:Math.sin(a) * 30}); } return o; };
+    G.arenaSpawns = () => { const a = Math.random() * 6.28, d = 25 + Math.random() * 40; return {x:Math.max(-68, Math.min(68, Math.cos(a) * d)), y:.05, z:Math.max(-68, Math.min(68, Math.sin(a) * d))}; };
   }
   function buildArena(){
     G.spawn = {x:0, y:.05, z:40}; G.lavaY = -60; G.pvp = true;
@@ -867,15 +1128,16 @@ const Engine = (function(){
     G.arenaSpawns = () => { const a = Math.random() * 6.28, d = 25 + Math.random() * 40; return {x:Math.max(-68, Math.min(68, Math.cos(a) * d)), y:.05, z:Math.max(-68, Math.min(68, Math.sin(a) * d))}; };
   }
   function buildTown(){
+    const th = G.game.theme || {};
     G.spawn = {x:0, y:.05, z:46}; G.lavaY = -40;
-    block(0, 0, 0, 280, 280, 0x5fa84a, 'solid', {h:2, cast:false});
-    const road = (x, z, w, d) => decor(new THREE.BoxGeometry(w, .2, d), 0x4a4e55, x, .05, z, {cast:false}).receiveShadow = true;
+    block(0, 0, 0, 280, 280, th.ground || 0x5fa84a, 'solid', {h:2, cast:false});
+    const road = (x, z, w, d) => decor(new THREE.BoxGeometry(w, .2, d), th.road || 0x4a4e55, x, .05, z, {cast:false}).receiveShadow = true;
     road(0, 0, 14, 240); road(0, 0, 240, 14); [-1, 1].forEach(s => { road(s * 56, 0, 10, 160); road(0, s * 56, 160, 10); });
     for(let i = -5; i <= 5; i++){ decor(new THREE.BoxGeometry(.8, .22, 4), 0xf5cd30, 0, .07, i * 10, {cast:false}); decor(new THREE.BoxGeometry(4, .22, .8), 0xf5cd30, i * 10, .07, 0, {cast:false}); }
     // plaza + fountain
     block(0, .6, 0, 30, 30, COL.grey, 'solid', {h:.6, studs:true}); block(0, 2, 0, 12, 12, COL.white, 'solid', {h:1.4}); block(0, 3.2, 0, 8, 8, 0x4aa8e8, 'solid', {h:1, studs:false}); decor(new THREE.CylinderGeometry(.7, .7, 7, 10), COL.white, 0, 6, 0); decor(new THREE.CylinderGeometry(2.2, 2.2, .5, 16), 0x4aa8e8, 0, 8.4, 0);
     // houses
-    const hc = [COL.red, COL.blue, COL.yellow, COL.green, COL.orange, COL.violet, COL.teal, COL.pink];
+    const hc = th.hc || [COL.red, COL.blue, COL.yellow, COL.green, COL.orange, COL.violet, COL.teal, COL.pink];
     const spots = [[-32, -30], [32, -30], [-32, 30], [32, 30], [-82, -30], [82, -30], [-82, 30], [82, 30], [-30, -84], [30, -84], [-30, 84], [30, 84], [-84, -84], [84, -84]];
     spots.forEach((s, i) => {
       const c = hc[i % 8], w = 16, d = 14; block(s[0], 9, s[1], w, d, c, 'solid', {h:9, studs:false}); block(s[0], 11, s[1], w + 3, d + 3, 0x7a3b2e, 'solid', {h:2}); block(s[0], 13, s[1], w - 4, d - 4, 0x7a3b2e, 'solid', {h:2});
@@ -886,14 +1148,15 @@ const Engine = (function(){
     // pond
     decor(new THREE.BoxGeometry(34, .15, 26), 0x3a9ce0, -60, .12, 62, {cast:false}); decor(new THREE.BoxGeometry(38, .1, 30), 0xe8d8a0, -60, .08, 62, {cast:false});
     const r = rng(33);
-    for(let i = 0; i < 26; i++){ let x = (r() - .5) * 250, z = (r() - .5) * 250; if(Math.abs(x) < 10 || Math.abs(z) < 10 || (Math.abs(x) > 50 && Math.abs(x) < 62) || (Math.abs(z) > 50 && Math.abs(z) < 62)) continue; if(spots.some(s => Math.abs(s[0] - x) < 14 && Math.abs(s[1] - z) < 14)) continue; if(Math.hypot(x + 60, z - 62) < 24) continue; tree(x, z); }
+    for(let i = 0; i < 26; i++){ let x = (r() - .5) * 250, z = (r() - .5) * 250; if(Math.abs(x) < 10 || Math.abs(z) < 10 || (Math.abs(x) > 50 && Math.abs(x) < 62) || (Math.abs(z) > 50 && Math.abs(z) < 62)) continue; if(spots.some(s => Math.abs(s[0] - x) < 14 && Math.abs(s[1] - z) < 14)) continue; if(Math.hypot(x + 60, z - 62) < 24) continue; (th.palm ? palm : tree)(x, z); }
     // benches
     [[-14, 16], [14, 16], [-14, -16], [14, -16]].forEach(b => { block(b[0], 1.6, b[1], 5, 1.6, COL.brown, 'solid', {h:.8, studs:false}); block(b[0], 3, b[1] + (b[1] > 0 ? .8 : -.8), 5, .5, COL.brown, 'solid', {h:1.4, studs:false}); });
     // coins
     G.coins = []; const cr = rng(77);
     for(let i = 0; i < 34; i++){ let x, z, tries = 0; do{ const onX = cr() < .5; x = onX ? (cr() - .5) * 220 : (cr() < .5 ? -56 : 56) + (cr() - .5) * 4; z = onX ? ((cr() < .5 ? -56 : 56) + (cr() - .5) * 4) : (cr() - .5) * 220; if(cr() < .35){ x = (cr() - .5) * 8; z = (cr() - .5) * 200; } tries++; }while(tries < 20 && spots.some(s => Math.abs(s[0] - x) < 10 && Math.abs(s[1] - z) < 9));
       const c = decor(new THREE.CylinderGeometry(1, 1, .3, 16), 0xffd23c, x, 3, z, {emi:'#6b5000'}); c.rotation.x = Math.PI / 2; G.coins.push({m:c, x, z, y:2.6, on:true, t:0}); }
-    G.statCols = ['Coins']; G.mainStat = 'coins'; G.sunTarget = [0, 0, 0]; G.title = {a:'Brick Town', b:'Collect coins and hang out'}; G.titleView = [0, 4, 0];
+    if(th.sea){ [[0, 250, 600, 200], [0, -250, 600, 200], [250, 0, 200, 300], [-250, 0, 200, 300]].forEach(w => decor(new THREE.BoxGeometry(w[2], .3, w[3]), 0x2f9be0, w[0], .0, w[1], {cast:false})); [[-100, 150], [100, 150], [0, -150]].forEach(p => { block(p[0], 1.1, p[1], 18, 8, 0xff8fc7, 'solid', {h:.6, studs:false}); decor(new THREE.BoxGeometry(.5, 6, .5), 0xf2f3f3, p[0] - 7, 3.6, p[1], {}); decor(new THREE.BoxGeometry(10, 4, .3), 0xff6b6b, p[0] - 2, 6.2, p[1], {}); }); }
+    G.statCols = ['Coins']; G.mainStat = 'coins'; G.sunTarget = [0, 0, 0]; G.title = th.title || {a:'Brick Town', b:'Collect coins and hang out'}; G.titleView = [0, 4, 0]; skyTheme(th);
     G.botHomes = () => { const o = []; for(let i = 0; i < 10; i++) o.push({x:(Math.random() - .5) * 80, y:.05, z:(Math.random() - .5) * 80}); return o; };
   }
   function buildStudio(){
@@ -986,10 +1249,10 @@ const Engine = (function(){
   function killHit(k, e){ const s = .25; return e.x + HW - s > k.minx && e.x - HW + s < k.maxx && e.y + PH - s > k.miny && e.y + s < k.maxy && e.z + HW - s > k.minz && e.z - HW + s < k.maxz; }
 
   /* ---------- chat & ui ---------- */
-  function chatMsg(kind, text, who){
+  function chatMsg(kind, text, who, owner){
     const log = document.getElementById('gChatLog'); if(!log) return;
     const row = document.createElement('div'); row.className = 'gm ' + kind;
-    if(kind === 'say'){ const n = document.createElement('b'); n.textContent = '[' + who + ']: '; row.appendChild(n); row.appendChild(document.createTextNode(text)); } else row.textContent = text;
+    if(kind === 'say'){ const n = document.createElement('b'); n.textContent = '[' + who + ']: '; if(owner){ const t = document.createElement('span'); t.className = 'ownertag'; t.textContent = 'Owner'; t.style.marginRight = '4px'; row.appendChild(t); } row.appendChild(n); row.appendChild(document.createTextNode(text)); } else row.textContent = text;
     log.appendChild(row); while(log.children.length > 60) log.removeChild(log.firstChild); log.scrollTop = log.scrollHeight;
   }
   let toastTimer = 0;
@@ -1025,15 +1288,19 @@ const Engine = (function(){
     if(!G || G.game.kind === 'studio') return; if(i >= G.tools.length) return;
     G.equipped = G.equipped === i ? -1 : i; const P = G.P, t = G.equipped >= 0 ? G.tools[G.equipped] : null;
     setGear(P.A, t ? t.item : 0); P.tool = t ? t.k : null; renderHotbar();
-    if(P.tool !== 'boombox' && G.music){ G.music = false; musicToggle(false); }
   }
   function toolUse(){
     const P = G.P; if(P.dead || P.cd > 0) return;
     const k = P.tool; if(!k) return;
     if(k === 'sword'){ P.swing = .38; P.cd = .45; P.hitDone = false; G.swingCount++; sfx.swing(); }
-    else if(k === 'boombox'){ G.music = !G.music; musicToggle(G.music); P.cd = .4; chatMsg('info', G.music ? 'Boombox: now playing.' : 'Boombox: stopped.'); }
+    else if(k === 'boombox'){ G.trackIdx = (G.trackIdx + 1) % MTRACKS.length; G.musicOn = true; musicPlay(G.trackIdx); P.cd = .5; chatMsg('info', 'Boombox: now playing ' + MTRACKS[G.trackIdx].name + '.'); }
     else if(k === 'cola'){ P.boost = 8; P.cd = 3; sfx.drink(); P.hp = Math.min(P.max, P.hp + 25); updateHP(); chatMsg('info', 'Glug glug. Speed boost!'); P.swing = .5; }
     else if(k === 'torch'){ P.swing = .4; P.cd = .5; }
+    else if(k === 'balloon' || k === 'flag' || k === 'lantern'){ P.swing = .35; P.cd = .5; tone(520, .1, 'triangle', .08, 760); }
+    else if(k === 'umbrella'){ P.swing = .6; P.cd = .7; tone(380, .18, 'triangle', .07, 620); }
+    else if(k === 'wand'){ P.swing = .4; P.cd = .6; [1046, 1319, 1568, 2093].forEach((f, i) => tone(f, .16, 'sine', .07, 0, i * .07)); }
+    else if(k === 'pizza'){ P.swing = .5; P.cd = 1.2; sfx.drink(); P.hp = Math.min(P.max, P.hp + 15); updateHP(); chatMsg('info', 'Yum. Slice eaten.'); }
+    else if(k === 'guitar'){ P.swing = .6; P.cd = 1.6; [0, 3, 5, 7, 10, 7, 5, 3].forEach((n, i) => { tone(165 * Math.pow(2, n / 12), .28, 'sawtooth', .06, 0, i * .12); tone(330 * Math.pow(2, n / 12), .2, 'square', .02, 0, i * .12); }); }
   }
   function swingHit(){
     const P = G.P; if(!G.pvp) return;
@@ -1099,7 +1366,7 @@ const Engine = (function(){
       Object.keys(G.remotes).forEach(k => { if(!seen[k]) removeRemote(k); });
     };
     G.unsubs = [N.room.onPeers(sync),
-      N.room.on('chat', m => { if(m.isMe) return; const d = m.data || {}, t = String(d.t || '').slice(0, 120); if(!t) return; const e = G.remotes[m.peer]; const nm = e ? e.user.name : ((N.nameOf && N.nameOf(m.by)) || 'Player'); chatMsg('say', t, nm); if(e) say(e, t); }),
+      N.room.on('chat', m => { if(m.isMe) return; const d = m.data || {}, t = String(d.t || '').slice(0, 120); if(!t) return; const e = G.remotes[m.peer]; const nm = e ? e.user.name : ((N.nameOf && N.nameOf(m.by)) || 'Player'); chatMsg('say', t, nm, !!OWNERS[m.by]); if(e) say(e, t); }),
       N.room.on('hit', m => { const d = m.data || {}; if(m.isMe || d.to !== G.myId || G.P.dead || !G.pvp) return; const from = remoteByUid(m.by); damage(G.P, Math.max(0, Math.min(30, +d.d || 0)), from, +d.dx || 0, +d.dz || 0); }),
       N.room.on('ko', m => { const d = m.data || {}; if(m.isMe || d.k !== G.myId) return; G.P.kills++; G.opts.onReward && G.opts.onReward('tokens', 2); G.opts.onEvent && G.opts.onEvent('ko'); const nm = (G.remotes[m.peer] && G.remotes[m.peer].user.name) || (m.by && N.nameOf && N.nameOf(m.by)) || 'a player'; toast('Knockout!', 'You knocked out ' + nm + '. +2 tokens'); chatMsg('sys', 'You knocked out ' + nm + '. +2 tokens'); updateBoard(); })];
     sync();
@@ -1255,9 +1522,11 @@ const Engine = (function(){
     const b = document.getElementById('gmBody'); if(!b) return;
     document.querySelectorAll('.gm-tabs button').forEach(x => x.classList.toggle('on', x.dataset.tab === tab));
     if(tab === 'players') b.innerHTML = G.ents.map(e => '<div class="pl"><span>' + esc(e.user.name) + (e === G.P ? ' (you)' : '') + '</span></div>').join('') + (G.net ? '' : '<p style="margin-top:8px;color:#aab">Live multiplayer is not connected, so you are playing alone.</p>');
-    else if(tab === 'settings') b.innerHTML = '<label class="set"><input type="checkbox" id="setSound"' + (G.sound ? ' checked' : '') + '> Sound effects</label><label class="set">Camera zoom <input type="range" id="setZoom" min="6" max="' + (G.game.kind === 'studio' ? 120 : 60) + '" value="' + Math.round(G.zoom) + '"></label>';
+    else if(tab === 'settings') b.innerHTML = '<label class="set"><input type="checkbox" id="setSound"' + (G.sound ? ' checked' : '') + '> Sound effects</label><label class="set"><input type="checkbox" id="setMusic"' + (G.musicOn ? ' checked' : '') + '> Music</label><label class="set">Song <select id="setTrack">' + MTRACKS.map((t, i) => '<option value="' + i + '"' + (i === G.trackIdx ? ' selected' : '') + '>' + t.name + '</option>').join('') + '</select></label><label class="set">Camera zoom <input type="range" id="setZoom" min="6" max="' + (G.game.kind === 'studio' ? 120 : 60) + '" value="' + Math.round(G.zoom) + '"></label>';
     else b.innerHTML = '<p><b>Move</b>: W A S D or arrow keys</p><p><b>Jump</b>: Space</p><p><b>Look</b>: drag the mouse</p><p><b>Zoom</b>: scroll wheel, or I and O</p><p><b>Tools</b>: number keys 1-9, click to use</p><p><b>Chat</b>: press /<br><b>Emotes</b>: type /e dance, /e wave or /e cheer</p>' + (G.game.kind === 'studio' ? '<p><b>Build</b>: click to place, E for delete mode, R to rotate</p>' : '');
     const s = document.getElementById('setSound'); if(s) s.onchange = () => G.sound = s.checked;
+    const mu = document.getElementById('setMusic'); if(mu) mu.onchange = () => { G.musicOn = mu.checked; try{ localStorage.setItem('rbp_music', mu.checked ? '1' : '0'); }catch(e){} if(mu.checked) musicPlay(G.trackIdx); else MUS.stop(); };
+    const tk = document.getElementById('setTrack'); if(tk) tk.onchange = () => { G.trackIdx = +tk.value; G.musicOn = true; const m2 = document.getElementById('setMusic'); if(m2) m2.checked = true; musicPlay(G.trackIdx); };
     const z = document.getElementById('setZoom'); if(z) z.oninput = () => G.zoom = +z.value;
   }
   function pause(){ if(!G || G.state !== 'play') return; G.keys.clear(); G.jumpBtn = false; G.joy.vx = G.joy.vy = 0; G.state = 'paused'; document.getElementById('gMenu').hidden = false; menuBody('players'); }
@@ -1269,9 +1538,9 @@ const Engine = (function(){
     if(!renderer){ try{ canvas = document.createElement('canvas'); canvas.id = 'gc'; canvas.tabIndex = 0; renderer = new THREE.WebGLRenderer({canvas, antialias:true}); renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2)); renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; }catch(e){ renderer = null; return false; } }
     ensureAudio();
     const game = opts.game; abort = new AbortController(); const sig = {signal:abort.signal};
-    G = {opts, game, state:'intro', T:0, tR:0, acc:0, lastSec:-1, colliders:[], killers:[], movers:[], vanishers:[], spinners:[], pads:[], debris:[], ents:[], bots:[], keys:new Set(), typing:false, jumpBtn:false, joy:{id:null, vx:0, vy:0, ox:0, oy:0}, look:{id:null, x:0, y:0, sx:0, sy:0}, yaw:0, pitch:.38, zoom:game.kind === 'studio' ? 40 : 16, camDist:80, cf:{x:0, y:8, z:-40}, camBlend:0, sound:true, music:false, won:false, checkpoint:null, ray:new THREE.Raycaster()};
+    G = {opts, game, state:'intro', T:0, tR:0, acc:0, lastSec:-1, colliders:[], killers:[], movers:[], vanishers:[], spinners:[], pads:[], debris:[], ents:[], bots:[], keys:new Set(), typing:false, jumpBtn:false, joy:{id:null, vx:0, vy:0, ox:0, oy:0}, look:{id:null, x:0, y:0, sx:0, sy:0}, yaw:0, pitch:.38, zoom:game.kind === 'studio' ? 40 : 16, camDist:80, cf:{x:0, y:8, z:-40}, camBlend:0, sound:true, music:false, musicOn:musicPref(), trackIdx:defaultTrack(game), won:false, checkpoint:null, ray:new THREE.Raycaster()};
     makeScene();
-    ({obby:buildObby, tower:buildTower, arena:buildArena, town:buildTown, studio:buildStudio, custom:buildStudio})[game.kind]();
+    ({obby:buildObby, candy:buildCandy, spooky:buildSpooky, tower:buildTower, arena:buildArena, snow:buildSnow, town:buildTown, studio:buildStudio, custom:buildStudio})[game.course || game.kind]();
     const root = document.getElementById('gameRoot'); root.textContent = ''; root.appendChild(canvas); root.insertAdjacentHTML('beforeend', hudHtml(game.kind)); root.hidden = false; document.body.classList.add('in-game');
     if(window.matchMedia && matchMedia('(pointer: coarse)').matches) root.classList.add('coarse'); else root.classList.remove('coarse');
     // player
@@ -1286,7 +1555,7 @@ const Engine = (function(){
     G.introEnd = setTimeout(() => { if(G && G.state === 'intro') beginPlay(); }, 100);
     attachInput(sig); last = performance.now(); raf = requestAnimationFrame(frame); return true;
   }
-  function beginPlay(){ G.state = 'play'; G.camBlend = 1.2; G.cf = {x:G.P.x, y:G.P.y + 8, z:G.P.z}; G.T = 0; G.camDist = 40; toast(G.title.a, G.title.b); canvas.focus(); }
+  function beginPlay(){ G.state = 'play'; G.camBlend = 1.2; G.cf = {x:G.P.x, y:G.P.y + 8, z:G.P.z}; G.T = 0; G.camDist = 40; toast(G.title.a, G.title.b); canvas.focus(); if(G.musicOn) musicPlay(G.trackIdx); }
   function stop(){
     if(!G) return null;
     const summary = {kills:G.P.kills, deaths:G.P.deaths, time:G.T, won:G.won, bricks:G.bricks ? G.bricks.length : 0};
@@ -1318,7 +1587,7 @@ const Engine = (function(){
     document.addEventListener('visibilitychange', () => { if(G && document.hidden && G.state === 'play') pause(); }, sig);
     chatIn.addEventListener('focus', () => { G.typing = true; G.keys.clear(); }); chatIn.addEventListener('blur', () => { if(G) G.typing = false; });
     chatIn.addEventListener('keydown', e => {
-      if(e.key === 'Enter'){ const t = chatIn.value.trim(); if(t){ const m = /^\/e\s+(dance|wave|cheer)/i.exec(t); if(m){ G.P.emote = m[1].toLowerCase(); G.P.emT = 6; } else { chatMsg('say', t, G.P.user.name); say(G.P, t); G.opts.onEvent && G.opts.onEvent('chat'); if(G.net) G.net.room.emit('chat', {t}).catch(() => {}); } } chatIn.value = ''; chatIn.blur(); canvas.focus(); }
+      if(e.key === 'Enter'){ const t = chatIn.value.trim(); if(t){ const m = /^\/e\s+(dance|wave|cheer)/i.exec(t); if(m){ G.P.emote = m[1].toLowerCase(); G.P.emT = 6; } else { chatMsg('say', t, G.P.user.name, IAMOWNER); say(G.P, t); G.opts.onEvent && G.opts.onEvent('chat'); if(G.net) G.net.room.emit('chat', {t}).catch(() => {}); } } chatIn.value = ''; chatIn.blur(); canvas.focus(); }
       else if(e.key === 'Escape'){ chatIn.value = ''; chatIn.blur(); canvas.focus(); }
       e.stopPropagation();
     });
@@ -1363,7 +1632,7 @@ const Engine = (function(){
 
 /* ===================== shared state: db + room + identity ===================== */
 let DB = null, ROOM = null, USERCAP = null, MYID = null, U = null, LOBBY_OK = false;
-let P = {}, FRIENDDOCS = [], REQS = [], MSGDOCS = [], TRADEDOCS = [], GROUPDOCS = [], MEMBERDOCS = [], FEEDDOCS = [], VOTEDOCS = [], WALLDOCS = [], GAMEDOCS = [], ONLINE = {}, STATUS = 'loading';
+let P = {}, FRIENDDOCS = [], REQS = [], MSGDOCS = [], TRADEDOCS = [], GROUPDOCS = [], MEMBERDOCS = [], FEEDDOCS = [], VOTEDOCS = [], WALLDOCS = [], GAMEDOCS = [], ONLINE = {}, STATUS = 'loading', OWNERS = {}, STATUSDOC = null, IAMOWNER = false;
 const loadedOnce = {};
 function esc2(s){ return esc(s); }
 const NAME_RE = /^[A-Za-z0-9_]{3,20}$/;
@@ -1386,6 +1655,9 @@ function persist(){ save(); pubSave(); }
 /* ---- helpers over shared data ---- */
 const prof = id => id === MYID && U ? Object.assign({id:MYID}, pubData()) : (P[id] || {id, name:'Unknown', avatar:DEFAULT_AVATAR(), desc:'', joined:0, owned:[], badges:[], stats:{}, visits:{}});
 const nameOf = id => (prof(id).name) || '';
+const isOwnerId = id => !!OWNERS[id] || (id === MYID && IAMOWNER);
+const OTAG = '<span class="ownertag" title="Owner of RetroBlox+">Owner</span>';
+const nameHtml = id => esc(nameOf(id)) + (isOwnerId(id) ? OTAG : '');
 const friendIds = () => GUEST ? [] : FRIENDDOCS.map(d => d.ids.find(i => i !== MYID)).filter(Boolean);
 const isFriend = id => friendIds().indexOf(id) >= 0;
 const reqIn = () => REQS.filter(r => r.to === MYID);
@@ -1429,11 +1701,28 @@ function startSubs(){
   DB.collection('wall').orderBy('t', 'desc').limit(300).onSnapshot(snap => { WALLDOCS = snapDocs(snap); queueRender(); }, err);
   DB.collection('games').onSnapshot(snap => { GAMEDOCS = snapDocs(snap); queueRender(); }, err);
   DB.collection('votes').onSnapshot(snap => { VOTEDOCS = snapDocs(snap); queueRender(); }, err);
+  DB.collection('owners').onSnapshot(snap => { const o = {}; snap.docs.forEach(d => { o[d.id] = 1; }); OWNERS = o; queueRender(); }, err);
+  DB.collection('config').onSnapshot(snap => { const d = snap.docs.find(x => x.id === 'status'); STATUSDOC = d ? d.data() : null; applyStatus(); }, err);
+  if(IAMOWNER) DB.doc('owners/' + REALID).set({t:Date.now()}).catch(() => {});
   if(ROOM){
     ROOM.presence({pg:null}).catch(() => {});
     ROOM.onPeers(ch => { const o = {}; ch.peers.forEach(p => { if(p.kind === 'viewer' && p.by){ o[p.by] = Object.assign({}, o[p.by] || {}, p.presence || {}); } }); ONLINE = o; queueRender(); });
     ROOM.on('dm', m => { if(m.isMe) return; const d = m.data || {}; if(d.to !== MYID) return; receiveDM(m.by, String(d.t || '').slice(0, 100)); });
   }
+}
+function applyStatus(){
+  const closed = !!(STATUSDOC && STATUSDOC.closed);
+  let ov = document.getElementById('closedOv'), pill = document.getElementById('ownerPill');
+  if(closed && !IAMOWNER){
+    if(Engine.active()) Engine.stop();
+    if(!ov){ ov = document.createElement('div'); ov.id = 'closedOv'; ov.setAttribute('role', 'alertdialog'); ov.setAttribute('aria-live', 'assertive'); document.body.appendChild(ov); }
+    const key = (STATUSDOC.at || 0) + '|' + STATUSDOC.title + '|' + STATUSDOC.message;
+    if(ov.dataset.k !== key){ ov.dataset.k = key; ov.innerHTML = '<div class="cbox"><h1></h1><p></p><div class="cfine">This screen goes away by itself when RetroBlox+ opens again.</div></div>'; ov.querySelector('h1').textContent = STATUSDOC.title || 'RetroBlox+ is closed'; ov.querySelector('p').textContent = STATUSDOC.message || 'We will be back soon.'; }
+  } else if(ov) ov.remove();
+  if(closed && IAMOWNER){
+    if(!pill){ pill = document.createElement('div'); pill.id = 'ownerPill'; pill.innerHTML = '<span>Game is CLOSED to players</span><button type="button" data-act="ownerOpen">Reopen</button>'; document.body.appendChild(pill); }
+  } else if(pill) pill.remove();
+  if(location.hash.indexOf('#/owner') === 0 && !Engine.active()) render();
 }
 function setLobby(pg){ if(ROOM) ROOM.presence({pg}).catch(() => {}); }
 
@@ -1464,6 +1753,7 @@ async function bootNet(){
   if(!DB || !USERCAP){ STATUS = 'gate'; return false; }
   const id = await USERCAP.id(); if(!id){ STATUS = 'gate'; return false; }
   REALID = id;
+  try{ IAMOWNER = !!(USERCAP.isOwner && await USERCAP.isOwner()); }catch(e){ IAMOWNER = false; }
   save = mkWriter(() => statePath(SLOT), () => U, 600); pubSave = mkWriter(() => 'profiles/' + REALID, pubData, 900);
   let meta = {};
   try{
@@ -1589,10 +1879,24 @@ function refreshChrome(){
   $('#hright').innerHTML = (GUEST ? '' : '<a class="hbtn" href="#/friends?tab=requests" title="Friend requests">' + ico('friends').replace('<svg', '<svg width="20" height="20" fill="#fff"') + (reqN ? '<span class="badge-n">' + reqN + '</span>' : '') + '</a>'
     + '<a class="hbtn" href="#/messages" title="Messages">' + ico('messages').replace('<svg', '<svg width="20" height="20" fill="#fff"') + (un ? '<span class="badge-n">' + un + '</span>' : '') + '</a>')
     + '<div style="position:relative;height:100%"><button class="hbtn" data-act="toggleBal" aria-haspopup="true"><i class="tok"></i>' + U.tokens + '</button><div class="drop" id="balDrop" hidden><div><i class="tok"></i> <b>' + U.tokens + '</b> Tokens</div><div><i class="tix"></i> <b>' + U.tix + '</b> Tickets</div><a href="#/tokens">Get Tokens</a></div></div>'
-    + '<div style="position:relative;height:100%"><button class="hbtn" data-act="toggleMenu" aria-haspopup="true" title="Settings"><svg width="18" height="18" viewBox="0 0 24 24" fill="#fff"><path d="M4 6h16v2H4zM4 11h16v2H4zM4 16h16v2H4z"/></svg> <span style="font-size:13px">' + esc(U.name) + '</span></button><div class="drop" id="menuDrop" hidden><a href="#/settings">Settings</a><a href="#/profile/' + encodeURIComponent(U.name) + '">My Profile</a>' + (GUEST ? '<a href="#" data-act="switchAccount">Sign In or Sign Up</a><a href="#" data-act="logOut">Leave Guest Mode</a>' : '<a href="#" data-act="switchAccount">Switch Account</a><a href="#" data-act="logOut">Log Out</a>') + '</div></div>';
+    + '<div style="position:relative;height:100%"><button class="hbtn" data-act="toggleMenu" aria-haspopup="true" title="Settings"><svg width="18" height="18" viewBox="0 0 24 24" fill="#fff"><path d="M4 6h16v2H4zM4 11h16v2H4zM4 16h16v2H4z"/></svg> <span style="font-size:13px">' + esc(U.name) + (IAMOWNER ? OTAG : '') + '</span></button><div class="drop" id="menuDrop" hidden>' + (IAMOWNER ? '<a href="#/owner">Owner Panel</a>' : '') + '<a href="#/settings">Settings</a><a href="#/profile/' + encodeURIComponent(U.name) + '">My Profile</a>' + (GUEST ? '<a href="#" data-act="switchAccount">Sign In or Sign Up</a><a href="#" data-act="logOut">Leave Guest Mode</a>' : '<a href="#" data-act="switchAccount">Switch Account</a><a href="#" data-act="logOut">Log Out</a>') + '</div></div>';
   const items = [['home', 'Home'], ['profile', 'Profile'], ['messages', 'Messages', un], ['friends', 'Friends', reqN], ['avatar', 'Avatar'], ['inventory', 'Inventory'], ['trade', 'Trade', trN], ['groups', 'Groups'], ['feed', 'My Feed'], ['blog', 'Blog'], ['tokens', 'Shop']];
   $('#side').innerHTML = items.filter(i => !GUEST || ['messages', 'friends', 'trade', 'groups', 'feed'].indexOf(i[0]) < 0).map(i => { const target = i[0] === 'profile' ? 'profile/' + encodeURIComponent(U.name) : i[0]; const on = cur === i[0] || (i[0] === 'groups' && cur === 'group'); return '<a href="#/' + target + '" class="' + (on ? 'on' : '') + '">' + ico(i[0] === 'tokens' ? 'shop' : i[0]) + i[1] + (i[2] ? '<span class="cnt">' + i[2] + '</span>' : '') + '</a>'; }).join('');
   renderCP();
+}
+
+/* ===================== owner panel ===================== */
+const CLOSE_PRESETS = [['Back soon', 'RetroBlox+ is closed for a little while so we can make it better. Please check back soon.'], ['Update', 'A big update is on its way. RetroBlox+ is closed while we get it ready.'], ['Short break', 'RetroBlox+ is taking a short break. See you soon!']];
+function renderOwner(){
+  if(!IAMOWNER){ location.hash = '#/home'; return; }
+  const s = STATUSDOC || {}, closed = !!s.closed;
+  setApp('<h1 class="page-h">Owner Panel</h1><div class="box"><div class="sec-h"><span>Game status</span></div>'
+    + '<div class="ostat ' + (closed ? 'closed' : 'open') + '"><b>' + (closed ? 'CLOSED' : 'OPEN') + '</b><span>' + (closed ? 'Players cannot play and see your message.' : 'Everyone can play.') + '</span></div>'
+    + '<label class="f" for="ocTitle">Title</label><input id="ocTitle" type="text" maxlength="60" value="' + esc(s.title || 'RetroBlox+ is closed') + '">'
+    + '<label class="f" for="ocMsg">Message for players</label><textarea id="ocMsg" maxlength="500" rows="5" placeholder="Tell players why the game is closed and when it will be back.">' + esc(s.message || '') + '</textarea>'
+    + '<div class="opre">' + CLOSE_PRESETS.map((p, i) => '<a class="btn small neutral" data-act="ownerPreset" data-i="' + i + '">' + esc(p[0]) + '</a>').join('') + '</div>'
+    + '<div class="orow"><button class="btn red big" data-act="ownerClose">' + (closed ? 'Update message' : 'Close the game') + '</button>' + (closed ? '<button class="btn green big" data-act="ownerOpen">Reopen the game</button>' : '') + '</div>'
+    + '<p class="muted" style="margin-bottom:0">Players are taken out of their games right away and see your message. You stay in. When you reopen, the closed screen disappears by itself.</p></div>');
 }
 
 /* ===================== router ===================== */
@@ -1602,7 +1906,7 @@ function render(){
   closeModal();
   if(!U){ renderLanding(); refreshChrome(); return; }
   const dec = s => { try{ return decodeURIComponent(s || ''); }catch(e){ return s || ''; } };
-  const pages = {'':renderHome, home:renderHome, games:renderGames, game:() => renderGame(gidOf(parts[1])), catalog:() => renderCatalog(query), item:() => renderItem(+parts[1]), avatar:renderAvatar, inventory:() => renderInventory(query), profile:() => renderProfile(dec(parts[1]) || U.name), friends:() => renderFriends(query), messages:() => renderMessages(query), trade:() => renderTrade(query), groups:() => renderGroups(query), group:() => renderGroup(dec(parts[1])), feed:renderFeed, blog:renderBlog, tokens:renderTokens, robux:renderTokens, create:renderCreate, settings:renderSettings, search:() => renderSearch(query)};
+  const pages = {owner:renderOwner, '':renderHome, home:renderHome, games:renderGames, game:() => renderGame(gidOf(parts[1])), catalog:() => renderCatalog(query), item:() => renderItem(+parts[1]), avatar:renderAvatar, inventory:() => renderInventory(query), profile:() => renderProfile(dec(parts[1]) || U.name), friends:() => renderFriends(query), messages:() => renderMessages(query), trade:() => renderTrade(query), groups:() => renderGroups(query), group:() => renderGroup(dec(parts[1])), feed:renderFeed, blog:renderBlog, tokens:renderTokens, robux:renderTokens, create:renderCreate, settings:renderSettings, search:() => renderSearch(query)};
   if(GUEST && ['friends', 'messages', 'trade', 'groups', 'group', 'feed'].indexOf(p) >= 0){ location.hash = '#/home'; setTimeout(guestBlock, 50); return; }
   const fn = pages[p] || renderHome;
   $('#wrap').style.display = ''; $('#landingRoot').innerHTML = ''; document.body.classList.remove('out');
@@ -1651,7 +1955,7 @@ function gcard(g){
 }
 function pcard(id, extra){
   const pg = playingOf(id), st = pg ? '<i class="dot play"></i>' : isOnline(id) ? '<i class="dot"></i>' : '';
-  return '<a class="pcard" href="#/profile/' + encodeURIComponent(nameOf(id)) + '"><div class="im">' + uImg(id, 'bust') + st + '</div><b>' + esc(nameOf(id)) + '</b><div class="status">' + (extra || statusOf(id)) + '</div></a>';
+  return '<a class="pcard" href="#/profile/' + encodeURIComponent(nameOf(id)) + '"><div class="im">' + uImg(id, 'bust') + st + '</div><b>' + nameHtml(id) + '</b><div class="status">' + (extra || statusOf(id)) + '</div></a>';
 }
 function icard(it){
   const owned = U.owned.indexOf(it.id) >= 0, worn = isWorn(it.id);
@@ -1669,7 +1973,7 @@ function unwearAll(id){ const it = ITEM_BY_ID[id]; if(!it) return; if(it.type ==
 
 /* ===================== HOME ===================== */
 function feedFor(ids){ const set = {}; ids.forEach(i => set[i] = 1); return FEEDDOCS.filter(f => set[f.uid]); }
-function feedItem(f){ return '<div class="post">' + avImg(prof(f.uid).avatar, 'head', .15) + '<div><div class="who"><a href="#/profile/' + encodeURIComponent(nameOf(f.uid)) + '">' + esc(nameOf(f.uid)) + '</a> <span class="t">' + fmtTime(f.t) + '</span></div><p>' + esc(f.text) + '</p></div></div>'; }
+function feedItem(f){ return '<div class="post">' + avImg(prof(f.uid).avatar, 'head', .15) + '<div><div class="who"><a href="#/profile/' + encodeURIComponent(nameOf(f.uid)) + '">' + nameHtml(f.uid) + '</a> <span class="t">' + fmtTime(f.t) + '</span></div><p>' + esc(f.text) + '</p></div></div>'; }
 function feedHtml(n){ const l = feedFor(friendIds().concat([MYID])).slice(0, n || 50); return l.length ? l.map(feedItem).join('') : '<p class="muted">Nothing yet. Share a status or add some friends.</p>'; }
 function renderHome(){
   const cg = customGames().sort((a, b) => playingCount(b.id) - playingCount(a.id) || b.t - a.t), fr = friendIds().sort((a, b) => isOnline(b) - isOnline(a)), rec = GAMES.slice().sort((a, b) => playingCount(b.id) - playingCount(a.id)), recents = U.recent.map(id => gameById(id)).filter(Boolean), favs = U.favs.map(id => gameById(id)).filter(Boolean);
@@ -1777,7 +2081,7 @@ function renderProfile(name){
   if(me) btns = '<a class="btn neutral small" data-act="editDesc">Edit Description</a> <a class="btn neutral small" href="#/avatar">Edit Avatar</a>';
   else { const isF = isFriend(id), sent = reqOut().some(r => r.to === id), inc = reqIn().some(r => r.from === id), pg = playingOf(id); btns = isF ? '<span class="btn neutral small" style="cursor:default">Friends</span> <a class="btn small" data-act="composeTo" data-n="' + id + '">Message</a> <a class="btn small" data-act="tradeWith" data-n="' + id + '">Trade</a>' + (pg ? ' <a class="btn green small" data-act="joinFriend" data-n="' + id + '">Join Game</a>' : '') : inc ? '<a class="btn green small" data-act="acceptReq" data-n="' + id + '">Accept Friend Request</a>' : sent ? '<span class="btn neutral small" style="cursor:default">Request Sent</span>' : '<a class="btn small" data-act="addFriend" data-n="' + id + '">Add Friend</a>'; }
   const visits = Object.keys(o.visits || {}).reduce((s, k) => s + (o.visits[k] || 0), 0);
-  setApp('<div class="box"><div class="prof"><div class="pav">' + avImg(o.avatar, 'full', .35) + '</div><div class="pinfo"><h1>' + esc(o.name) + '</h1><div class="status" style="margin:2px 0 8px">' + (me ? 'Online' : statusOf(id)) + '</div><div class="row" style="margin-bottom:10px">' + btns + '</div><p style="white-space:pre-wrap;margin:0 0 10px;word-break:break-word">' + esc(o.desc || 'Hi! I just joined RetroBlox+.') + '</p><div class="pstats"><div><b>' + visits + '</b><span>Place Visits</span></div><div><b>' + ((o.owned || []).length) + '</b><span>Items</span></div><div><b>' + ((o.stats || {}).kills || 0) + '</b><span>Knockouts</span></div></div><div class="muted" style="font-size:13px">Joined ' + fmtDate(o.joined || Date.now()) + '</div></div></div></div>'
+  setApp('<div class="box"><div class="prof"><div class="pav">' + avImg(o.avatar, 'full', .35) + '</div><div class="pinfo"><h1>' + esc(o.name) + (isOwnerId(id) ? OTAG : '') + '</h1><div class="status" style="margin:2px 0 8px">' + (me ? 'Online' : statusOf(id)) + '</div><div class="row" style="margin-bottom:10px">' + btns + '</div><p style="white-space:pre-wrap;margin:0 0 10px;word-break:break-word">' + esc(o.desc || 'Hi! I just joined RetroBlox+.') + '</p><div class="pstats"><div><b>' + visits + '</b><span>Place Visits</span></div><div><b>' + ((o.owned || []).length) + '</b><span>Items</span></div><div><b>' + ((o.stats || {}).kills || 0) + '</b><span>Knockouts</span></div></div><div class="muted" style="font-size:13px">Joined ' + fmtDate(o.joined || Date.now()) + '</div></div></div></div>'
     + (me ? '<div class="box"><div class="sec-h"><span>Friends (' + fr.length + ')</span><a href="#/friends">See All</a></div>' + (fr.length ? '<div class="pcards">' + fr.slice(0, 6).map(f => pcard(f)).join('') + '</div>' : '<p class="muted">No friends yet.</p>') + '</div>' : '')
     + (me ? '<div class="box"><div class="sec-h"><span>Favorite Games</span></div>' + (favG.length ? '<div class="gcards">' + favG.map(gcard).join('') + '</div>' : '<p class="muted">No favorite games yet.</p>') + '</div>' : '')
     + (() => { const mg = customGames().filter(g => g.owner === id); return mg.length ? '<div class="box"><div class="sec-h"><span>Games by ' + esc(o.name) + '</span></div><div class="gcards">' + mg.map(gcard).join('') + '</div></div>' : ''; })()
@@ -1790,9 +2094,9 @@ function plink(id){ return '<a href="#/profile/' + encodeURIComponent(nameOf(id)
 function renderFriends(q){
   const tab = q.tab || 'friends', fr = friendIds().sort((a, b) => isOnline(b) - isOnline(a)), rin = reqIn();
   let body = '';
-  if(tab === 'friends') body = fr.length ? fr.map(id => '<div class="lrow">' + plink(id) + uImg(id, 'head').replace('<img', '<img class="s"') + '</a><div class="grow">' + plink(id) + '<b>' + esc(nameOf(id)) + '</b></a><div class="status">' + statusOf(id) + '</div></div>' + (playingOf(id) ? '<a class="btn green small" data-act="joinFriend" data-n="' + id + '">Join Game</a>' : '') + '<a class="btn small" data-act="composeTo" data-n="' + id + '">Message</a><a class="btn neutral small" data-act="tradeWith" data-n="' + id + '">Trade</a><a class="btn neutral small" data-act="unfriend" data-n="' + id + '">Unfriend</a></div>').join('') : '<p class="muted">You have no friends yet. Use <a href="#/friends?tab=find">Find People</a> to send a request.</p>';
+  if(tab === 'friends') body = fr.length ? fr.map(id => '<div class="lrow">' + plink(id) + uImg(id, 'head').replace('<img', '<img class="s"') + '</a><div class="grow">' + plink(id) + '<b>' + nameHtml(id) + '</b></a><div class="status">' + statusOf(id) + '</div></div>' + (playingOf(id) ? '<a class="btn green small" data-act="joinFriend" data-n="' + id + '">Join Game</a>' : '') + '<a class="btn small" data-act="composeTo" data-n="' + id + '">Message</a><a class="btn neutral small" data-act="tradeWith" data-n="' + id + '">Trade</a><a class="btn neutral small" data-act="unfriend" data-n="' + id + '">Unfriend</a></div>').join('') : '<p class="muted">You have no friends yet. Use <a href="#/friends?tab=find">Find People</a> to send a request.</p>';
   else if(tab === 'requests') body = rin.length ? rin.map(r => '<div class="lrow">' + uImg(r.from, 'head').replace('<img', '<img class="s"') + '<div class="grow">' + plink(r.from) + '<b>' + esc(nameOf(r.from)) + '</b></a><div class="status">Wants to be your friend</div></div><a class="btn green small" data-act="acceptReq" data-n="' + r.from + '">Accept</a><a class="btn neutral small" data-act="declineReq" data-n="' + r.from + '">Decline</a></div>').join('') : '<p class="muted">No pending friend requests.</p>';
-  else { const kw = (q.q || '').toLowerCase(), res = allPeople().filter(id => !kw || nameOf(id).toLowerCase().indexOf(kw) >= 0).sort((a, b) => isOnline(b) - isOnline(a)).slice(0, 30); body = '<form id="findF" class="row" style="flex-wrap:nowrap;margin-bottom:10px"><input type="search" id="findQ" value="' + esc(q.q || '') + '" placeholder="Search for people" aria-label="Search for people"><button class="btn">Search</button></form>' + (res.length ? res.map(id => { const isF = isFriend(id), sent = reqOut().some(r => r.to === id); return '<div class="lrow">' + plink(id) + uImg(id, 'head').replace('<img', '<img class="s"') + '</a><div class="grow">' + plink(id) + '<b>' + esc(nameOf(id)) + '</b></a><div class="status">' + statusOf(id) + '</div></div>' + (isF ? '<span class="muted">Friends</span>' : sent ? '<span class="muted">Request sent</span>' : '<a class="btn small" data-act="addFriend" data-n="' + id + '">Add Friend</a>') + '</div>'; }).join('') : '<p class="muted">No other players found yet. Share this page with friends from the Share menu so they can join.</p>'); }
+  else { const kw = (q.q || '').toLowerCase(), res = allPeople().filter(id => !kw || nameOf(id).toLowerCase().indexOf(kw) >= 0).sort((a, b) => isOnline(b) - isOnline(a)).slice(0, 30); body = '<form id="findF" class="row" style="flex-wrap:nowrap;margin-bottom:10px"><input type="search" id="findQ" value="' + esc(q.q || '') + '" placeholder="Search for people" aria-label="Search for people"><button class="btn">Search</button></form>' + (res.length ? res.map(id => { const isF = isFriend(id), sent = reqOut().some(r => r.to === id); return '<div class="lrow">' + plink(id) + uImg(id, 'head').replace('<img', '<img class="s"') + '</a><div class="grow">' + plink(id) + '<b>' + nameHtml(id) + '</b></a><div class="status">' + statusOf(id) + '</div></div>' + (isF ? '<span class="muted">Friends</span>' : sent ? '<span class="muted">Request sent</span>' : '<a class="btn small" data-act="addFriend" data-n="' + id + '">Add Friend</a>') + '</div>'; }).join('') : '<p class="muted">No other players found yet. Share this page with friends from the Share menu so they can join.</p>'); }
   setApp('<h1 class="page-h">Friends</h1><div class="box"><div class="tabs"><a href="#/friends" class="' + (tab === 'friends' ? 'on' : '') + '">Friends (' + fr.length + ')</a><a href="#/friends?tab=requests" class="' + (tab === 'requests' ? 'on' : '') + '">Requests (' + rin.length + ')</a><a href="#/friends?tab=find" class="' + (tab === 'find' ? 'on' : '') + '">Find People</a></div>' + body + '</div>');
   const ff = $('#findF'); if(ff) ff.onsubmit = e => { e.preventDefault(); go('friends?' + qs({tab:'find', q:$('#findQ').value.trim()})); };
 }
@@ -1990,6 +2294,16 @@ const ACTIONS = {
   addFriend:el => sendFriendRequest(el.dataset.n),
   acceptReq:el => acceptFriend(el.dataset.n),
   declineReq:el => { DB.doc('requests/' + el.dataset.n + '_' + MYID).delete().catch(() => {}); },
+  ownerPreset:el => { const p = CLOSE_PRESETS[+el.dataset.i]; if(!p) return; $('#ocTitle').value = 'RetroBlox+ is closed'; $('#ocMsg').value = p[1]; },
+  ownerClose:async () => {
+    if(!IAMOWNER) return; const t = ($('#ocTitle').value.trim() || 'RetroBlox+ is closed').slice(0, 60), m = $('#ocMsg').value.trim().slice(0, 500);
+    if(!m) return toast('Write a message first', 'Players will see it on the closed screen.');
+    try{ await DB.doc('config/status').set({closed:true, title:t, message:m, at:Date.now(), by:REALID}); toast('The game is closed', 'Players now see your message.'); }catch(e){ toast('Could not close the game', 'Check your connection and try again.'); }
+  },
+  ownerOpen:async () => {
+    if(!IAMOWNER) return; const s = STATUSDOC || {};
+    try{ await DB.doc('config/status').set({closed:false, title:s.title || 'RetroBlox+ is closed', message:s.message || '', at:Date.now(), by:REALID}); toast('The game is open', 'Everyone can play again.'); }catch(e){ toast('Could not reopen the game', 'Try again.'); }
+  },
   unfriend:el => { const id = el.dataset.n; confirmBox('Unfriend', 'Remove <b>' + esc(nameOf(id)) + '</b> from your friends?', 'Unfriend', () => { DB.doc('friends/' + pairId(MYID, id)).delete().catch(() => {}); }, 'red'); },
   joinFriend:el => { const pg = playingOf(el.dataset.n); if(pg) playGame(pg.g, {server:pg.s}); else toast('They are not in a game right now.', true); },
   compose:() => composeModal('', ''), composeTo:el => composeModal(el.dataset.n, ''),

@@ -83,6 +83,8 @@ for(const sig of ['SIGINT', 'SIGTERM']) process.on(sig, async () => { try{ await
 
 /* ---------------- auth ---------------- */
 const NAME_RE = /^[A-Za-z0-9_]{3,20}$/;
+const OWNER_NAME = 'RetroBlox', OWNER_PW = process.env.OWNER_PASSWORD || '';
+const reservedName = l => l.includes('retroblox') || ['owner', 'admin', 'staff', 'moderator', 'support'].includes(l);
 const hashPw = (pw, salt) => crypto.scryptSync(pw, salt, 32).toString('hex');
 const newToken = () => crypto.randomBytes(24).toString('hex');
 const newId = () => 'u_' + crypto.randomBytes(9).toString('hex');
@@ -105,6 +107,22 @@ function badText(str){
 }
 
 
+function ensureOwner(){
+  if(OWNER_PW.length < 8){ console.log('OWNER_PASSWORD is not set (8+ characters), so the RetroBlox owner account is off.'); return; }
+  const lower = OWNER_NAME.toLowerCase(); let a = Object.prototype.hasOwnProperty.call(byLower, lower) ? S.accounts[byLower[lower]] : null, ch = false;
+  if(!a){ const salt = crypto.randomBytes(16).toString('hex'); a = {id:newId(), name:OWNER_NAME, lower, salt, hash:hashPw(OWNER_PW, salt), created:Date.now(), owner:true}; S.accounts[a.id] = a; byLower[lower] = a.id; ch = true; console.log('Created the owner account.'); }
+  else {
+    if(!a.owner || a.name !== OWNER_NAME){ a.owner = true; a.name = OWNER_NAME; ch = true; }
+    if(hashPw(OWNER_PW, a.salt) !== a.hash){ a.hash = hashPw(OWNER_PW, a.salt); Object.keys(S.sessions).forEach(t => { if(S.sessions[t].uid === a.id) delete S.sessions[t]; }); ch = true; }
+  }
+  if(!S.docs['owners/' + a.id]){ S.docs['owners/' + a.id] = {d:{name:OWNER_NAME}, v:1}; ch = true; }
+  const pr = S.docs['profiles/' + a.id]; if(pr && pr.d.owner !== true){ pr.d = Object.assign({}, pr.d, {owner:true}); pr.v++; ch = true; }
+  if(ch) markDirty();
+}
+function statusDoc(){ const e = S.docs['config/status']; return e && e.d ? e.d : {}; }
+const isClosed = () => !!statusDoc().closed;
+function closedError(){ const d = statusDoc(); return {error:(d.title ? d.title + '. ' : '') + (d.message || 'RetroBlox+ is closed right now. Please check back soon.'), closed:true}; }
+
 /* ---------------- document store ---------------- */
 const MAXDOC = 950 * 1024;
 const leases = {}, subs = new Set();
@@ -116,13 +134,16 @@ function docHasBad(v, depth){ if(depth > 3 || v == null) return false; if(typeof
 const FILTERED = new Set(['messages', 'wall', 'feed', 'groups', 'games', 'profiles', 'names']);
 function allowWrite(uid, p, op, data, old){
   if(GUESTS[uid] || !S.accounts[uid]) return false; // guests save nothing
+  const acc = S.accounts[uid];
   const s = segs(p), col = s[0], id = s[s.length - 1];
   if(col === 'data') return s[1] === 'users' && s[2] === uid;
   if(s.length !== 2) return false;
   const mine = x => x === uid, blockedPair = () => false;
   switch(col){
     case 'profiles': return id === uid;
-    case 'names': return op === 'delete' ? !!old && old.uid === uid : (!old || old.uid === uid) && data && data.uid === uid;
+    case 'owners': return false; // written only by the server
+    case 'config': return !!acc.owner && id === 'status' && (op === 'delete' || !!(data && typeof data.closed === 'boolean' && typeof data.title === 'string' && data.title.length <= 60 && typeof data.message === 'string' && data.message.length <= 500));
+    case 'names': if(reservedName(id) && !acc.owner && !(old && old.uid === uid)) return false; return op === 'delete' ? !!old && old.uid === uid : (!old || old.uid === uid) && data && data.uid === uid;
     case 'friends': { if(op === 'delete') return !!old && (old.ids || []).includes(uid); if(!(data && Array.isArray(data.ids) && data.ids.length === 2 && data.ids.includes(uid) && id === data.ids.slice().sort().join('__'))) return false; if(old) return true; const other = data.ids.find(x => x !== uid); return !!S.docs['requests/' + other + '_' + uid] && !blockedPair(uid, other); }
     case 'requests': return op === 'delete' ? !!old && (old.from === uid || old.to === uid) : data && mine(data.from) && id === data.from + '_' + data.to && !blockedPair(data.from, data.to);
     case 'messages': return op === 'delete' ? !!old && (old.from === uid || old.to === uid) : !old && data && mine(data.from) && typeof data.to === 'string' && !blockedPair(uid, data.to);
@@ -171,6 +192,7 @@ function writeDoc(uid, op, p, data){
     if(!data || typeof data !== 'object' || Array.isArray(data)) return {code:'invalid_argument'};
     const next = op === 'update' ? Object.assign({}, old || {}, data) : data;
     if(JSON.stringify(next).length > MAXDOC) return {code:'invalid_argument'};
+    if(segs(p)[0] === 'profiles' && segs(p).length === 2){ const pa = S.accounts[segs(p)[1]]; if(pa && pa.owner) next.owner = true; else delete next.owner; }
     if(FILTERED.has(segs(p)[0]) && docHasBad(next, 0)) return {code:'content_blocked'};
     if(!allowWrite(uid, p, op, next, old)) return {code:'permission_denied'};
     S.docs[p] = {d:next, v:(e ? e.v : 0) + 1};
@@ -213,6 +235,7 @@ function handle(conn, m){
     case 'unsub': { subs.forEach(s => { if(s.conn === conn && s.sid === m.sid){ subs.delete(s); conn.nsub--; } }); return; }
     case 'join': {
       const name = String(m.room || ''); if(!ROOM_RE.test(name) || conn.peers.size > 6) return reply(false, {code:'invalid_argument'});
+      if(name.charAt(0) === 'g' && isClosed() && !(S.accounts[uid] && S.accounts[uid].owner)) return reply(false, {code:'closed'});
       if(name.charAt(0) === 'g'){ for(const c of conns){ if(c !== conn && c.uid === uid && !c.dead && c.socket && !c.socket.destroyed && [...c.peers].some(k => k.charAt(0) === 'g')) return reply(false, {code:'already_in_game'}); } }
       const peer = 'p' + (++peerSeq).toString(36), r = rooms[name] = rooms[name] || new Map();
       const existing = []; r.forEach((mm, k) => existing.push({peer:k, by:mm.by, p:mm.p}));
@@ -274,32 +297,36 @@ const server = http.createServer((req, res) => {
       if(url === '/api/delete'){ if(!a || a.guest) return json(res, 401, {}); deleteAccount(a); setCookie(req, res, '', 0); return json(res, 200, {ok:true}); }
       if(!['/api/signup', '/api/login', '/api/guest'].includes(url)) return json(res, 404, {error:'Not found.'});
       if(throttled(ip)) return json(res, 429, {error:'Too many tries. Wait a few minutes.'});
+      if(url !== '/api/login' && isClosed()) return json(res, 503, closedError());
       if(url === '/api/guest'){ const id = newId(), name = 'Guest ' + crypto.randomInt(1000, 10000); GUESTS[id] = {id, name, guest:true}; startSession(req, res, id, true); return json(res, 200, {ok:true}); }
       const name = String(b.username || '').trim(), pw = String(b.password || '');
       if(url === '/api/signup'){
         if(!NAME_RE.test(name)) return json(res, 400, {error:'Usernames are 3 to 20 characters: letters, numbers and underscores.'});
         if(badText(name)) return json(res, 400, {error:'That username is not allowed. Please choose another.'});
         if(pw.length < 6 || pw.length > 100) return json(res, 400, {error:'Your password must be at least 6 characters.'});
+        if(reservedName(name.toLowerCase())) return json(res, 409, {error:'That username is already taken.'});
         if(Object.prototype.hasOwnProperty.call(byLower, name.toLowerCase())) return json(res, 409, {error:'That username is already taken.'});
         const salt = crypto.randomBytes(16).toString('hex'), acc = {id:newId(), name, lower:name.toLowerCase(), salt, hash:hashPw(pw, salt), created:Date.now()};
         S.accounts[acc.id] = acc; byLower[acc.lower] = acc.id; markDirty(); startSession(req, res, acc.id); return json(res, 200, {ok:true});
       }
       const key = name.toLowerCase(), acc = Object.prototype.hasOwnProperty.call(byLower, key) ? S.accounts[byLower[key]] : null;
       if(!acc || pw.length > 100 || !crypto.timingSafeEqual(Buffer.from(hashPw(pw, acc.salt), 'hex'), Buffer.from(acc.hash, 'hex'))) return json(res, 401, {error:'Incorrect username or password.'});
+      if(isClosed() && !acc.owner) return json(res, 503, closedError());
       startSession(req, res, acc.id); return json(res, 200, {ok:true});
     });
   }
   if(req.method !== 'GET' && req.method !== 'HEAD'){ res.writeHead(405); return res.end(); }
+  if(url === '/api/status'){ const d = statusDoc(); return json(res, 200, {closed:!!d.closed, title:d.title || '', message:d.message || ''}); }
   if(url === '/healthz') return json(res, 200, {ok:true, saved:USE_REDIS || USE_PG});
   if(url === '/api/me/email') return userOf(req) ? json(res, 200, {}) : json(res, 401, {});
   if(url === '/' || url === '/index.html'){
     const u = userOf(req);
     if(!u) return page(res, fs.readFileSync(path.join(PUB, 'login.html')));
-    const me = JSON.stringify({id:u.id, name:u.name, guest:!!u.guest}).replace(/</g, '\\u003c');
+    const me = JSON.stringify({id:u.id, name:u.name, guest:!!u.guest, owner:!!u.owner}).replace(/</g, '\\u003c');
     return page(res, fs.readFileSync(path.join(PUB, 'app.html'), 'utf8').replace('/*ME*/null', () => me));
   }
   if(url === '/shim.js'){ res.writeHead(200, {'Content-Type':MIME['.js']}); return res.end(fs.readFileSync(path.join(PUB, 'shim.js'))); }
   res.writeHead(404); res.end('Not found');
 });
 server.on('upgrade', onUpgrade);
-loadAll().then(() => server.listen(PORT, () => console.log('RetroBlox+ running on port ' + PORT + (USE_PG ? ' (data in Postgres)' : USE_REDIS ? ' (data in Redis)' : ' (data in a local file: lost when a free host restarts)')))).catch(e => { console.error('Could not load saved data:', e.message); process.exit(1); });
+loadAll().then(() => { ensureOwner(); }).then(() => server.listen(PORT, () => console.log('RetroBlox+ running on port ' + PORT + (USE_PG ? ' (data in Postgres)' : USE_REDIS ? ' (data in Redis)' : ' (data in a local file: lost when a free host restarts)')))).catch(e => { console.error('Could not load saved data:', e.message); process.exit(1); });

@@ -81,7 +81,7 @@
   function rejoin(name){ const r = roomsAll[name]; if(r && r.join) r.join().catch(() => {}); }
   let lobby = null;
   async function getRoom(){ if(!lobby){ lobby = mkRoom(''); lobby.join().catch(() => {}); lobby.joinRoom = async n => { const r = mkRoom(n); await r.join(); return r; }; } return lobby; }
-  const user = {async id(){ return ME.id; }, async me(){ return {id:ME.id, name:ME.name}; }, async profiles(ids){ const r = await fetch('/api/profiles', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({ids})}); return r.json(); }, isOwner:() => false};
+  const user = {async id(){ return ME.id; }, async me(){ return {id:ME.id, name:ME.name}; }, async profiles(ids){ const r = await fetch('/api/profiles', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({ids})}); return r.json(); }, isOwner:async () => !!ME.owner};
   window.claude = {async use(n){
     if(n === 'db') return db; if(n === 'user') return user;
     if(n === 'room'){ const r = await getRoom(); const o = Object.create(r); o.join = r.joinRoom; return o; }

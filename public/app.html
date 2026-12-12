@@ -1012,21 +1012,26 @@ function buildGear(item, A){
   return g;
 }
 
-/* rounded box: a BoxGeometry whose corners are rounded (keeps the UVs and material groups so shirts still map) */
-function roundBox(w, h, d, r){
-  try{
-    const g = new THREE.BoxGeometry(w, h, d, 6, 6, 6), p = g.attributes.position, nr = g.attributes.normal, hx = w / 2, hy = h / 2, hz = d / 2; r = Math.min(r, hx * .8, hy * .8, hz * .8);
-    const mapA = (v, half) => { const f = (v / half + 1) / 2, i = Math.round(f * 6), e = r / (2 * half), T = [0, .3 * e, e, .5, 1 - e, 1 - .3 * e, 1][i]; return (T * 2 - 1) * half; };
-    for(let i = 0; i < p.count; i++){
-      let x = mapA(p.getX(i), hx), y = mapA(p.getY(i), hy), z = mapA(p.getZ(i), hz);
-      const cx = Math.max(-hx + r, Math.min(hx - r, x)), cy = Math.max(-hy + r, Math.min(hy - r, y)), cz = Math.max(-hz + r, Math.min(hz - r, z));
-      let dx = x - cx, dy = y - cy, dz = z - cz; const L = Math.hypot(dx, dy, dz);
-      if(L > 1e-6){ dx /= L; dy /= L; dz /= L; x = cx + dx * r; y = cy + dy * r; z = cz + dz * r; nr.setXYZ(i, dx, dy, dz); }
-      p.setXYZ(i, x, y, z);
-    }
-    p.needsUpdate = true; nr.needsUpdate = true; return g;
-  }catch(e){ return new THREE.BoxGeometry(w, h, d); }
+/* sculpted body parts: lofts a smooth shape through rings {y, w (half width), d (half depth), n (squareness), z (center offset)} */
+function loftData(rings, seg){
+  const pos = [], idx = [], R = rings.length;
+  rings.forEach(r => { const n = r.n || 3; for(let j = 0; j < seg; j++){ const a = j / seg * Math.PI * 2, c = Math.cos(a), sn = Math.sin(a), e = 2 / n; pos.push(r.w * Math.sign(c) * Math.pow(Math.abs(c), e), r.y, (r.z || 0) + r.d * Math.sign(sn) * Math.pow(Math.abs(sn), e)); } });
+  for(let i = 0; i < R - 1; i++) for(let j = 0; j < seg; j++){ const a = i * seg + j, b = i * seg + (j + 1) % seg, c = (i + 1) * seg + j, d = (i + 1) * seg + (j + 1) % seg; idx.push(a, b, c, b, d, c); }
+  const ty = rings[0].y, by = rings[R - 1].y, tc = pos.length / 3; pos.push(0, ty, rings[0].z || 0); pos.push(0, by, rings[R - 1].z || 0);
+  for(let j = 0; j < seg; j++){ const j2 = (j + 1) % seg; idx.push(tc, j2, j); idx.push(tc + 1, (R - 1) * seg + j, (R - 1) * seg + j2); }
+  return {pos, idx};
 }
+function loftGeo(rings, seg){
+  const L = loftData(rings, seg);
+  try{ const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(L.pos, 3)); g.setIndex(L.idx); g.computeVertexNormals(); return g; }
+  catch(e){ let mx = 0, my = 0, mz = 0; rings.forEach(r => { mx = Math.max(mx, r.w); mz = Math.max(mz, r.d); }); const y0 = rings[0].y, y1 = rings[rings.length - 1].y; const bg = new THREE.BoxGeometry(mx * 2, y0 - y1, mz * 2); bg.translate && bg.translate(0, (y0 + y1) / 2, 0); return bg; }
+}
+const BODY_RINGS = {
+  torso:[{y:1, w:.5, d:.34, n:3}, {y:.92, w:.78, d:.44, n:3.5}, {y:.8, w:1.0, d:.5, n:4}, {y:.4, w:1.04, d:.5, n:4.5}, {y:-.2, w:.98, d:.5, n:4.5}, {y:-.7, w:.9, d:.48, n:4.5}, {y:-1, w:.88, d:.47, n:4}],
+  head:[{y:.5, w:.46, d:.46, n:4}, {y:.46, w:.56, d:.56, n:5}, {y:.36, w:.62, d:.62, n:5}, {y:-.36, w:.62, d:.62, n:5}, {y:-.46, w:.56, d:.56, n:5}, {y:-.5, w:.46, d:.46, n:4}],
+  arm:[{y:-.02, w:.34, d:.34, n:2.4}, {y:-.08, w:.5, d:.47, n:2.6}, {y:-.35, w:.52, d:.5, n:2.8}, {y:-.85, w:.5, d:.49, n:2.8}, {y:-1.3, w:.42, d:.42, n:2.6}, {y:-1.6, w:.36, d:.36, n:2.4}, {y:-1.74, w:.4, d:.38, n:2.4}, {y:-2.0, w:.36, d:.32, n:2.4}],
+  leg:[{y:0, w:.5, d:.5, n:3.5}, {y:-.2, w:.5, d:.5, n:3.5}, {y:-.95, w:.45, d:.47, n:3}, {y:-1.55, w:.4, d:.43, n:2.8}, {y:-1.82, w:.4, d:.45, n:2.8}, {y:-1.94, w:.42, d:.52, n:3, z:.07}, {y:-2, w:.38, d:.5, n:3, z:.1}]
+};
 function buildAvatar(cfg){
   cfg = cfg || DEFAULT_AVATAR();
   const A = {cfg, group:new THREE.Group(), spin:[], flame:null, boom:null, gearObj:null, gearItem:null};
@@ -1037,17 +1042,16 @@ function buildAvatar(cfg){
   const tm = _M(shirt ? '#ffffff' : c.t);
   const torsoMats = [0, 1, 2, 3, 4, 5].map(i => { const m = _M(shirt ? shirt.s.c1 : c.t); return m; });
   if(shirt){ torsoMats[4] = new THREE.MeshLambertMaterial({color:'#ffffff', map:shirtTex(shirt)}); }
-  const torso = new THREE.Mesh(roundBox(2, 2, 1, .16), torsoMats); torso.position.y = 3; torso.castShadow = true; A.group.add(torso); A.torso = torso;
-  const head = new THREE.Mesh(new THREE.CylinderGeometry(.62, .62, 1, 36), _M(c.h)); head.position.y = 4.5; head.castShadow = true; A.group.add(head); A.head = head;
+  const torso = new THREE.Mesh(loftGeo(BODY_RINGS.torso, 28), _M(shirt ? shirt.s.c1 : c.t)); torso.position.y = 3; torso.castShadow = true; A.group.add(torso); A.torso = torso;
+  if(shirt){ const sp = new THREE.Mesh(new THREE.PlaneGeometry(1.9, 1.85), new THREE.MeshLambertMaterial({color:'#ffffff', map:shirtTex(shirt)})); sp.position.set(0, .02, .508); torso.add(sp); }
+  const head = new THREE.Mesh(loftGeo(BODY_RINGS.head, 32), _M(c.h)); head.position.y = 4.5; head.castShadow = true; A.group.add(head); A.head = head;
   const fm = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({map:faceTex(cfg.face ? ITEM_BY_ID[cfg.face] : null), transparent:true})); fm.position.set(0, .02, .625); head.add(fm);
-  function limb(w, h, d, color, px, py){ const p = new THREE.Group(); p.position.set(px, py, 0); const m = new THREE.Mesh(roundBox(w, h, d, .17), _M(color)); m.position.y = -h / 2; m.castShadow = true; p.add(m);
-    const sm = new THREE.Mesh(new THREE.BoxGeometry(w + .03, .05, d + .03), _M(new THREE.Color(color).multiplyScalar(.8))); sm.position.y = -h / 2; p.add(sm); A.group.add(p); return p; }
-  A.armL = limb(1, 2, 1, sleeve || c.la, -1.5, 4); A.armR = limb(1, 2, 1, sleeve || c.ra, 1.5, 4);
-  A.legL = limb(1, 2, 1, legc || c.ll, -.5, 2); A.legR = limb(1, 2, 1, legc || c.rl, .5, 2);
-  if(pants && pants.s.img){ [A.legL, A.legR].forEach(l => l.add(ugcDecal(pants, .96, 1.92, 0, -1, .505))); }
+  function limb(kind, color, px, py){ const p = new THREE.Group(); p.position.set(px, py, 0); const m = new THREE.Mesh(loftGeo(BODY_RINGS[kind], 24), _M(color)); m.castShadow = true; p.add(m); A.group.add(p); return p; }
+  A.armL = limb('arm', sleeve || c.la, -1.5, 4); A.armR = limb('arm', sleeve || c.ra, 1.5, 4);
+  A.legL = limb('leg', legc || c.ll, -.5, 2); A.legR = limb('leg', legc || c.rl, .5, 2);
+  if(pants && pants.s.img){ [A.legL, A.legR].forEach(l => l.add(ugcDecal(pants, .8, 1.8, 0, -1, .5))); }
   const shade = (col, f) => new THREE.Color(col).multiplyScalar(f);
-  if(shirt){ [[A.armL, c.la], [A.armR, c.ra]].forEach(q => { const hd = new THREE.Mesh(roundBox(.94, .42, .94, .15), _M(q[1])); hd.position.y = -1.8; hd.castShadow = true; q[0].add(hd); }); }
-  if(shirt && shirt.s.p !== 'img'){ [A.armL, A.armR].forEach(arm => { const cf = new THREE.Mesh(new THREE.BoxGeometry(1.03, .22, 1.03), _M(shade(shirt.s.c1, .72))); cf.position.y = -1.7; arm.add(cf); const sh1 = new THREE.Mesh(new THREE.BoxGeometry(1.03, .14, 1.03), _M(shade(shirt.s.c1, .85))); sh1.position.y = -.1; arm.add(sh1); }); }
+  if(shirt){ [[A.armL, c.la], [A.armR, c.ra]].forEach(q => { const hd = new THREE.Mesh(new THREE.SphereGeometry(.4, 14, 10), _M(q[1])); hd.scale.set(.95, 1.1, .9); hd.position.y = -1.86; hd.castShadow = true; q[0].add(hd); if(shirt.s.p !== 'img'){ const cf = new THREE.Mesh(new THREE.CylinderGeometry(.4, .4, .12, 16), _M(shade(shirt.s.c1, .72))); cf.position.y = -1.6; q[0].add(cf); } }); }
   (cfg.hats || []).forEach(id => { const it = ITEM_BY_ID[id]; if(it) A.group.add(buildHat(it, A)); });
   if(cfg.gear && ITEM_BY_ID[cfg.gear]){ const it = ITEM_BY_ID[cfg.gear]; A.gearItem = it; A.gearObj = buildGear(it, A); A.gearObj.position.set(0, -1.85, 0); A.armR.add(A.gearObj); }
   const sc = cfg.scale; if(sc){ const cl = v => Math.max(.85, Math.min(1.15, +v || 1)); A.group.scale.set(cl(sc.w), cl(sc.h), cl(sc.w)); }

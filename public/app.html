@@ -1047,7 +1047,7 @@ function bodyGeo(k){
 function bodyMesh(k, color, front){
   const d = bodyGeo(k), g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.BufferAttribute(d.pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(d.nor, 3));
-  const plain = _M(color);
+  const plain = new THREE.MeshPhongMaterial({color, specular:0x2a2a2a, shininess:30});
   if(front){
     const uv = new Float32Array(d.pos.length / 3 * 2), f = [], o = [];
     for(let i = 0; i < d.pos.length / 3; i++){ uv[i * 2] = (d.pos[i * 3] - front.x0) / front.w; uv[i * 2 + 1] = (d.pos[i * 3 + 1] - front.y0) / front.h; }
@@ -1489,9 +1489,9 @@ const Engine = (function(){
   /* ---------- parts ---------- */
   function bounds(p){ p.minx = p.cx - p.hx; p.maxx = p.cx + p.hx; p.miny = p.cy - p.hy; p.maxy = p.cy + p.hy; p.minz = p.cz - p.hz; p.maxz = p.cz + p.hz; }
   function makePart(o){
-    const side = new THREE.MeshLambertMaterial({color:o.color}); let top = side;
-    if(o.topMap) top = new THREE.MeshLambertMaterial({color:0xffffff, map:o.topMap});
-    else if(o.studs !== false) top = new THREE.MeshLambertMaterial({color:o.color, map:studTex(o.w / 2, o.d / 2)});
+    const side = new THREE.MeshPhongMaterial({color:o.color, specular:0x2c2c2c, shininess:28}); let top = side;
+    if(o.topMap) top = new THREE.MeshPhongMaterial({color:0xffffff, map:o.topMap, specular:0x2c2c2c, shininess:28});
+    else if(o.studs !== false) top = new THREE.MeshPhongMaterial({color:o.color, map:studTex(o.w / 2, o.d / 2), specular:0x2c2c2c, shininess:28});
     if(o.emissive){ side.emissive = new THREE.Color(o.emissive); if(top !== side) top.emissive = new THREE.Color(o.emissive); }
     const mesh = new THREE.Mesh(new THREE.BoxGeometry(o.w, o.h, o.d), [side, side, top, side, side, side]);
     mesh.position.set(o.x, o.y, o.z); mesh.castShadow = o.cast !== false; mesh.receiveShadow = true; G.scene.add(mesh);
@@ -3486,8 +3486,8 @@ const Engine = (function(){
     G.sky = new THREE.Mesh(new THREE.SphereGeometry(1500, 24, 16), new THREE.ShaderMaterial({side:THREE.BackSide, depthWrite:false, uniforms:{top:{value:new THREE.Color('#3f8fe0')}, bottom:{value:new THREE.Color('#c4e6fb')}}, vertexShader:'varying float h; void main(){ h = normalize(position).y; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.0); }', fragmentShader:'uniform vec3 top; uniform vec3 bottom; varying float h; void main(){ float t = clamp(h*1.5,0.0,1.0); gl_FragColor = vec4(mix(bottom,top,pow(t,0.7)),1.0); }'}));
     G.sky.renderOrder = -10; sc.add(G.sky);
     G.sunDisc = new THREE.Mesh(new THREE.CircleGeometry(60, 32), new THREE.MeshBasicMaterial({color:0xfff4c2, fog:false})); sc.add(G.sunDisc);
-    G.hemi = new THREE.HemisphereLight(0xcfe8ff, 0x7a6a50, .62); sc.add(G.hemi);
-    const sun = new THREE.DirectionalLight(0xffffff, .55); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); const s = sun.shadow.camera; s.left = -80; s.right = 80; s.top = 80; s.bottom = -80; s.near = 10; s.far = 340; sun.shadow.bias = -.0008; sc.add(sun, sun.target); G.sun = sun;
+    G.hemi = new THREE.HemisphereLight(0xd8ecff, 0x8a7a60, .78); sc.add(G.hemi);
+    const sun = new THREE.DirectionalLight(0xffffff, .62); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); const s = sun.shadow.camera; s.left = -80; s.right = 80; s.top = 80; s.bottom = -80; s.near = 10; s.far = 340; sun.shadow.bias = -.0008; sc.add(sun, sun.target); G.sun = sun;
     G.clouds = []; for(let i = 0; i < 14; i++){ const g = new THREE.Group(), mat = new THREE.MeshBasicMaterial({color:0xffffff, transparent:true, opacity:.92}), n = 3 + Math.floor(Math.random() * 3); for(let j = 0; j < n; j++){ const m = new THREE.Mesh(new THREE.BoxGeometry(24 + Math.random() * 30, 8 + Math.random() * 6, 18 + Math.random() * 16), mat); m.position.set(j * 20 - n * 10, Math.random() * 5, Math.random() * 10 - 5); g.add(m); } g.position.set(-500 + Math.random() * 1000, 150 + Math.random() * 120, -750 + Math.random() * 850); sc.add(g); G.clouds.push(g); }
     G.ffMesh = new THREE.Mesh(new THREE.SphereGeometry(3.4, 20, 14), new THREE.MeshBasicMaterial({color:0x6fb7ff, transparent:true, opacity:.28, depthWrite:false})); G.ffMesh.visible = false; sc.add(G.ffMesh);
   }

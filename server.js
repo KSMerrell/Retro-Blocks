@@ -262,8 +262,9 @@ function leaveRoom(conn, name, peer){
   const r = rooms[name]; if(!r || !r.has(peer)) return; r.delete(peer); conn.peers.delete(name + '\u0000' + peer);
   r.forEach(m => send(m.conn, {t:'left', room:name, peer})); if(!r.size) delete rooms[name];
 }
+function touchOn(uid){ const a = S.accounts[uid]; if(a){ a.lastOn = Date.now(); markDirty(); } }
 function cleanup(conn){
-  if(conn.dead) return; conn.dead = true; conns.delete(conn);
+  if(conn.dead) return; conn.dead = true; conns.delete(conn); if(!conn.ro) touchOn(conn.uid);
   subs.forEach(s => { if(s.conn === conn) subs.delete(s); });
   [...conn.peers].forEach(k => { const [name, peer] = k.split('\u0000'); leaveRoom(conn, name, peer); conn.peers.delete(k); });
   try{ conn.socket.destroy(); }catch(e){}
@@ -303,7 +304,7 @@ function onUpgrade(req, socket){
   const key = req.headers['sec-websocket-key']; if(!key){ return socket.destroy(); }
   socket.write('HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: ' + crypto.createHash('sha1').update(key + GUID).digest('base64') + '\r\n\r\n');
   socket.setNoDelay(true);
-  const conn = {socket, uid:u.id, ro, ns:ro && vm ? '.mv' + vm[1] : '', dead:false, peers:new Set(), nsub:0, win:0, cnt:0}; conns.add(conn);
+  const conn = {socket, uid:u.id, ro, ns:ro && vm ? '.mv' + vm[1] : '', dead:false, peers:new Set(), nsub:0, win:0, cnt:0}; conns.add(conn); if(!ro) touchOn(u.id);
   let buf = Buffer.alloc(0), frag = [];
   socket.on('data', d => {
     buf = Buffer.concat([buf, d]); if(buf.length > 2 * 1024 * 1024) return cleanup(conn);
@@ -449,7 +450,7 @@ const server = http.createServer((req, res) => {
     const now = Date.now(), docs = k => Object.keys(S.docs).filter(x => x.startsWith(k)).map(x => S.docs[x].d), nameOf = id => (S.accounts[id] || {}).name || 'Unknown';
     const rep = docs('reports/'), about = rep.filter(r => r.who === a.id).sort((x, y) => y.t - x.t).slice(0, 15).map(r => ({by:nameOf(r.by), reason:r.reason, detail:String(r.detail || '').slice(0, 200), ctx:r.ctx, t:r.t})), byMe = rep.filter(r => r.by === a.id).length;
     const ban = S.docs['bans/' + a.id], lk = S.docs['locks/' + a.id], mu = S.docs['mutes/' + a.id], ue = S.docs['uerr/' + a.id];
-    return json(res, 200, {name:a.name, guest:!!a.guest, created:a.created || 0, role:roleOf(a.id) || '', online:[...conns].some(c => c.uid === a.id), banned:ban ? {reason:String(ban.d.reason || '')} : null, locked:isLocked(a.id), muted:isMuted(a.id), hasEmail:!!a.email, errors:(ue && ue.d.list) || [], reports:about, reportsMade:byMe}); }
+    return json(res, 200, {name:a.name, guest:!!a.guest, created:a.created || 0, role:roleOf(a.id) || '', online:[...conns].some(c => c.uid === a.id), lastOn:lvl(u.id) >= 3 ? (a.lastOn || 0) : undefined, banned:ban ? {reason:String(ban.d.reason || '')} : null, locked:isLocked(a.id), muted:isMuted(a.id), hasEmail:!!a.email, errors:(ue && ue.d.list) || [], reports:about, reportsMade:byMe}); }
   if(req.method === 'GET' && url === '/api/me/code'){ const a = userOf(req); if(!a || a.guest || a.must) return json(res, 401, {}); if(!a.rcode && !a.rhash) mkRecovery(a); return json(res, 200, {code:a.rcode || '', old:!a.rcode && !!a.rhash}); }
   if(req.method === 'GET' && url === '/api/me/email'){ const a = userOf(req); if(!a) return json(res, 401, {}); return json(res, 200, {email:a.email || '', code:!!a.rhash}); }
   if(req.method === 'POST' && url === '/api/email'){ const a = userOf(req); if(!a || a.guest || a.must) return json(res, 401, {error:'Please log in with a full account first.'}); return body(req, b => {

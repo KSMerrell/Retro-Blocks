@@ -3692,7 +3692,7 @@ const Engine = (function(){
 
 /* ===================== shared state: db + room + identity ===================== */
 let DB = null, ROOM = null, USERCAP = null, MYID = null, U = null, LOBBY_OK = false;
-const ROLE_LVL = {starter:1, mod:2, admin:3, owner:4}, ROLE_NAME = {starter:'Starter Mod', mod:'Mod', admin:'Admin', owner:'Owner'}, ROLE_TAG = {starter:'STARTER MOD', mod:'MOD', admin:'ADMIN', owner:'OWNER'}, ROLE_COL = {starter:'#7ee08a', mod:'#5ab4ff', admin:'#ff6b6b', owner:'#ffd23a'};
+const ROLE_LVL = {starter:1, mod:2, admin:3, coowner:4, owner:5}, ROLE_NAME = {starter:'Starter Mod', mod:'Mod', admin:'Admin', coowner:'Co-Owner', owner:'Owner'}, ROLE_TAG = {starter:'STARTER MOD', mod:'MOD', admin:'ADMIN', coowner:'CO-OWNER', owner:'OWNER'}, ROLE_COL = {starter:'#7ee08a', mod:'#5ab4ff', admin:'#ff6b6b', coowner:'#ff9a3c', owner:'#ffd23a'};
 let ROLEDOCS = [], TAGPREF = [];
 const roleOfUid = id => { const d = ROLEDOCS.find(x => x.id === id); let r = d && d.role; if(!r && id === MYID && window.__ME) r = window.__ME.role; return ROLE_LVL[r] ? r : ''; };
 const lvlOf = id => ROLE_LVL[roleOfUid(id)] || 0;
@@ -4696,7 +4696,7 @@ function rankBox(){
 function staffRows(edit){
   const L = myLvl(), staff = ROLEDOCS.filter(d => ROLE_LVL[d.role] && P[d.id]).sort((a, b) => ROLE_LVL[b.role] - ROLE_LVL[a.role] || nameOf(a.id).localeCompare(nameOf(b.id)));
   if(!staff.length) return '<p class="muted" style="margin:0">Nobody has a staff rank yet.</p>';
-  return staff.map(d => { const mine = ROLE_LVL[d.role] < L && d.role !== 'owner', opts = ['starter', 'mod', 'admin'].filter(r => r !== d.role && ROLE_LVL[r] < L);
+  return staff.map(d => { const mine = ROLE_LVL[d.role] < L && d.role !== 'owner', opts = ['starter', 'mod', 'admin', 'coowner'].filter(r => r !== d.role && ROLE_LVL[r] < L);
     return '<div class="lrow" style="flex-wrap:wrap;gap:6px"><div class="grow" style="min-width:160px"><a href="#/profile/' + encodeURIComponent(nameOf(d.id)) + '"><b>' + esc(nameOf(d.id)) + '</b></a> <span style="background:' + ROLE_COL[d.role] + ';color:#111;font-weight:800;font-size:11px;padding:2px 7px;border-radius:9px">' + ROLE_TAG[d.role] + '</span>' + (d.by && d.role !== 'owner' ? '<div class="muted" style="font-size:12px">Given by ' + esc(nameOf(d.by) || 'someone') + (d.t ? ' on ' + new Date(d.t).toLocaleDateString() : '') + '</div>' : '') + '</div>' + (edit && mine ? opts.map(r => '<a class="btn neutral small" data-act="staffSet" data-n="' + esc(d.id) + '" data-r="' + r + '">Make ' + ROLE_NAME[r] + '</a>').join('') + '<a class="btn red small" data-act="removeRole" data-n="' + esc(d.id) + '">Remove rank</a>' : '') + '</div>'; }).join('');
 }
 function staffBox(){
@@ -4707,7 +4707,7 @@ function botsBox(){
 }
 function rolesBox(){
   const L = myLvl(), staff = ROLEDOCS.filter(d => ROLE_LVL[d.role]).sort((a, b) => ROLE_LVL[b.role] - ROLE_LVL[a.role]);
-  return '<div class="box"><div class="sec-h"><span>Staff ranks</span></div><p class="muted" style="margin:0 0 8px">' + (isAdminMe() ? 'You can make Starter Mods, Mods and Admins.' : 'You can make Starter Mods and Mods. Only the Owner can make Admins, and nobody can change the Owner.') + '</p><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px"><div><label class="f" for="rlName" style="margin-top:0">Username</label><input id="rlName" maxlength="20"></div><div><label class="f" for="rlRole">Rank</label><select id="rlRole"><option value="starter">Starter Mod</option><option value="mod">Mod</option>' + (L >= 4 ? '<option value="admin">Admin</option>' : '') + '<option value="">None (remove)</option></select></div></div><p style="margin:10px 0 0"><a class="btn small" data-act="setRole">Set rank</a></p>' + '</div>';
+  return '<div class="box"><div class="sec-h"><span>Staff ranks</span></div><p class="muted" style="margin:0 0 8px">' + (isAdminMe() ? 'You can make Starter Mods, Mods, Admins and Co-Owners.' : (myLvl() >= 4 ? 'You can make Starter Mods, Mods and Admins. Only the Owner can make Co-Owners, and nobody can change the Owner.' : 'You can make Starter Mods and Mods. Only the Owner and Co-Owners can make Admins, and nobody can change the Owner.')) + '</p><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px"><div><label class="f" for="rlName" style="margin-top:0">Username</label><input id="rlName" maxlength="20"></div><div><label class="f" for="rlRole">Rank</label><select id="rlRole"><option value="starter">Starter Mod</option><option value="mod">Mod</option>' + (L >= 4 ? '<option value="admin">Admin</option>' : '') + (L >= 5 ? '<option value="coowner">Co-Owner</option>' : '') + '<option value="">None (remove)</option></select></div></div><p style="margin:10px 0 0"><a class="btn small" data-act="setRole">Set rank</a></p>' + '</div>';
 }
 function closeBox(){
   const ls = LOCKS.filter(l => !l.until || l.until > Date.now()).sort((a, b) => b.t - a.t), all = !!(SITEDOC && SITEDOC.mode === 'down' && !(SITEDOC.until && SITEDOC.until < Date.now()));

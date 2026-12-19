@@ -119,8 +119,8 @@ const devHit = req => blockedDev(req.headers['x-dev']) || blockedDev(req.headers
 function linkDevs(uid, req){ linkDev(uid, req.headers['x-dev']); linkDev(uid, req.headers['x-mach']); }
 function linkDev(uid, id){ if(!uid || typeof id !== 'string' || !/^[a-z0-9]{16,40}$/.test(id)) return; const k = 'devs/' + uid, e = S.docs[k], ids = (e && e.d && e.d.ids) || []; if(ids.indexOf(id) < 0){ ids.push(id); S.docs[k] = {d:{ids:ids.slice(-10)}, v:(e ? e.v : 0) + 1}; markDirty(); } }
 function blockDevsOf(uid, on){ const e = S.docs['blockdev/all'], map = Object.assign({}, (e && e.d && e.d.map) || {}); if(on){ (((S.docs['devs/' + uid] || {}).d || {}).ids || []).forEach(id => { map[id] = uid; }); } else Object.keys(map).forEach(id => { if(map[id] === uid) delete map[id]; }); S.docs['blockdev/all'] = {d:{map}, v:(e ? e.v : 0) + 1}; markDirty(); }
-const ROLE_LVL = {starter:1, mod:2, admin:3, owner:4};
-const roleOf = uid => { if(isAdmin(uid)) return 'owner'; const e = S.docs['roles/' + uid], r = e && e.d && e.d.role; return (r === 'starter' || r === 'mod' || r === 'admin') ? r : ''; };
+const ROLE_LVL = {starter:1, mod:2, admin:3, coowner:4, owner:5};
+const roleOf = uid => { if(isAdmin(uid)) return 'owner'; const e = S.docs['roles/' + uid], r = e && e.d && e.d.role; return (r === 'starter' || r === 'mod' || r === 'admin' || r === 'coowner') ? r : ''; };
 const lvl = uid => ROLE_LVL[roleOf(uid)] || 0;
 function syncOwners(){ let ch = false; ADMINS.forEach(l => { const id = byLower[l]; if(!id) return; const k = 'roles/' + id, e = S.docs[k]; if(!e || !e.d || e.d.role !== 'owner'){ S.docs[k] = {d:{uid:id, role:'owner', t:Date.now()}, v:(e ? e.v : 0) + 1}; ch = true; } }); if(ch){ markDirty(); notifyColl('roles'); } }
 const blockedPair = (a, b) => !!(S.docs['blocks/' + a + '_' + b] || S.docs['blocks/' + b + '_' + a]);
@@ -139,7 +139,7 @@ function allowWrite(uid, p, op, data, old){
     if(col === 'reports' && op === 'delete') return true;
     if(col === 'bans') return L >= 2 && lvl(id) < L;
     if(col === 'locks') return L >= 3 && lvl(id) < L;
-    if(col === 'roles' && L >= 3){ const cur = lvl(id), nw = op === 'delete' ? 0 : (data && data.uid === id ? ROLE_LVL[data.role] : 99); return cur < L && cur !== 4 && nw < L && (op === 'delete' || nw >= 1) && !!S.accounts[id]; }
+    if(col === 'roles' && L >= 3){ const cur = lvl(id), nw = op === 'delete' ? 0 : (data && data.uid === id ? ROLE_LVL[data.role] : 99); return cur < L && cur !== 5 && nw < L && (op === 'delete' || nw >= 1) && !!S.accounts[id]; }
   }
   if((col === 'messages' || col === 'wall' || col === 'feed') && isMuted(uid)) return false;
   const mine = x => x === uid;
@@ -424,7 +424,7 @@ const server = http.createServer((req, res) => {
     if(pw.toLowerCase() === a.name.toLowerCase()) return json(res, 400, {error:'Your password cannot be the same as your username.'});
     a.salt = crypto.randomBytes(16).toString('hex'); a.hash = hashPw(pw, a.salt); delete a.must; markDirty(); json(res, 200, {ok:true});
   }); }
-  if(req.method === 'POST' && url === '/api/admin/fakeerr'){ const ad = userOf(req); if(!ad || lvl(ad.id) < 4) return json(res, 403, {error:'Only the owner can make fake error codes.'}); return body(req, b => {
+  if(req.method === 'POST' && url === '/api/admin/fakeerr'){ const ad = userOf(req); if(!ad || lvl(ad.id) < 4) return json(res, 403, {error:'Only the owner and co-owners can make fake error codes.'}); return body(req, b => {
     if(!b) return json(res, 400, {error:'Bad request.'});
     const msg = String(b.msg || '').replace(/\s+/g, ' ').trim().slice(0, 200); if(msg.length < 3) return json(res, 400, {error:'Type the error message first.'});
     let code = String(b.code || '').trim().toUpperCase(); if(!code) code = 'E' + (1000 + crypto.randomInt(0, 9000)); if(!/^E\d{4}$/.test(code)) return json(res, 400, {error:'A code looks like E1234 (the letter E and 4 numbers).'});

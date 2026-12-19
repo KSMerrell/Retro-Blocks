@@ -46,8 +46,8 @@ h1,h2,h3{margin:0;font-weight:700}
 .hbtn:hover{background:#e02e2e;text-decoration:none}
 .ownertag{display:inline-block;vertical-align:middle;margin-left:4px;padding:1px 6px;font:800 10px/14px var(--ui);letter-spacing:.06em;color:#3a2a00;background:linear-gradient(#ffe27a,#f5b800);border:1px solid #b88400;border-radius:3px;text-transform:uppercase}
 .prof h1 .ownertag{font-size:12px;padding:2px 8px;margin-left:8px}
-#closedOv{position:fixed;inset:0;z-index:100000;background:linear-gradient(180deg,rgba(13,13,80,.94),rgba(10,20,40,.97));display:grid;place-items:center;padding:20px max(16px,env(safe-area-inset-left,0px))}
-#closedOv .cbox{width:min(520px,100%);background:#fff;color:#222;border-top:8px solid #e02d2d;box-shadow:0 12px 40px rgba(0,0,0,.5);padding:26px 24px;text-align:center}
+#closedOv{position:fixed;inset:0;z-index:100000;background:linear-gradient(180deg,rgba(13,13,80,.94),rgba(10,20,40,.97));display:grid;place-items:center;overflow:auto;padding:20px max(16px,env(safe-area-inset-left,0px))}
+#closedOv .cbox{width:min(520px,100%);background:#fff;color:#222;border-top:8px solid #e02d2d;box-shadow:0 12px 40px rgba(0,0,0,.5);padding:26px 24px;text-align:center;max-height:100%;overflow:auto}
 #closedOv h1{margin:0 0 10px;font-size:28px;color:#0d0dae;text-wrap:balance}
 #closedOv p{margin:0;font-size:18px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere}
 #closedOv .cfine{margin-top:18px;font-size:13px;color:#666}

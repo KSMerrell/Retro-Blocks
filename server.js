@@ -119,6 +119,14 @@ function ensureOwner(){
   const pr = S.docs['profiles/' + a.id]; if(pr && pr.d.owner !== true){ pr.d = Object.assign({}, pr.d, {owner:true}); pr.v++; ch = true; }
   if(ch) markDirty();
 }
+function applyShutdown(){
+  const msg = process.env.SHUTDOWN_MESSAGE || '', title = process.env.SHUTDOWN_TITLE || 'RetroBlox+ is closed';
+  if(!msg) return;
+  const key = crypto.createHash('sha256').update(title + '\n' + msg).digest('hex').slice(0, 16), m = S.docs['meta/shutdown'];
+  if(m && m.d && m.d.key === key) return; // already applied once; the owner can reopen from the Owner Panel
+  S.docs['config/status'] = {d:{closed:true, title:title.slice(0, 60), message:msg.slice(0, 4000)}, v:((S.docs['config/status'] || {}).v || 0) + 1};
+  S.docs['meta/shutdown'] = {d:{key}, v:1}; markDirty(); console.log('Applied the shutdown notice.');
+}
 function statusDoc(){ const e = S.docs['config/status']; return e && e.d ? e.d : {}; }
 const isClosed = () => !!statusDoc().closed;
 function closedError(){ const d = statusDoc(); return {error:(d.title ? d.title + '. ' : '') + (d.message || 'RetroBlox+ is closed right now. Please check back soon.'), closed:true}; }
@@ -329,4 +337,4 @@ const server = http.createServer((req, res) => {
   res.writeHead(404); res.end('Not found');
 });
 server.on('upgrade', onUpgrade);
-loadAll().then(() => { ensureOwner(); }).then(() => server.listen(PORT, () => console.log('RetroBlox+ running on port ' + PORT + (USE_PG ? ' (data in Postgres)' : USE_REDIS ? ' (data in Redis)' : ' (data in a local file: lost when a free host restarts)')))).catch(e => { console.error('Could not load saved data:', e.message); process.exit(1); });
+loadAll().then(() => { ensureOwner(); applyShutdown(); }).then(() => server.listen(PORT, () => console.log('RetroBlox+ running on port ' + PORT + (USE_PG ? ' (data in Postgres)' : USE_REDIS ? ' (data in Redis)' : ' (data in a local file: lost when a free host restarts)')))).catch(e => { console.error('Could not load saved data:', e.message); process.exit(1); });

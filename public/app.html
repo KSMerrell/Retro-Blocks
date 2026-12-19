@@ -199,7 +199,7 @@ label.f{display:block;font-weight:600;margin:10px 0 4px}
 /* ---- avatar editor ---- */
 .av-wrap{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-start}
 .av-left{flex:0 1 340px;width:100%}
-.av-stage{position:relative;background:linear-gradient(#cfe9ff,#f4faff);border:1px solid #ccc}
+.av-stage{position:relative;background:#c58b52 url(/avroom.svg) center/cover no-repeat;border:1px solid #ccc;overflow:hidden}
 .av-stage img{width:100%;aspect-ratio:1;display:block}
 .av-stage .rot{position:absolute;top:50%;transform:translateY(-50%);width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.8);border:1px solid #aaa;cursor:pointer;font-size:18px;line-height:1}
 .av-stage .rot.l{left:6px}.av-stage .rot.r{right:6px}
@@ -503,7 +503,7 @@ html.dark .pass .pbar{background:#3a3d42;border-color:#555}
 html.dark .pt.ready{background:#173a27;border-color:#02b757}
 html.dark hr{border-color:#3d4045}
 html.dark .box.evt{background:linear-gradient(#1b3347,#26282b)!important;border-color:#2f6a96!important}
-html.dark .hello .avs,html.dark .itm .big img,html.dark .av-stage{background:linear-gradient(#2c4358,#26282b);border-color:#464a50}
+html.dark .hello .avs,html.dark .itm .big img{background:linear-gradient(#2c4358,#26282b);border-color:#464a50}html.dark .av-stage{border-color:#464a50}
 html.dark .sec-h{color:var(--ink)}
 
 .sitebar{white-space:pre-wrap;word-break:break-word;background:#f2b705;color:#222;padding:10px 14px;margin-bottom:12px;border:1px solid #c79a00;font-size:15px}

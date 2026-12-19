@@ -405,6 +405,11 @@ label.f{display:block;font-weight:600;margin:10px 0 4px}
 .gm-btns{margin:8px 0 0;padding:0;gap:12px}
 .gm-btns button{background:linear-gradient(#585d6c,#484c5a);border:1px solid #2f3340;border-radius:8px;box-shadow:inset 0 1px 0 rgba(255,255,255,.13),0 3px 0 rgba(0,0,0,.35);padding:9px 12px;font-size:16px}
 .gm-btns kbd{background:transparent;border:2px solid #f2f4f8;border-radius:5px;min-width:38px;height:38px;font-size:15px}
+#gmConfirm{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(6,8,14,.55);z-index:6;padding:14px}#gmConfirm[hidden]{display:none}
+.gmc-box{width:min(400px,100%);background:linear-gradient(#585d6c,#4b4f5d);border:1px solid #2f3340;border-radius:2px;box-shadow:inset 0 1px 0 rgba(255,255,255,.13),0 8px 28px rgba(0,0,0,.6);padding:18px 20px;color:#fff;text-align:center}
+.gmc-box b{display:block;font-size:19px;margin-bottom:6px}.gmc-box p{margin:0 0 16px;color:#dfe3ec}
+.gmc-btns{display:flex;gap:10px}.gmc-btns button{flex:1;padding:11px 8px;border:1px solid #262a37;border-radius:2px;background:linear-gradient(#3e4253,#343849);color:#fff;font:700 15px inherit;font-family:inherit;cursor:pointer}
+.gmc-btns button#gmcYes{background:linear-gradient(#3aa6ff,#1f86e0);border-color:#14609f}.gmc-btns button:hover{filter:brightness(1.12)}
 /* squarer corners */
 .gm-tabs{border-radius:3px}.gm-tabs button{border-radius:2px}
 .gm-body .pl,.srow{border-radius:2px}
@@ -3521,7 +3526,7 @@ const Engine = (function(){
       + '<div id="gTimeBox">Time <b id="gTime">0:00</b></div>'
       + '</div>'
       + '<div id="gMenu" hidden><div class="gm-panel"><div class="gm-tabs"><button data-tab="players" class="on"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-4 3-6 6.5-6s6.5 2 6.5 6"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14c3 0 4.5 1.8 4.5 5"/></svg>Players</button><button data-tab="settings"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg>Settings</button><button data-tab="report"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M5 21V3h12l-2.5 4L17 11H5"/></svg>Report</button><button data-tab="help"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9.5"/><path d="M9 9.5a3 3 0 1 1 4.5 2.6c-1 .6-1.5 1.2-1.5 2.4M12 17.5v.5"/></svg>Help</button><button data-tab="record"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 8V4h4M17 4h4v4M21 16v4h-4M7 20H3v-4"/><circle cx="12" cy="12" r="3" fill="currentColor"/></svg>Record</button></div>'
-      + '<div class="gm-body" id="gmBody"></div><div class="gm-btns"><button id="gmReset"><kbd>R</kbd><span>Reset Character</span></button><button id="gmLeave"><kbd>L</kbd><span>Leave Game</span></button><button id="gmResume"><kbd>ESC</kbd><span>Resume Game</span></button></div></div></div>';
+      + '<div class="gm-body" id="gmBody"></div><div class="gm-btns"><button id="gmReset"><kbd>R</kbd><span>Reset Character</span></button><button id="gmLeave"><kbd>L</kbd><span>Leave Game</span></button><button id="gmResume"><kbd>ESC</kbd><span>Resume Game</span></button></div></div><div id="gmConfirm" hidden><div class="gmc-box" role="alertdialog" aria-modal="true"><b id="gmcT"></b><p id="gmcP"></p><div class="gmc-btns"><button id="gmcNo">Cancel</button><button id="gmcYes"></button></div></div></div></div>';
   }
   function menuBody(tab){
     const b = document.getElementById('gmBody'); if(!b) return;
@@ -3642,8 +3647,8 @@ const Engine = (function(){
     const chatIn = document.getElementById('gChatIn');
     window.addEventListener('keydown', e => {
       if(!G || e.target === chatIn || (e.target && /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName))) return;
-      if(e.code === 'Escape'){ if(G.state === 'play') pause(); else if(G.state === 'paused') resume(); return; }
-      if(G.state === 'paused'){ if(e.code === 'KeyR'){ e.preventDefault(); document.getElementById('gmReset').click(); return; } if(e.code === 'KeyL'){ e.preventDefault(); document.getElementById('gmLeave').click(); return; } }
+      if(e.code === 'Escape'){ const gc = document.getElementById('gmConfirm'); if(gc && !gc.hidden){ gc.hidden = true; return; } if(G.state === 'play') pause(); else if(G.state === 'paused') resume(); return; }
+      if(G.state === 'paused'){ const gc2 = document.getElementById('gmConfirm'); if(gc2 && !gc2.hidden){ return; } if(e.code === 'KeyR'){ e.preventDefault(); document.getElementById('gmReset').click(); return; } if(e.code === 'KeyL'){ e.preventDefault(); document.getElementById('gmLeave').click(); return; } }
       if(G.state !== 'play') return;
       if(e.key === '/'){ e.preventDefault(); const gc = document.getElementById('gChat'); if(gc) gc.classList.remove('hide'); chatIn.focus(); return; }
       if(e.code === 'Tab'){ e.preventDefault(); const bd = document.getElementById('gBoard'); if(bd) bd.style.display = bd.style.display === 'none' ? '' : 'none'; return; }
@@ -3672,8 +3677,11 @@ const Engine = (function(){
     });
     document.getElementById('gMenuBtn').onclick = pause;
     document.getElementById('gmResume').onclick = resume;
-    document.getElementById('gmReset').onclick = () => { if(G.state === 'paused'){ if(!G.P.dead) killEnt(G.P, null, 'reset'); G.P.respT = .2; resume(); } };
-    document.getElementById('gmLeave').onclick = () => stop();
+    const gmc = document.getElementById('gmConfirm');
+    const askConfirm = (title, text, yes, fn) => { document.getElementById('gmcT').textContent = title; document.getElementById('gmcP').textContent = text; const y = document.getElementById('gmcYes'); y.textContent = yes; y.onclick = () => { gmc.hidden = true; fn(); }; gmc.hidden = false; y.focus(); };
+    document.getElementById('gmcNo').onclick = () => { gmc.hidden = true; };
+    document.getElementById('gmReset').onclick = () => { if(G.state !== 'paused') return; askConfirm('Reset Character', 'Are you sure you want to reset your character?', 'Reset', () => { if(G.state === 'paused'){ if(!G.P.dead) killEnt(G.P, null, 'reset'); G.P.respT = .2; resume(); } }); };
+    document.getElementById('gmLeave').onclick = () => { if(G.state !== 'paused') return; askConfirm('Leave Game', 'Are you sure you want to leave this game?', 'Leave', () => stop()); };
     document.querySelectorAll('.gm-tabs button').forEach(b => b.onclick = () => menuBody(b.dataset.tab));
     document.getElementById('gHotbar').onclick = e => { const b = e.target.closest('.slot'); if(b) equip(+b.dataset.i); };
     const tray = document.getElementById('gTray'); if(tray) tray.onclick = dropTray;

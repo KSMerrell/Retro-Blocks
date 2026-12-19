@@ -360,6 +360,24 @@ label.f{display:block;font-weight:600;margin:10px 0 4px}
 .gm-btns button{flex:1;padding:9px 4px;background:#686d76;color:#fff;border:0;border-radius:3px;font-weight:700;cursor:pointer}
 .gm-btns button.on{background:#00a2ff}
 .gm-btns button:hover{filter:brightness(1.12)}
+#gMenu{background:rgba(10,12,16,.5);backdrop-filter:blur(2px)}
+.gm-panel{background:rgba(44,47,52,.94);border:0;border-radius:8px;width:min(580px,100%);box-shadow:0 10px 36px rgba(0,0,0,.65);overflow:hidden}
+.gm-tabs{background:rgba(30,32,36,.9);padding:6px 6px 0;gap:4px}
+.gm-tabs button{display:flex;align-items:center;justify-content:center;gap:7px;padding:11px 8px;border-radius:5px 5px 0 0;color:#b9bec7;font-size:14px;border-bottom:3px solid transparent}
+.gm-tabs button:hover{color:#fff;background:rgba(255,255,255,.06)}
+.gm-tabs button.on{color:#fff;background:rgba(60,64,70,.9);border-bottom-color:#00b2ff}
+.gm-body{height:min(300px,46vh);padding:10px 12px;background:rgba(60,64,70,.55)}
+.gm-body .pl{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:rgba(30,32,36,.55);border:0;border-radius:4px;padding:10px 12px;margin-bottom:6px;min-height:40px}
+.gm-body .pl>span:first-child{flex:1;min-width:90px;font-weight:600}
+.gm-body .tb{background:#5d646e;color:#fff;border:0;border-radius:3px;padding:6px 12px;cursor:pointer;font-weight:700}
+.gm-body .tb:hover{filter:brightness(1.15)}
+.gm-body select{background:#3b4047;color:#fff;border:1px solid #666;border-radius:3px;padding:5px}
+.gm-btns{background:transparent;padding:10px 0 0;gap:8px;margin:0 10px 10px}
+.gm-btns button{display:flex;align-items:center;gap:10px;justify-content:flex-start;background:rgba(48,51,56,.95);border:1px solid rgba(255,255,255,.08);border-radius:6px;padding:8px 10px;font-size:15px}
+.gm-btns button.on{background:rgba(48,51,56,.95)}
+.gm-btns kbd{display:inline-flex;align-items:center;justify-content:center;min-width:30px;height:30px;padding:0 6px;background:rgba(255,255,255,.14);border:2px solid #e8eaed;border-radius:4px;color:#fff;font:700 13px/1 inherit;font-family:inherit}
+.gm-btns span{flex:1;text-align:center}
+@media (hover:none){.gm-btns kbd{display:none}.gm-btns button{justify-content:center}}
 @media (prefers-reduced-motion:reduce){#alertbar div,#gToast{animation:none;transition:none}}
 
 #gTray{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(36px + env(safe-area-inset-bottom,0px));display:flex;align-items:center;gap:8px;background:rgba(20,22,28,.72);border:2px solid rgba(255,255,255,.5);padding:6px 14px;color:#fff;min-height:46px;cursor:pointer}
@@ -3464,8 +3482,8 @@ const Engine = (function(){
       + '<button id="gShotBtn" aria-label="Screenshot" title="Screenshot (F2)">📷</button><div id="gFlash"></div><div id="gSLdot"></div><div id="gSpec" hidden><span></span><button id="gSpecStop">Stop watching</button></div><div id="gTouch"><div id="gJoy"><div id="gKnob"></div></div><button id="gJump">Jump</button></div>'
       + '<div id="gTimeBox">Time <b id="gTime">0:00</b></div>'
       + '</div>'
-      + '<div id="gMenu" hidden><div class="gm-panel"><div class="gm-tabs"><button data-tab="players" class="on">Players</button><button data-tab="settings">Settings</button><button data-tab="help">Help</button></div>'
-      + '<div class="gm-body" id="gmBody"></div><div class="gm-btns"><button id="gmResume" class="on">Resume Game</button><button id="gmReset">Reset Character</button><button id="gmLeave">Leave Game</button></div></div></div>';
+      + '<div id="gMenu" hidden><div class="gm-panel"><div class="gm-tabs"><button data-tab="players" class="on"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-4 3-6 6.5-6s6.5 2 6.5 6"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14c3 0 4.5 1.8 4.5 5"/></svg>Players</button><button data-tab="settings"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg>Settings</button><button data-tab="help"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9.5"/><path d="M9 9.5a3 3 0 1 1 4.5 2.6c-1 .6-1.5 1.2-1.5 2.4M12 17.5v.5"/></svg>Help</button></div>'
+      + '<div class="gm-body" id="gmBody"></div><div class="gm-btns"><button id="gmReset"><kbd>R</kbd><span>Reset Character</span></button><button id="gmLeave"><kbd>L</kbd><span>Leave Game</span></button><button id="gmResume"><kbd>ESC</kbd><span>Resume Game</span></button></div></div></div>';
   }
   function menuBody(tab){
     const b = document.getElementById('gmBody'); if(!b) return;
@@ -3583,6 +3601,7 @@ const Engine = (function(){
     window.addEventListener('keydown', e => {
       if(!G || e.target === chatIn || (e.target && /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName))) return;
       if(e.code === 'Escape'){ if(G.state === 'play') pause(); else if(G.state === 'paused') resume(); return; }
+      if(G.state === 'paused'){ if(e.code === 'KeyR'){ e.preventDefault(); document.getElementById('gmReset').click(); return; } if(e.code === 'KeyL'){ e.preventDefault(); document.getElementById('gmLeave').click(); return; } }
       if(G.state !== 'play') return;
       if(e.key === '/'){ e.preventDefault(); const gc = document.getElementById('gChat'); if(gc) gc.classList.remove('hide'); chatIn.focus(); return; }
       if(e.code === 'Tab'){ e.preventDefault(); const bd = document.getElementById('gBoard'); if(bd) bd.style.display = bd.style.display === 'none' ? '' : 'none'; return; }
@@ -5130,4 +5149,10 @@ document.addEventListener('click', e => { if(!Engine.active() && e.target.closes
 })();
 
 </script>
-<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});</script></body></html>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});</script><style>.pwwrap{position:relative;display:block}.pwwrap>input{padding-right:40px!important;box-sizing:border-box;width:100%}.pweye{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:30px;height:30px;border:0;background:transparent;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center;color:#666;border-radius:4px}.pweye:hover{background:rgba(0,0,0,.08)}.pweye svg{width:20px;height:20px;pointer-events:none}html.dark .pweye{color:#bbb}</style>
+<script>(function(){var EYE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>',OFF='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.9 17.9A10.9 10.9 0 0 1 12 19C5 19 1 12 1 12a19.8 19.8 0 0 1 5.1-5.9M9.9 4.2A10.4 10.4 0 0 1 12 4c7 0 11 8 11 8a19.7 19.7 0 0 1-3.2 4.2M14.1 14.1a3 3 0 1 1-4.2-4.2"/><line x1="1" y1="1" x2="23" y2="23"/></svg>';
+function eyeify(){var l=document.querySelectorAll('input[type=password]:not([data-eye])');for(var n=0;n<l.length;n++){(function(i){i.setAttribute('data-eye','1');if(!i.parentNode)return;var cs=getComputedStyle(i),w=document.createElement('span');w.className='pwwrap';w.style.margin=cs.margin;if(cs.flexGrow&&cs.flexGrow!=='0')w.style.flex=cs.flex;i.parentNode.insertBefore(w,i);w.appendChild(i);i.style.margin='0';var b=document.createElement('button');b.type='button';b.className='pweye';b.setAttribute('aria-label','Show password');b.title='Show password';b.innerHTML=EYE;b.onclick=function(){var show=i.type==='password';i.type=show?'text':'password';b.innerHTML=show?OFF:EYE;b.title=show?'Hide password':'Show password';b.setAttribute('aria-label',b.title);i.focus();};w.appendChild(b);})(l[n]);}}
+var t=0;function sched(){if(t)return;t=requestAnimationFrame(function(){t=0;eyeify();});}
+function start(){eyeify();new MutationObserver(sched).observe(document.body,{childList:true,subtree:true});}
+if(document.body)start();else document.addEventListener('DOMContentLoaded',start);})();</script>
+</body></html>

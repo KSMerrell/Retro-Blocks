@@ -2385,10 +2385,10 @@ const Engine = (function(){
   const bg = b => b[8] | 0, bpar = b => b[9] | 0, btxt = b => b[10] || '';
   function bset(b, i, v){ while(b.length < i) b.push(0); b[i] = v; }
   /* Part types (stored in b[7]). b[8] = group id, b[9] = parameter, b[10] = text. */
-  const PTYPES = [[0, 'Block'], [4, 'Wedge (ramp)'], [5, 'Stairs'], [1, 'Cylinder'], [2, 'Sphere'], [3, 'Cone'], [10, 'Spawn Point'], [11, 'Checkpoint'], [12, 'Bounce Pad'], [13, 'Speed Pad'], [14, 'Ice'], [15, 'Glass'], [16, 'Neon'], [17, 'Light'], [18, 'Moving Platform'], [19, 'Vanishing Block'], [20, 'Finish'], [21, 'Script (when touched)'], [22, 'Teleporter'], [23, 'Door'], [24, 'Button'], [25, 'Text Sign'], [26, 'Decal (emoji)'], [27, 'Music Zone'], [28, 'Sound Button'], [29, 'Water'], [30, 'Grass'], [31, 'Sand'], [32, 'Snow'], [33, 'Patrol Enemy'], [34, 'Chaser Enemy'], [35, 'Car (drivable)'], [36, 'Conveyor Belt'], [37, 'Ladder'], [38, 'Wind Fan'], [39, 'Tree'], [40, 'Campfire'], [41, 'Coin Spawn'], [42, 'Token Spawn']];
+  const PTYPES = [[0, 'Block'], [4, 'Wedge (ramp)'], [5, 'Stairs'], [1, 'Cylinder'], [2, 'Sphere'], [3, 'Cone'], [10, 'Spawn Point'], [11, 'Checkpoint'], [12, 'Bounce Pad'], [13, 'Speed Pad'], [14, 'Ice'], [15, 'Glass'], [16, 'Neon'], [17, 'Light'], [18, 'Moving Platform'], [19, 'Vanishing Block'], [20, 'Finish'], [21, 'Script (when touched)'], [22, 'Teleporter'], [23, 'Door'], [24, 'Button'], [25, 'Text Sign'], [26, 'Decal (emoji)'], [27, 'Music Zone'], [28, 'Sound Button'], [29, 'Water'], [30, 'Grass'], [31, 'Sand'], [32, 'Snow'], [33, 'Patrol Enemy'], [34, 'Chaser Enemy'], [35, 'Car (drivable)'], [36, 'Conveyor Belt'], [37, 'Ladder'], [38, 'Wind Fan'], [39, 'Tree'], [40, 'Campfire'], [41, 'Coin Spawn'], [42, 'Token Spawn'], [43, 'Code Script']];
   const PNAME = {}; PTYPES.forEach(t => { PNAME[t[0]] = t[1]; });
-  const PT_DESC = {41:'Coin Spawn: a spinning coin appears here and comes back 30 seconds after someone grabs it (worth 1 point)', 42:'Token Spawn: a spinning Token can appear on one of these spots every 5 minutes (worth 5 tokens)', 36:'Conveyor Belt: carries players along in the direction you pick', 37:'Ladder: walk into it and hold Space to climb up, or S / back to climb down', 38:'Wind Fan: blows players up into the air while they stand in the column', 39:'Tree: decoration you can walk through', 40:'Campfire: glowing decoration you can walk through', 0:'Normal brick', 1:'Cylinder shape (box hitbox)', 2:'Sphere shape (box hitbox)', 3:'Cone shape (box hitbox)', 4:'Wedge: a real slope you can walk up', 5:'Stairs: real steps you can walk up', 10:'Spawn Point: players start here', 11:'Checkpoint: touch it to save your spot', 12:'Bounce Pad: launches players high', 13:'Speed Pad: gives a speed burst', 14:'Ice: slippery floor', 15:'Glass: see-through but solid', 16:'Neon: glows', 17:'Light: shines on nearby parts', 18:'Moving Platform: slides side to side', 19:'Vanishing Block: falls away after you step on it', 20:'Finish: reach it to win', 21:'Script: does something when a player touches it', 22:'Teleporter: touch it to jump to another teleporter with the same Link ID', 23:'Door: Link ID 0 opens when you walk up. Link ID 1-99 opens when a Button with the same ID is pressed', 24:'Button: opens Doors with the same Link ID', 35:'Car: walk up and press E to drive it. W/S gas and brake, A/D steer, Space handbrake, E to get out. The brick color is the car color', 25:'Text Sign: shows your text', 26:'Decal: shows an emoji (walk-through)', 27:'Music Zone: plays a tune while you are inside it', 28:'Sound Button: plays a sound when touched', 29:'Water: players can swim in it', 30:'Grass tile', 31:'Sand tile', 32:'Snow tile', 33:'Patrol Enemy: walks back and forth. Jump on its head to beat it', 34:'Chaser Enemy: chases nearby players. Jump on its head to beat it'};
-  const TYPE_SIZE = {41:[2, 2, 2], 42:[2, 2, 2], 36:[8, 1, 4], 37:[2, 10, .5], 38:[6, 14, 6], 39:[6, 9, 6], 40:[3, 2.5, 3], 4:[8, 4, 6], 5:[6, 4, 6], 21:[4, .3, 4], 22:[4, .3, 4], 23:[6, 8, 1], 24:[2, .3, 2], 25:[8, 4, .5], 26:[4, 4, .2], 27:[14, 8, 14], 28:[2, .3, 2], 29:[8, 3, 8], 33:[2, 4, 2], 34:[2, 4, 2]};
+  const PT_DESC = {43:'Code Script: write your own code. It can run when a player touches it, on a timer, or when the game starts (press Edit code)', 41:'Coin Spawn: a spinning coin appears here and comes back 30 seconds after someone grabs it (worth 1 point)', 42:'Token Spawn: a spinning Token can appear on one of these spots every 5 minutes (worth 5 tokens)', 36:'Conveyor Belt: carries players along in the direction you pick', 37:'Ladder: walk into it and hold Space to climb up, or S / back to climb down', 38:'Wind Fan: blows players up into the air while they stand in the column', 39:'Tree: decoration you can walk through', 40:'Campfire: glowing decoration you can walk through', 0:'Normal brick', 1:'Cylinder shape (box hitbox)', 2:'Sphere shape (box hitbox)', 3:'Cone shape (box hitbox)', 4:'Wedge: a real slope you can walk up', 5:'Stairs: real steps you can walk up', 10:'Spawn Point: players start here', 11:'Checkpoint: touch it to save your spot', 12:'Bounce Pad: launches players high', 13:'Speed Pad: gives a speed burst', 14:'Ice: slippery floor', 15:'Glass: see-through but solid', 16:'Neon: glows', 17:'Light: shines on nearby parts', 18:'Moving Platform: slides side to side', 19:'Vanishing Block: falls away after you step on it', 20:'Finish: reach it to win', 21:'Script: does something when a player touches it', 22:'Teleporter: touch it to jump to another teleporter with the same Link ID', 23:'Door: Link ID 0 opens when you walk up. Link ID 1-99 opens when a Button with the same ID is pressed', 24:'Button: opens Doors with the same Link ID', 35:'Car: walk up and press E to drive it. W/S gas and brake, A/D steer, Space handbrake, E to get out. The brick color is the car color', 25:'Text Sign: shows your text', 26:'Decal: shows an emoji (walk-through)', 27:'Music Zone: plays a tune while you are inside it', 28:'Sound Button: plays a sound when touched', 29:'Water: players can swim in it', 30:'Grass tile', 31:'Sand tile', 32:'Snow tile', 33:'Patrol Enemy: walks back and forth. Jump on its head to beat it', 34:'Chaser Enemy: chases nearby players. Jump on its head to beat it'};
+  const TYPE_SIZE = {43:[4, .3, 4], 41:[2, 2, 2], 42:[2, 2, 2], 36:[8, 1, 4], 37:[2, 10, .5], 38:[6, 14, 6], 39:[6, 9, 6], 40:[3, 2.5, 3], 4:[8, 4, 6], 5:[6, 4, 6], 21:[4, .3, 4], 22:[4, .3, 4], 23:[6, 8, 1], 24:[2, .3, 2], 25:[8, 4, .5], 26:[4, 4, .2], 27:[14, 8, 14], 28:[2, .3, 2], 29:[8, 3, 8], 33:[2, 4, 2], 34:[2, 4, 2]};
   const TYPE_DEF = {22:[1], 24:[1], 28:[1], 21:[1, 'Hello!'], 25:[0, 'Hello!'], 26:[0, '😀']};
   const TERRAIN = {30:'#5fae45', 31:'#e3cf91', 32:'#f4f8fb'}, TERRAIN_T = [29, 30, 31, 32];
   const SCRIPT_ACTS = [[1, 'Show a message'], [2, 'Give points'], [3, 'Heal'], [4, 'Launch up'], [5, 'Knock out (reset)'], [6, 'Win the game'], [7, 'Play a sound'], [8, 'Send to spawn']];
@@ -2441,7 +2441,7 @@ const Engine = (function(){
     const col = TERRAIN[t] || (BRICK_COLORS[b[6]] ? BRICK_COLORS[b[6]][1] : '#a3a2a5');
     let kind = live && cs ? (b[6] === 1 ? 'kill' : b[6] === 0 ? 'goal' : 'solid') : 'solid';
     if(live){ if(t === 11) kind = 'cp'; else if(t === 12) kind = 'bounce'; else if(t === 13) kind = 'speed'; else if(t === 14) kind = 'ice'; else if(t === 20) kind = 'goal'; else if(t === 18) kind = 'move'; else if(t === 19) kind = 'vanish'; }
-    const glow = t === 16 || t === 17 || t === 13 || t === 12 || t === 11 || t === 21 || t === 22 || t === 28;
+    const glow = t === 43 || t === 16 || t === 17 || t === 13 || t === 12 || t === 11 || t === 21 || t === 22 || t === 28;
     const none = t === 37 || t === 38 || t === 39 || t === 40 || t === 26 || t === 27 || t === 29 || t === 33 || t === 34 || t === 35;
     const p = makePart({x:b[0], y:b[1], z:b[2], w:b[3], h:b[4], d:b[5], color:new THREE.Color(col), kind:kind === 'move' || kind === 'vanish' ? 'solid' : kind, studs:t === 0, emissive:glow ? col : undefined}); p.mesh.userData.brick = b; p.brick = b; p.kind = kind; p.t = t; G.pm.set(b, p);
     const m = p.mesh, mat = p.mats[0], reg = (list, o) => { list.push(o); (p.lists = p.lists || []).push([list, o]); return o; };
@@ -2514,6 +2514,7 @@ const Engine = (function(){
     }
     if(live){
       if(t === 21 || t === 22 || t === 24 || t === 28){ reg(G.trigs, {p, t, par:bpar(b), txt:btxt(b), cd:0, armed:true, col:col}); if(t === 21){ mat.transparent = true; mat.opacity = .6; } }
+      if(t === 43){ reg(G.trigs, {p, t, par:0, txt:'', code:btxt(b), cd:0, armed:true, col:col}); mat.transparent = true; mat.opacity = .5; }
       if(t === 23){ reg(G.doors, {p, id:bpar(b), open:false}); }
     }
     if(kind === 'move'){ p.move = true; p.ax = 'x'; p.amp = Math.max(6, b[3]); p.spd = .9; p.ph = 0; p.bx = p.cx; p.by = p.cy; p.bz = p.cz; reg(G.movers, p); }
@@ -2714,6 +2715,82 @@ const Engine = (function(){
     sRebuild(b); sSelVis(); sCommit(); if(i === 7) sUI();
   }
   function sSetParam(v){ const L = selList(); if(!L.length || !isFinite(v)) return; L.forEach(b => { bset(b, 9, sClamp(Math.round(v), 0, 99)); sRebuild(b); }); sCommit(); }
+  /* ---------- Code Script: runs RetroScript for a Code Script part. Everything stays on this player's screen. ---------- */
+  const CS_COLORS = {red:'#e03b2f', blue:'#2e6fe0', green:'#2fb04a', yellow:'#f3d02a', orange:'#f08a1c', purple:'#8c4bd6', pink:'#f06fb0', white:'#f4f4f4', black:'#222222', gray:'#8a8d94', grey:'#8a8d94', brown:'#7a4a2a', cyan:'#2ec4d6'};
+  const CS_PLAIN = [0, 1, 2, 3, 15, 16, 29, 30, 31, 32, 39, 40];
+  function csErr(o, msg, line){ if(o.errShown) return; o.errShown = true; chatMsg('sys', 'Script error' + (line ? ' (line ' + line + ')' : '') + ': ' + msg); if(G.game.kind === 'studio') toast('Script error', msg); }
+  function csPartHost(pp){
+    return {__host:true, get:k => {
+      switch(k){
+        case 'x': return pp.cx; case 'y': return pp.maxy; case 'z': return pp.cz;
+        case 'visible': return !!(pp.mesh && pp.mesh.visible);
+        case 'color': return pp.csColor || null;
+        case 'hide': return () => { if(pp.mesh) pp.mesh.visible = false; pp.active = false; return null; };
+        case 'show': return () => { if(pp.mesh) pp.mesh.visible = true; pp.active = true; return null; };
+        default: return null;
+      } },
+      set:(k, v) => {
+        if(k === 'visible'){ const on = !(v === false || v === 0 || v == null || v === ''); if(pp.mesh) pp.mesh.visible = on; pp.active = on; return; }
+        if(k === 'color'){ const s = String(v).toLowerCase().trim(), c = CS_COLORS[s] || (/^#[0-9a-f]{6}$/.test(s) ? s : null); if(!c) throw new RS.RSError('I do not know the color "' + String(v).slice(0, 20) + '". Try red, blue, green, yellow, orange, purple, pink, white, black, gray, brown or cyan'); if(pp.mats) pp.mats.forEach(m => { if(m && m.color) m.color.set(c); }); pp.csColor = s; return; }
+        throw new RS.RSError('You cannot change part.' + k + '. You can change visible and color');
+      } };
+  }
+  function csHost(o){
+    let lastSay = 0, lastSnd = 0; const nowS = () => performance.now() / 1000, P = () => G.P;
+    const player = {__host:true, get:k => { const e = P();
+      switch(k){
+        case 'name': return e.user ? String(e.user.name) : 'Player'; case 'health': return Math.round(e.hp); case 'maxHealth': return Math.round(e.max);
+        case 'x': return e.x; case 'y': return e.y; case 'z': return e.z; case 'points': return (e.stats && e.stats.pts) || 0;
+        case 'heal': return n => { e.hp = Math.min(e.max, e.hp + sClamp(+n || 0, 0, 1000)); updateHP(); return null; };
+        case 'hurt': return n => { const am = sClamp(+n || 0, 0, 50); if(am > 0 && !e.dead && e.ff <= 0) damage(e, am, null, 0, 0); return null; };
+        case 'launch': return pw => { e.vy = JUMP * sClamp(+pw || 1, 0, 3); e.grounded = false; e.ground = null; sfx.boost(); return null; };
+        case 'teleport': return (x, y, z) => { if(e.dead) return null; e.x = sClamp(+x || 0, -300, 300); e.y = sClamp(+y || 0, -20, 400); e.z = sClamp(+z || 0, -300, 300); e.vx = e.vy = e.vz = 0; e.grounded = false; return null; };
+        case 'respawn': return () => { respawnEnt(e); return null; };
+        default: return null;
+      } },
+      set:k => { throw new RS.RSError('You cannot change player.' + k + '. Use player.heal(), player.hurt(), player.teleport() or addPoints()'); } };
+    const say = t => { const n = nowS(); if(n - lastSay < .4) return null; lastSay = n; const s = RS.str(t).slice(0, 140); chatMsg('sys', s); toast('Message', s); return null; };
+    const globals = {
+      say, print:say, player, part:csPartHost(o.p),
+      sound:nm => { const n = nowS(); if(n - lastSnd < .12) return null; lastSnd = n; const q = RS.str(nm).toLowerCase().trim(), k = SNDS.findIndex(s => s[0].toLowerCase() === q); playSnd(k >= 0 ? k : 0); return null; },
+      addPoints:n => { const e = P(); e.stats.pts = Math.max(0, (e.stats.pts || 0) + sClamp(Math.round(+n || 0), -100, 100)); sfx.coin(); updateBoard(); return null; },
+      getPoints:() => (P().stats.pts || 0), win:() => { if(!G.won) win(); return null; }, time:() => G.T,
+      parts:n => { const id = Math.round(+n), out = []; if(!(id > 0)) return out; for(const q of G.brickParts){ const bt = q.brick[7] | 0; if(q !== o.p && (q.brick[9] | 0) === id && CS_PLAIN.indexOf(bt) >= 0){ out.push(csPartHost(q)); if(out.length >= 60) break; } } return out; }
+    };
+    return {globals, onError:(m, ln) => csErr(o, m, ln)};
+  }
+  function csStart(o){
+    const code = String(o.code || '').trim(); if(!code) return; let inst;
+    try{ inst = RS.create(code, csHost(o)); }catch(e){ csErr(o, (e && e.message) || 'Problem', e && e.line); return; }
+    o.inst = inst; inst.run(); inst.fire('start');
+  }
+  const CS_EX = [
+    ['Welcome message', `onTouch(function(){\n  say("Welcome, " + player.name + "!");\n  addPoints(5);\n});`],
+    ['Super bounce', `onTouch(function(){\n  player.launch(2.5);\n  sound("Boost");\n});`],
+    ['Heal pad', `onTouch(function(){\n  player.heal(50);\n  say("Healed! Health: " + player.health);\n});`],
+    ['Teleport', `onTouch(function(){\n  player.teleport(0, 20, 0);\n  say("Zoom!");\n});`],
+    ['Count touches', `let count = 0;\nonTouch(function(){\n  count++;\n  say("You touched me " + count + " times");\n});`],
+    ['Timer', `let seconds = 0;\nevery(5, function(){\n  seconds += 5;\n  say(seconds + " seconds have passed");\n});`],
+    ['Switch (hides parts with Script ID 1)', `let open = false;\nonTouch(function(){\n  open = !open;\n  let list = parts(1);\n  for(let i = 0; i < list.length; i++){\n    list[i].visible = !open;\n  }\n  say(open ? "Opened!" : "Closed!");\n});`],
+    ['Disco floor (colors parts with Script ID 2)', `let colors = ["red", "blue", "green", "yellow", "purple", "pink"];\nevery(0.5, function(){\n  let list = parts(2);\n  for(let i = 0; i < list.length; i++){\n    list[i].color = colors[random(0, colors.length - 1)];\n  }\n});`]
+  ];
+  const CS_HELP = '<div style="font-size:13px;line-height:1.5"><p style="margin:6px 0"><b>When code runs</b><br>onStart(function(){ ... }) runs once when the game starts.<br>onTouch(function(){ ... }) runs when a player steps on this part.<br>every(seconds, function(){ ... }) repeats. after(seconds, function(){ ... }) runs once later.</p><p style="margin:6px 0"><b>The player</b><br>player.name, player.health, player.maxHealth, player.x, player.y, player.z, player.points<br>player.heal(n), player.hurt(n), player.launch(power), player.teleport(x, y, z), player.respawn()</p><p style="margin:6px 0"><b>The game</b><br>say("text"), sound("Coin"), addPoints(n), getPoints(), win(), time()</p><p style="margin:6px 0"><b>Parts</b><br>part is this part. parts(id) is a list of parts that have that Script ID (set it on a block).<br>part.visible = false hides a part and makes it not solid. part.color = "red". part.x, part.y, part.z</p><p style="margin:6px 0"><b>The language</b><br>let x = 5; &nbsp; if (x &gt; 3) { ... } else { ... } &nbsp; while (...) { ... } &nbsp; for (let i = 0; i &lt; 10; i++) { ... }<br>function name(a, b) { return a + b; } &nbsp; lists: let l = [1, 2]; l.push(3); l.length<br>Math: random(1, 6), floor(x), round(x), abs(x), min(a, b), max(a, b), sqrt(x), sin(x), cos(x)<br>Text: "a" + "b", text.length, text.upper(), text.lower()</p><p style="margin:6px 0" class="muted">Safe limits: scripts stop if they run too long, can have 20 timers, and only change things on your own screen. Scripts cannot touch tokens, accounts or other players.</p></div>';
+  function sSetCode(s){
+    const L = selList().filter(b => (b[7] | 0) === 43); if(!L.length) return false; s = String(s).replace(/\r/g, '').replace(/\t/g, '  ').replace(/[\u0000-\u0009\u000b-\u001f]/g, '').slice(0, 2000);
+    if(typeof badText === 'function' && badText(s)){ toast('Code blocked', 'Some words in the code are not allowed.'); return false; }
+    L.forEach(b => { bset(b, 10, s); sRebuild(b); }); sCommit(); return true;
+  }
+  function csEditor(){
+    const b = G.sel; if(!b || (b[7] | 0) !== 43) return; const cur = btxt(b);
+    modal('Code Script', '<p class="muted" style="margin:0 0 6px">Write code in RetroScript, a small language like JavaScript. It runs on each player\'s own screen.</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px"><select id="csEx" style="flex:1;min-width:180px"><option value="">Load an example (replaces your code)...</option>' + CS_EX.map((x, i) => '<option value="' + i + '">' + esc(x[0]) + '</option>').join('') + '</select><button type="button" class="btn small neutral" id="csChk">Check code</button></div><textarea id="csCode" spellcheck="false" maxlength="2000" style="width:100%;height:min(300px,38vh);font:13px/1.4 Consolas,Menlo,monospace;white-space:pre;tab-size:2"></textarea><div id="csStat" style="min-height:20px;margin:4px 0;font-size:13px"></div><details><summary style="cursor:pointer;font-weight:700">How to write code</summary>' + CS_HELP + '</details>',
+      [{label:'Cancel', cls:'neutral'}, {label:'Save code', cls:'green', fn:() => { const v = document.getElementById('csCode').value, r = RS.check(v); if(!sSetCode(v)) return false; if(!r.ok) toast('Saved, but there is a problem', r.msg + (r.line ? ' (line ' + r.line + ')' : '')); else toast('Code saved', 'Press Play Test to try it.'); sProps(); }}]);
+    const mb = document.querySelector('#modal .mbox'); if(mb) mb.style.width = 'min(780px,100%)';
+    const ta = document.getElementById('csCode'); ta.value = cur;
+    ta.onkeydown = e => { if(e.key === 'Tab'){ e.preventDefault(); const st = ta.selectionStart; ta.value = ta.value.slice(0, st) + '  ' + ta.value.slice(ta.selectionEnd); ta.selectionStart = ta.selectionEnd = st + 2; } e.stopPropagation(); };
+    ta.onkeyup = e => e.stopPropagation();
+    document.getElementById('csEx').onchange = () => { const sel = document.getElementById('csEx'); if(sel.value !== '') ta.value = CS_EX[+sel.value][1]; sel.value = ''; };
+    document.getElementById('csChk').onclick = () => { const r = RS.check(ta.value); document.getElementById('csStat').innerHTML = r.ok ? '<span style="color:#1f8f3a">No problems found.</span>' : '<span style="color:#c4281c">Line ' + r.line + ': ' + esc(r.msg) + '</span>'; };
+  }
   function sSetText(s){
     const L = selList(); if(!L.length) return; s = String(s).replace(/[\u0000-\u001f]/g, '').slice(0, 60);
     if(typeof badText === 'function' && badText(s)){ chatMsg('info', 'That text is not allowed.'); sProps(); return; }
@@ -2856,6 +2933,8 @@ const Engine = (function(){
     if(t === 4 || t === 5 || t === 35 || t === 36) extra = '<label class="pr"><span>' + (t === 35 ? 'Facing' : t === 36 ? 'Moves' : 'Rises') + '</span><select data-q="par">' + DIRN.map((n, i) => '<option value="' + i + '"' + (i === (bpar(b) % 4) ? ' selected' : '') + '>' + n + '</option>').join('') + '</select></label>';
     else if(t === 22 || t === 24) extra = '<label class="pr"><span>Link ID</span><input type="number" min="0" max="99" step="1" data-q="par" value="' + bpar(b) + '"></label>';
     else if(t === 23) extra = '<label class="pr"><span>Link ID</span><input type="number" min="0" max="99" step="1" data-q="par" value="' + bpar(b) + '"></label>';
+    else if(t === 43) extra = '<div class="pr"><button type="button" class="btn small" data-csedit="1">Edit code</button></div><p class="sh">' + (btxt(b) ? btxt(b).length + ' characters of code. ' : 'No code yet. ') + 'Press Play Test to run it. Scripts run on each player\'s own screen.</p>';
+    else if([0, 1, 2, 3, 15, 16, 29, 30, 31, 32, 39, 40].indexOf(t) >= 0) extra = '<label class="pr"><span>Script ID</span><input type="number" min="0" max="99" step="1" data-q="par" value="' + bpar(b) + '"></label><p class="sh">Give this part a number (1-99) so a Code Script can find it with parts(number). 0 means none.</p>';
     else if(t === 21) extra = '<label class="pr"><span>Action</span><select data-q="par">' + SCRIPT_ACTS.map(a => '<option value="' + a[0] + '"' + (a[0] === bpar(b) ? ' selected' : '') + '>' + a[1] + '</option>').join('') + '</select></label><label class="pr"><span>Text / amount</span><input type="text" maxlength="60" data-q="txt" value="' + esc(btxt(b)) + '"></label><p class="sh">Message: the text. Points: a number 1-100 (points are for fun, not tokens). Sound: pick from the Sound Button list.</p>';
     else if(t === 25) extra = '<label class="pr"><span>Sign text</span><input type="text" maxlength="60" data-q="txt" value="' + esc(btxt(b)) + '"></label>';
     else if(t === 26) extra = '<label class="pr"><span>Emoji</span><input type="text" maxlength="8" data-q="txt" value="' + esc(btxt(b)) + '"></label>';
@@ -2881,6 +2960,7 @@ const Engine = (function(){
         else if(a === 'clear'){ if(bt.dataset.arm){ G.brickParts.slice().forEach(sDrop); G.brickParts = []; G.pm = new Map(); G.bricks = []; sSetSel([]); bt.dataset.arm = ''; bt.textContent = 'Clear All'; sCommit(); } else { bt.dataset.arm = '1'; bt.textContent = 'Click again'; setTimeout(() => { bt.dataset.arm = ''; bt.textContent = 'Clear All'; }, 2500); } } } };
     document.getElementById('sShape').onchange = e => { G.sizeIdx = +e.target.value; }; document.getElementById('sPartT').onchange = e => { G.partType = +e.target.value; }; document.getElementById('sBrush').onchange = e => { G.brushT = +e.target.value; };
     document.getElementById('sSnap').onchange = e => { G.snap = +e.target.value; }; document.getElementById('sEdge').onchange = e => { G.edge = e.target.checked; };
+    document.getElementById('sPropBody').onclick = e => { if(e.target && e.target.closest && e.target.closest('[data-csedit]')) csEditor(); };
     document.getElementById('sPropBody').onchange = e => { const t = e.target; if(t.dataset && t.dataset.p != null) sSetProp(+t.dataset.p, +t.value); else if(t.dataset && t.dataset.q === 'par') sSetParam(+t.value); else if(t.dataset && t.dataset.q === 'txt') sSetText(t.value); };
     document.getElementById('sExpList').onclick = e => { const r = e.target.closest('.xr[data-i]'); if(!r) return; const b = G.bricks[+r.dataset.i]; if(b){ sPick(b, e.shiftKey || e.ctrlKey || e.metaKey ? 'toggle' : 'set'); G.focus = {x:b[0], y:b[1], z:b[2]}; } };
     window.__studio = {sel:i => sSelect(G.bricks[i]), selMany:(is, add) => sSetSel(is.map(i => G.bricks[i])), pick:(i, mode) => sPick(G.bricks[i], mode), selAll:sSelAll, group:sGroup, ungroup:sUngroup, count:() => selList().length, prop:sSetProp, param:sSetParam, text:sSetText, insert:sInsert, del:() => sDelete(), undo:sUndo, redo:sRedo, copy:sCopy, paste:() => sPaste(), rot:sRotate, play:sPlay, tool:studioTool, snapshot:sSnapshot, saveModel:sSaveModel, insertModel:sInsertModel, env:e => { applyEnv(e); saveBricks(); }, pop:sPopOpen, brush:t => { G.brushT = t; }, drag:(ai, sg, delta) => { if(!selList().length) return false; const bb = selBB(); G.drag = {id:0, h:{ai, sg}, o:bb.slice(0, 6), os:selList().map(b => b.slice(0, 6)), L:selList().slice(), t0:0, moved:false, edges:(() => { const set = new Set(selList()), ed = [[], [], []]; G.bricks.forEach(o => { if(set.has(o)) return; for(let i = 0; i < 3; i++) ed[i].push(o[i] - o[3 + i] / 2, o[i] + o[3 + i] / 2); }); ed[1].push(0); return ed; })()}; sApplyDrag(delta); sDragEnd(); return true; }, key:code => sKey({code, preventDefault(){}}), snap:v => { G.snap = v; }, edge:v => { G.edge = v; }};
@@ -2953,6 +3033,7 @@ const Engine = (function(){
   }
   function liveStep(dt){
     const P = G.P; if(!G.trigs) return;
+    G.trigs.forEach(o => { if(o.t !== 43) return; if(!o.started){ o.started = true; csStart(o); } else if(o.inst) o.inst.tick(dt); });
     G.doors.forEach(d => {
       const p = d.p; let want;
       if(d.id > 0) want = (G.doorT[d.id] || 0) > G.T;
@@ -2967,6 +3048,7 @@ const Engine = (function(){
       else if(o.t === 22){ if(!o.armed || !o.par) return; const dst = G.trigs.find(q => q !== o && q.t === 22 && q.par === o.par); if(!dst) return; dst.armed = false; o.armed = false; P.x = dst.p.cx; P.z = dst.p.cz; P.y = dst.p.maxy + .1; P.vx = P.vy = P.vz = 0; P.grounded = false; sfx.boost(); toast('Teleported', ''); }
       else if(o.t === 24){ o.cd = .5; if(o.par) G.doorT[o.par] = G.T + 8; sfx.check(); o.flash = .9; o.p.mats[0].color.set('#47d36b'); }
       else if(o.t === 28){ if(!o.armed) return; o.armed = false; o.cd = .3; playSnd(o.par); }
+      else if(o.t === 43){ if(!o.armed) return; o.armed = false; o.cd = .3; if(o.inst) o.inst.fire('touch'); }
     });
     let zi = -1; G.zones.forEach(z => { const p = z.p; if(zi < 0 && P.x > p.minx && P.x < p.maxx && P.z > p.minz && P.z < p.maxz && P.y + 2.5 > p.miny && P.y < p.maxy) zi = z.idx; });
     if(zi !== G.zoneIdx){ G.zoneIdx = zi; musicSet(zi >= 0 ? zi : (G.music >= 0 ? G.music : G.bgm), .9); }
@@ -3908,11 +3990,307 @@ async function finishOnboard(name){
 
 /* ---- community games ---- */
 const gidOf = s => /^\d+$/.test(String(s)) ? +s : String(s);
-function packBricks(bs){ return bs.map(b => { if(b.length <= 8) return b.join(','); const n = b.slice(0, 10); for(let i = 0; i < 10; i++) if(n[i] == null) n[i] = 0; const r = n.join(','); return b[10] ? r + '|' + encodeURIComponent(String(b[10]).slice(0, 60)) : r; }).join(';'); }
+/* ===================== RETROSCRIPT: a tiny, sandboxed scripting language for Studio ===================== */
+const RS = (function(){
+  'use strict';
+  const MAX_STEPS = 40000, MAX_DEPTH = 40, MAX_STR = 1000, MAX_ARR = 500, MAX_TIMERS = 20;
+  class RSError extends Error { constructor(msg, line){ super(msg); this.rs = true; this.line = line || 0; } }
+  const KEYW = new Set(['let', 'var', 'const', 'if', 'else', 'while', 'for', 'function', 'return', 'break', 'continue', 'true', 'false', 'null']);
+  const OPS3 = ['===', '!=='], OPS2 = ['==', '!=', '<=', '>=', '&&', '||', '+=', '-=', '*=', '/=', '++', '--'], OPS1 = '+-*/%<>=!(){}[],;.:?';
+
+  function lex(src){
+    const out = []; let i = 0, line = 1; const n = src.length;
+    while(i < n){
+      const c = src[i];
+      if(c === '\n'){ line++; i++; continue; }
+      if(c === ' ' || c === '\t' || c === '\r'){ i++; continue; }
+      if(c === '/' && src[i + 1] === '/'){ while(i < n && src[i] !== '\n') i++; continue; }
+      if(c === '/' && src[i + 1] === '*'){ i += 2; while(i < n && !(src[i] === '*' && src[i + 1] === '/')){ if(src[i] === '\n') line++; i++; } i += 2; continue; }
+      if(/[0-9]/.test(c) || (c === '.' && /[0-9]/.test(src[i + 1] || ''))){ let j = i; while(j < n && /[0-9]/.test(src[j])) j++; if(src[j] === '.'){ j++; while(j < n && /[0-9]/.test(src[j])) j++; } out.push({t:'num', v:parseFloat(src.slice(i, j)), line}); i = j; continue; }
+      if(c === '"' || c === "'"){ let j = i + 1, s = ''; while(j < n && src[j] !== c){ if(src[j] === '\n') throw new RSError('A text is missing its closing quote', line); if(src[j] === '\\'){ j++; const e = src[j]; s += e === 'n' ? '\n' : e === 't' ? '\t' : e; } else s += src[j]; j++; } if(j >= n) throw new RSError('A text is missing its closing quote', line); out.push({t:'str', v:s.slice(0, MAX_STR), line}); i = j + 1; continue; }
+      if(/[A-Za-z_$]/.test(c)){ let j = i; while(j < n && /[A-Za-z0-9_$]/.test(src[j])) j++; const w = src.slice(i, j); out.push({t:KEYW.has(w) ? 'kw' : 'id', v:w, line}); i = j; continue; }
+      const t3 = src.substr(i, 3); if(OPS3.indexOf(t3) >= 0){ out.push({t:'op', v:t3, line}); i += 3; continue; }
+      const t2 = src.substr(i, 2); if(OPS2.indexOf(t2) >= 0){ out.push({t:'op', v:t2, line}); i += 2; continue; }
+      if(OPS1.indexOf(c) >= 0){ out.push({t:'op', v:c, line}); i++; continue; }
+      throw new RSError('I do not understand the character "' + c + '"', line);
+    }
+    out.push({t:'eof', v:'end of the code', line}); return out;
+  }
+
+  function parse(src){
+    const T = lex(src); let p = 0, nodes = 0;
+    const peek = () => T[p], next = () => T[p++];
+    const isOp = v => T[p].t === 'op' && T[p].v === v, isKw = v => T[p].t === 'kw' && T[p].v === v;
+    const fail = msg => { throw new RSError(msg, T[p].line); };
+    const eatOp = v => { if(!isOp(v)) fail('Expected "' + v + '" but found "' + T[p].v + '"'); return next(); };
+    const mk = (k, props) => { if(++nodes > 6000) fail('The script is too big'); return Object.assign({k, ln:T[Math.max(0, p - 1)].line}, props); };
+    function block(){ eatOp('{'); const body = []; while(!isOp('}')){ if(T[p].t === 'eof') fail('A { is missing its closing }'); body.push(stmt()); } next(); return mk('block', {body}); }
+    function semi(){ if(isOp(';')) next(); }
+    function decl(){
+      next(); const items = [];
+      do { if(T[p].t !== 'id') fail('Expected a name after let'); const name = next().v; let init = null; if(isOp('=')){ next(); init = expr(); } items.push({name, init}); } while(isOp(',') && next());
+      return mk('decl', {items});
+    }
+    function params(){ eatOp('('); const ps = []; while(!isOp(')')){ if(T[p].t !== 'id') fail('Expected a name'); ps.push(next().v); if(isOp(',')) next(); else break; } eatOp(')'); return ps; }
+    function stmt(){
+      const t = T[p];
+      if(t.t === 'op' && t.v === '{') return block();
+      if(t.t === 'op' && t.v === ';'){ next(); return mk('empty', {}); }
+      if(t.t === 'kw'){
+        if(t.v === 'let' || t.v === 'var' || t.v === 'const'){ const d = decl(); semi(); return d; }
+        if(t.v === 'if'){ next(); eatOp('('); const c = expr(); eatOp(')'); const a = stmt(); let b = null; if(isKw('else')){ next(); b = stmt(); } return mk('if', {c, a, b}); }
+        if(t.v === 'while'){ next(); eatOp('('); const c = expr(); eatOp(')'); return mk('while', {c, body:stmt()}); }
+        if(t.v === 'for'){ next(); eatOp('('); let init = null; if(isOp(';')) next(); else { if(isKw('let') || isKw('var') || isKw('const')) init = decl(); else init = mk('expr', {e:expr()}); eatOp(';'); } let c = null; if(!isOp(';')) c = expr(); eatOp(';'); let step = null; if(!isOp(')')) step = expr(); eatOp(')'); return mk('for', {init, c, step, body:stmt()}); }
+        if(t.v === 'function' && T[p + 1].t === 'id'){ next(); const name = next().v, ps = params(), body = block(); return mk('fndecl', {name, ps, body}); }
+        if(t.v === 'return'){ next(); let e = null; if(!isOp(';') && !isOp('}') && T[p].t !== 'eof') e = expr(); semi(); return mk('return', {e}); }
+        if(t.v === 'break'){ next(); semi(); return mk('break', {}); }
+        if(t.v === 'continue'){ next(); semi(); return mk('continue', {}); }
+      }
+      const e = expr(); semi(); return mk('expr', {e});
+    }
+    function expr(){
+      const left = ternary();
+      if(T[p].t === 'op' && ['=', '+=', '-=', '*=', '/='].indexOf(T[p].v) >= 0){
+        if(left.k !== 'id' && left.k !== 'member' && left.k !== 'index') fail('You can only put a value into a name, like  score = 5');
+        const op = next().v; const right = expr(); return mk('assign', {op, left, right});
+      }
+      return left;
+    }
+    function ternary(){ const c = bin(0); if(isOp('?')){ next(); const a = expr(); eatOp(':'); const b = expr(); return mk('cond', {c, a, b}); } return c; }
+    const LV = [['||'], ['&&'], ['==', '!=', '===', '!=='], ['<', '>', '<=', '>='], ['+', '-'], ['*', '/', '%']];
+    function bin(l){
+      if(l >= LV.length) return unary();
+      let left = bin(l + 1);
+      while(T[p].t === 'op' && LV[l].indexOf(T[p].v) >= 0){ const op = next().v; const right = bin(l + 1); left = mk('bin', {op, left, right}); }
+      return left;
+    }
+    function unary(){
+      if(isOp('!') || isOp('-')){ const op = next().v; return mk('un', {op, e:unary()}); }
+      if(isOp('++') || isOp('--')){ const op = next().v, e = unary(); if(e.k !== 'id' && e.k !== 'member' && e.k !== 'index') fail('++ and -- need a name'); return mk('incr', {op, e, pre:true}); }
+      return postfix();
+    }
+    function postfix(){
+      let e = primary();
+      for(;;){
+        if(isOp('(')){ next(); const args = []; while(!isOp(')')){ args.push(expr()); if(isOp(',')) next(); else break; } eatOp(')'); e = mk('call', {f:e, args}); }
+        else if(isOp('.')){ next(); if(T[p].t !== 'id' && T[p].t !== 'kw') fail('Expected a name after the dot'); e = mk('member', {o:e, name:next().v}); }
+        else if(isOp('[')){ next(); const i = expr(); eatOp(']'); e = mk('index', {o:e, i}); }
+        else if(isOp('++') || isOp('--')){ if(e.k !== 'id' && e.k !== 'member' && e.k !== 'index') fail('++ and -- need a name'); const op = next().v; e = mk('incr', {op, e, pre:false}); }
+        else break;
+      }
+      return e;
+    }
+    function primary(){
+      const t = next();
+      if(t.t === 'num') return mk('lit', {v:t.v});
+      if(t.t === 'str') return mk('lit', {v:t.v});
+      if(t.t === 'id') return mk('id', {name:t.v});
+      if(t.t === 'kw'){
+        if(t.v === 'true') return mk('lit', {v:true}); if(t.v === 'false') return mk('lit', {v:false}); if(t.v === 'null') return mk('lit', {v:null});
+        if(t.v === 'function'){ let name = ''; if(T[p].t === 'id') name = next().v; const ps = params(), body = block(); return mk('fn', {name, ps, body}); }
+      }
+      if(t.t === 'op'){
+        if(t.v === '('){ const e = expr(); eatOp(')'); return e; }
+        if(t.v === '['){ const items = []; while(!isOp(']')){ items.push(expr()); if(isOp(',')) next(); else break; } eatOp(']'); return mk('arr', {items}); }
+      }
+      p--; fail('I did not expect "' + t.v + '" here');
+    }
+    const body = []; while(T[p].t !== 'eof') body.push(stmt());
+    return {k:'prog', body};
+  }
+
+  /* ---------- runtime ---------- */
+  class Scope { constructor(parent){ this.v = new Map(); this.parent = parent || null; }
+    find(n){ for(let s = this; s; s = s.parent) if(s.v.has(n)) return s; return null; }
+    get(n, ln){ const s = this.find(n); if(!s) throw new RSError('"' + n + '" is not defined', ln); return s.v.get(n); }
+    set(n, val, ln){ const s = this.find(n); if(!s) throw new RSError('"' + n + '" is not defined. Use  let ' + n + ' = ...  first', ln); s.v.set(n, val); }
+    def(n, val){ this.v.set(n, val); } }
+  const isHost = v => v && typeof v === 'object' && v.__host === true;
+  const isFn = v => v && typeof v === 'object' && v.__fn === true;
+  const truthy = v => !(v === false || v === 0 || v === null || v === undefined || v === '' || (typeof v === 'number' && v !== v));
+  const toNum = v => typeof v === 'number' ? v : typeof v === 'boolean' ? +v : typeof v === 'string' && v.trim() !== '' ? Number(v) : v === null || v === undefined || v === '' ? 0 : NaN;
+  function toStr(v){
+    if(v === null || v === undefined) return 'null'; if(typeof v === 'string') return v;
+    if(typeof v === 'number') return v === Math.floor(v) ? String(v) : String(Math.round(v * 1e6) / 1e6);
+    if(typeof v === 'boolean') return String(v);
+    if(Array.isArray(v)) return v.slice(0, 20).map(toStr).join(', ');
+    if(isFn(v) || typeof v === 'function') return '[function]'; return '[object]';
+  }
+  const cap = s => s.length > MAX_STR ? s.slice(0, MAX_STR) : s;
+
+  const STR_M = {
+    upper:s => () => s.toUpperCase(), toUpperCase:s => () => s.toUpperCase(), lower:s => () => s.toLowerCase(), toLowerCase:s => () => s.toLowerCase(),
+    includes:s => x => s.indexOf(toStr(x)) >= 0, indexOf:s => x => s.indexOf(toStr(x)), slice:s => (a, b) => s.slice(toNum(a) | 0, b == null ? undefined : toNum(b) | 0), charAt:s => i => s.charAt(toNum(i) | 0),
+    startsWith:s => x => s.startsWith(toStr(x)), endsWith:s => x => s.endsWith(toStr(x)), trim:s => () => s.trim(), repeat:s => n => cap(s.repeat(Math.max(0, Math.min(50, toNum(n) | 0))))
+  };
+  const ARR_M = {
+    push:a => (...vs) => { if(a.length + vs.length > MAX_ARR) throw new RSError('Lists can hold up to ' + MAX_ARR + ' things'); vs.forEach(x => a.push(x)); return a.length; },
+    pop:a => () => a.length ? a.pop() : null, shift:a => () => a.length ? a.shift() : null,
+    indexOf:a => x => a.indexOf(x), includes:a => x => a.indexOf(x) >= 0, join:a => sep => cap(a.map(toStr).join(sep == null ? ',' : toStr(sep))),
+    reverse:a => () => { a.reverse(); return a; }
+  };
+
+  function create(src, host){
+    let prog; try { prog = parse(String(src).slice(0, 6000)); } catch(e){ if(e instanceof RangeError) throw new RSError('The code is nested too deeply'); throw e; }
+    const inst = {dead:false, timers:[], handlers:{start:[], touch:[]}, host, steps:0, depth:0, now:0, calls:0};
+    const err = (m, ln) => new RSError(m, ln);
+    const tick = ln => { if(++inst.steps > MAX_STEPS) throw err('The script ran for too long. Is there a loop that never ends?', ln); };
+
+    function getMember(o, name, ln){
+      if(isHost(o)) return o.get(name);
+      if(typeof o === 'string'){ if(name === 'length') return o.length; const m = STR_M[name]; return m && Object.prototype.hasOwnProperty.call(STR_M, name) ? m(o) : null; }
+      if(Array.isArray(o)){ if(name === 'length') return o.length; const m = ARR_M[name]; return m && Object.prototype.hasOwnProperty.call(ARR_M, name) ? m(o) : null; }
+      if(o === null || o === undefined) throw err('Cannot read "' + name + '" of nothing (null)', ln);
+      return null;
+    }
+    function setMember(o, name, v, ln){
+      if(isHost(o)){ o.set(name, v); return; }
+      throw err('You cannot change "' + name + '" here', ln);
+    }
+    function getIndex(o, i, ln){
+      if(Array.isArray(o)){ const k = toNum(i); return Number.isInteger(k) && k >= 0 && k < o.length ? o[k] : null; }
+      if(typeof o === 'string'){ const k = toNum(i); return Number.isInteger(k) && k >= 0 && k < o.length ? o[k] : null; }
+      if(isHost(o)) return o.get(toStr(i));
+      throw err('That cannot be used with [ ]', ln);
+    }
+    function setIndex(o, i, v, ln){
+      if(Array.isArray(o)){ const k = toNum(i); if(!Number.isInteger(k) || k < 0 || k >= MAX_ARR) throw err('That spot in the list does not exist', ln); while(o.length < k) o.push(null); o[k] = v; return; }
+      if(isHost(o)){ o.set(toStr(i), v); return; }
+      throw err('You cannot change that', ln);
+    }
+
+    function callFn(f, args, ln){
+      if(typeof f === 'function'){ return f(...args); }
+      if(!isFn(f)) throw err('That is not a function you can call', ln);
+      if(++inst.depth > MAX_DEPTH){ inst.depth--; throw err('Too many functions calling each other', ln); }
+      try {
+        const sc = new Scope(f.scope); f.ps.forEach((n, i) => sc.def(n, i < args.length ? args[i] : null));
+        const r = execBlockBody(f.body.body, sc); if(r && r.c === 'ret') return r.v; return null;
+      } finally { inst.depth--; }
+    }
+    function execBlockBody(list, sc){
+      for(let i = 0; i < list.length; i++){ if(list[i].k === 'fndecl') sc.def(list[i].name, {__fn:true, ps:list[i].ps, body:list[i].body, scope:sc}); }
+      for(let i = 0; i < list.length; i++){ const r = exec(list[i], sc); if(r) return r; }
+      return null;
+    }
+    function exec(n, sc){
+      tick(n.ln);
+      switch(n.k){
+        case 'block': return execBlockBody(n.body, new Scope(sc));
+        case 'empty': case 'fndecl': return null;
+        case 'expr': ev(n.e, sc); return null;
+        case 'decl': n.items.forEach(it => sc.def(it.name, it.init ? ev(it.init, sc) : null)); return null;
+        case 'if': if(truthy(ev(n.c, sc))) return exec(n.a, sc); else if(n.b) return exec(n.b, sc); return null;
+        case 'while': { while(truthy(ev(n.c, sc))){ tick(n.ln); const r = exec(n.body, sc); if(r){ if(r.c === 'brk') break; if(r.c === 'ret') return r; } } return null; }
+        case 'for': { const s2 = new Scope(sc); if(n.init) exec(n.init, s2); while(!n.c || truthy(ev(n.c, s2))){ tick(n.ln); const r = exec(n.body, s2); if(r){ if(r.c === 'brk') break; if(r.c === 'ret') return r; } if(n.step) ev(n.step, s2); } return null; }
+        case 'return': return {c:'ret', v:n.e ? ev(n.e, sc) : null};
+        case 'break': return {c:'brk'}; case 'continue': return {c:'cont'};
+      }
+      throw err('Unknown statement', n.ln);
+    }
+    function binop(op, a, b, ln){
+      switch(op){
+        case '+': if(typeof a === 'string' || typeof b === 'string') return cap(toStr(a) + toStr(b)); return toNum(a) + toNum(b);
+        case '-': return toNum(a) - toNum(b); case '*': return toNum(a) * toNum(b); case '/': return toNum(a) / toNum(b); case '%': return toNum(a) % toNum(b);
+        case '<': return typeof a === 'string' && typeof b === 'string' ? a < b : toNum(a) < toNum(b);
+        case '>': return typeof a === 'string' && typeof b === 'string' ? a > b : toNum(a) > toNum(b);
+        case '<=': return typeof a === 'string' && typeof b === 'string' ? a <= b : toNum(a) <= toNum(b);
+        case '>=': return typeof a === 'string' && typeof b === 'string' ? a >= b : toNum(a) >= toNum(b);
+        case '==': case '===': return a === b || (a == null && b == null);
+        case '!=': case '!==': return !(a === b || (a == null && b == null));
+      }
+      throw err('Unknown operator ' + op, ln);
+    }
+    function assignTo(t, v, sc){
+      if(t.k === 'id') sc.set(t.name, v, t.ln);
+      else if(t.k === 'member') setMember(ev(t.o, sc), t.name, v, t.ln);
+      else setIndex(ev(t.o, sc), ev(t.i, sc), v, t.ln);
+    }
+    function ev(n, sc){
+      tick(n.ln);
+      switch(n.k){
+        case 'lit': return n.v;
+        case 'id': return sc.get(n.name, n.ln);
+        case 'arr': { if(n.items.length > MAX_ARR) throw err('That list is too big', n.ln); return n.items.map(x => ev(x, sc)); }
+        case 'fn': return {__fn:true, ps:n.ps, body:n.body, scope:sc};
+        case 'un': { const v = ev(n.e, sc); return n.op === '!' ? !truthy(v) : -toNum(v); }
+        case 'cond': return truthy(ev(n.c, sc)) ? ev(n.a, sc) : ev(n.b, sc);
+        case 'bin': {
+          if(n.op === '&&'){ const a = ev(n.left, sc); return truthy(a) ? ev(n.right, sc) : a; }
+          if(n.op === '||'){ const a = ev(n.left, sc); return truthy(a) ? a : ev(n.right, sc); }
+          return binop(n.op, ev(n.left, sc), ev(n.right, sc), n.ln);
+        }
+        case 'member': return getMember(ev(n.o, sc), n.name, n.ln);
+        case 'index': return getIndex(ev(n.o, sc), ev(n.i, sc), n.ln);
+        case 'call': {
+          const f = ev(n.f, sc), args = n.args.map(a => ev(a, sc)); return callFn(f, args, n.ln);
+        }
+        case 'assign': {
+          let v = ev(n.right, sc);
+          if(n.op !== '='){ const cur = n.left.k === 'id' ? sc.get(n.left.name, n.ln) : n.left.k === 'member' ? getMember(ev(n.left.o, sc), n.left.name, n.ln) : getIndex(ev(n.left.o, sc), ev(n.left.i, sc), n.ln); v = binop(n.op[0], cur, v, n.ln); }
+          assignTo(n.left, v, sc); return v;
+        }
+        case 'incr': {
+          const cur = toNum(n.e.k === 'id' ? sc.get(n.e.name, n.ln) : n.e.k === 'member' ? getMember(ev(n.e.o, sc), n.e.name, n.ln) : getIndex(ev(n.e.o, sc), ev(n.e.i, sc), n.ln));
+          const nv = n.op === '++' ? cur + 1 : cur - 1; assignTo(n.e, nv, sc); return n.pre ? nv : cur;
+        }
+      }
+      throw err('Unknown expression', n.ln);
+    }
+
+    /* globals: the host's things plus a few safe helpers plus event hooks */
+    const G0 = new Scope(null);
+    const M = Math, rnd = () => (host.rand ? host.rand() : M.random());
+    const nat = {
+      floor:x => M.floor(toNum(x)), ceil:x => M.ceil(toNum(x)), round:x => M.round(toNum(x)), abs:x => M.abs(toNum(x)), sqrt:x => M.sqrt(toNum(x)), sin:x => M.sin(toNum(x)), cos:x => M.cos(toNum(x)),
+      min:(...a) => M.min(...a.map(toNum)), max:(...a) => M.max(...a.map(toNum)), pow:(a, b) => M.pow(toNum(a), toNum(b)),
+      random:(a, b) => { if(a == null) return rnd(); const lo = toNum(a), hi = b == null ? 0 : toNum(b); const l = M.min(lo, hi), h = M.max(lo, hi); return M.floor(l + rnd() * (h - l + 1)); },
+      str:x => toStr(x), num:x => toNum(x), len:x => (typeof x === 'string' || Array.isArray(x)) ? x.length : 0,
+      onStart:f => { if(!isFn(f)) throw err('onStart needs a function, like  onStart(function(){ ... })'); inst.handlers.start.push(f); return null; },
+      onTouch:f => { if(!isFn(f)) throw err('onTouch needs a function, like  onTouch(function(){ ... })'); inst.handlers.touch.push(f); return null; },
+      every:(sec, f) => { if(!isFn(f)) throw err('every needs a time and a function'); if(inst.timers.length >= MAX_TIMERS) throw err('Too many timers (the limit is ' + MAX_TIMERS + ')'); const s = M.max(.1, toNum(sec) || 1); inst.timers.push({t:s, every:s, f}); return null; },
+      after:(sec, f) => { if(!isFn(f)) throw err('after needs a time and a function'); if(inst.timers.length >= MAX_TIMERS) throw err('Too many timers (the limit is ' + MAX_TIMERS + ')'); inst.timers.push({t:M.max(.05, toNum(sec) || 0), every:0, f}); return null; }
+    };
+    Object.keys(nat).forEach(k => G0.def(k, nat[k]));
+    G0.def('PI', M.PI);
+    const mathObj = {__host:true, get:k => (Object.prototype.hasOwnProperty.call(nat, k) && ['floor', 'ceil', 'round', 'abs', 'sqrt', 'sin', 'cos', 'min', 'max', 'pow', 'random'].indexOf(k) >= 0) ? nat[k] : k === 'PI' ? M.PI : null, set:() => { throw err('You cannot change Math'); }};
+    G0.def('Math', mathObj);
+    const hg = (host && host.globals) || {}; Object.keys(hg).forEach(k => G0.def(k, hg[k]));
+    const top = new Scope(G0);
+
+    function guard(fn){
+      inst.steps = 0; inst.depth = 0;
+      try { return fn(); }
+      catch(e){
+        inst.dead = true; const m = (e && e.rs) ? e.message : (e instanceof RangeError ? 'The script used too much memory' : 'The script hit a problem');
+        if(host && host.onError) host.onError(m, (e && e.line) || 0); inst.error = m; return null;
+      }
+    }
+    inst.run = () => guard(() => { execBlockBody(prog.body, top); });
+    inst.fire = (what, args) => { if(inst.dead) return; const hs = inst.handlers[what] || []; for(let i = 0; i < hs.length && !inst.dead; i++) guard(() => callFn(hs[i], args || [], 0)); };
+    inst.tick = dt => {
+      if(inst.dead || !inst.timers.length) return; inst.now += dt;
+      let budget = 12; const keep = [];
+      for(let i = 0; i < inst.timers.length; i++){
+        const tm = inst.timers[i]; tm.t -= dt;
+        if(tm.t > 0){ keep.push(tm); continue; }
+        if(budget <= 0){ keep.push(tm); continue; }
+        budget--; if(inst.dead) break; guard(() => callFn(tm.f, [], 0));
+        if(tm.every){ tm.t += tm.every; if(tm.t < 0) tm.t = tm.every; keep.push(tm); }
+      }
+      inst.timers = inst.dead ? [] : keep;
+    };
+    return inst;
+  }
+  function check(src){ try { parse(String(src).slice(0, 6000)); return {ok:true}; } catch(e){ return {ok:false, msg:(e instanceof RangeError) ? 'The code is nested too deeply' : ((e && e.message) || 'Problem'), line:(e && e.line) || 0}; } }
+  return {create, check, RSError, str:toStr};
+})();
+
+function packBricks(bs){ return bs.map(b => { if(b.length <= 8) return b.join(','); const n = b.slice(0, 10); for(let i = 0; i < 10; i++) if(n[i] == null) n[i] = 0; const r = n.join(','); return b[10] ? r + '|' + encodeURIComponent(String(b[10]).slice(0, (b[7] | 0) === 43 ? 2000 : 60)) : r; }).join(';'); }
 function unpackBricks(str){
-  return String(str || '').split(';').filter(Boolean).slice(0, 1000).map(r => {
+  return String(str || '').split(';').filter(Boolean).slice(0, 2600).map(r => {
     const bar = r.indexOf('|'), nums = (bar < 0 ? r : r.slice(0, bar)).split(',').map(Number); if(nums.length < 7 || nums.length > 10 || !nums.every(isFinite)) return null;
-    if(bar >= 0){ let t = ''; try{ t = decodeURIComponent(r.slice(bar + 1)); }catch(e){} t = t.replace(/[\u0000-\u001f]/g, '').slice(0, 60); while(nums.length < 10) nums.push(0); nums.push(t); }
+    if(bar >= 0){ let t = ''; try{ t = decodeURIComponent(r.slice(bar + 1)); }catch(e){} const code = (nums[7] | 0) === 43; t = code ? t.replace(/[\u0000-\u0009\u000b-\u001f]/g, '').slice(0, 2000) : t.replace(/[\u0000-\u001f]/g, '').slice(0, 60); while(nums.length < 10) nums.push(0); nums.push(t); }
     return nums;
   }).filter(Boolean);
 }
@@ -3980,7 +4358,7 @@ const streakNext = () => (U.lastDay === dayKey(new Date(Date.now() - 86400000)) 
 const STREAK_MS = {14:[100, 'Streak Flame Crown'], 30:[300, 'Streak Frost Halo'], 60:[600, 'Streak Legend Crown']};
 const dailyAmt = () => DAILY[(streakNext() - 1) % 7];
 function dailyBody(){ const st = streakNext(), cur = (st - 1) % 7; return '<p style="margin:0 0 10px">Log in every day to keep your streak going. Day 7 pays the most!</p><div class="daily">' + DAILY.map((a, i) => '<div class="dd' + (i === cur ? ' now' : i < cur ? ' done' : '') + '"><span>Day ' + (i + 1) + '</span><b><i class="tok"></i>' + a + '</b></div>').join('') + '</div><p style="margin:10px 0 0"><b>Streak bonuses:</b> day 14 = +100 tokens and the Flame Crown, day 30 = +300 tokens and the Frost Halo, day 60 = +600 tokens and the Legend Crown.</p><p class="muted" style="margin:10px 0 0">Current streak: ' + (st - 1) + ' day' + (st - 1 === 1 ? '' : 's') + '. You also get 10 tickets.</p>'; }
-const NEW_VER = 'v2026-12-08', NEW_LIST = ['<b>Tokens</b> now spawn in every game every 5 minutes. Follow the blue beam to grab one (+5 tokens).', '<b>Spinning coins</b> pop up in all games, and Builder Studio has new <b>Coin Spawn</b> and <b>Token Spawn</b> parts.', '<b>Controller support:</b> plug in a gamepad. Sticks move and look, A jumps, X or RT uses your item, Y interacts, Start pauses.', 'Builder Studio now allows <b>2500 parts</b> per place.'];
+const NEW_VER = 'v2026-12-19', NEW_LIST = ['<b>Code in Builder Studio:</b> the new <b>Code Script</b> part lets you write your own scripts to make parts move, hide, change color, heal, launch or teleport players, and more.', 'The <b>pause menu</b> has a new look with Report and Screenshot tabs, and it asks before you reset or leave.', '<b>Tokens</b> now spawn in every game every 5 minutes. Follow the blue beam to grab one (+5 tokens).', '<b>Spinning coins</b> pop up in all games, and Builder Studio has new <b>Coin Spawn</b> and <b>Token Spawn</b> parts.', '<b>Controller support:</b> plug in a gamepad. Sticks move and look, A jumps, X or RT uses your item, Y interacts, Start pauses.', 'Builder Studio now allows <b>2500 parts</b> per place.'];
 function newsModal(){ if(!U || U.newSeen === NEW_VER || Engine.active()) return; modal("What's New", '<ul style="margin:0;padding-left:20px;line-height:1.6">' + NEW_LIST.map(t => '<li>' + t + '</li>').join('') + '</ul>', [{label:'Nice!', cls:'green', fn:() => { U.newSeen = NEW_VER; persist(); }}]); }
 function dailyModal(){ if(!U || !dailyReady() || Engine.active()) return; modal('Daily Reward', dailyBody(), [{label:'Later', cls:'neutral'}, {label:'Claim +' + dailyAmt() + ' tokens', cls:'green', fn:() => { ACTIONS.claimDaily(); }}]); }
 function statusOf(id){ const pg = playingOf(id); return pg && gameById(pg.g) ? 'Playing ' + gameById(pg.g).name : isOnline(id) ? 'Online' : 'Offline'; }

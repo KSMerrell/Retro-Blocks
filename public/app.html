@@ -813,7 +813,10 @@ const ITEM_DEFS = [
  ['shirt','Ruby Heart Shirt',500,'R',{c1:'#7a0f2a',c2:'#ff4d7d',p:'heart'},'A deep red shirt with a heart that never fades. Limited item. For sale for one week only.',900,'',Date.UTC(2026, 11, 20), 7*86400000],
  ['pants','Platinum Pants',560,'R',{c:'#d9d9e3',s:'#ffffff'},'Silver-white pants with a mirror shine. Limited item. For sale for one week only.',1000,'',Date.UTC(2026, 11, 20), 7*86400000],
  ['pants','Lava Pants',540,'R',{c:'#2a0a05',s:'#ff7a1a'},'Dark rock with glowing cracks down the sides. Limited item. For sale for one week only.',950,'',Date.UTC(2026, 11, 20), 7*86400000],
- ['pants','Emerald Pants',550,'R',{c:'#0b5a3a',s:'#5dffb0'},'Deep green pants with a bright gem stripe. Limited item. For sale for one week only.',980,'',Date.UTC(2026, 11, 20), 7*86400000]
+ ['pants','Emerald Pants',550,'R',{c:'#0b5a3a',s:'#5dffb0'},'Deep green pants with a bright gem stripe. Limited item. For sale for one week only.',980,'',Date.UTC(2026, 11, 20), 7*86400000],
+ ['hat','All God Top Hat',0,'R',{k:'godtop',c:'#f5cd30'},'Staff only. Mods and above get this. Pure gold, with a glowing halo floating above it.',0,'staff'],
+ ['shirt','Gold Tuxedo',0,'R',{c1:'#e8c030',c2:'#fff3a0',p:'tux'},'Staff only. Mods and above get this. Black tie not required.',0,'staff'],
+ ['pants','Gold Pants',0,'R',{c:'#e8c030',s:'#fff3a0'},'Staff only. Mods and above get this. Gold from hip to shoe.',0,'staff']
 ];
 const ITEMS = ITEM_DEFS.map((d, i) => ({id:i+1, type:d[0], name:d[1], price:d[2], cur:d[3], s:d[4], desc:d[5], val:d[6] || 0, ltd:!!d[6],
   creator:'Retro Blox', updated:Date.now() - i*86400000*3, ev:d[7] || '', rel:d[8] || 0, dur:d[9] || 0, staff:d[7] === 'staff'}));
@@ -1017,6 +1020,7 @@ function buildHat(item, A){
   const g = new THREE.Group(), c = item.s.c, k = item.s.k, add = m => { g.add(m); return m; };
   if(k === 'box'){ add(_box(1.38, .9, 1.38, c, 0, 5.2, 0)); }
   else if(k === 'cap'){ add(_cyl(.68, .68, .42, c, 0, 5.2, 0, 18)); add(_box(1.1, .1, .7, c, 0, 5.02, .85)); }
+  else if(k === 'godtop'){ add(_cyl(.98, .98, .1, c, 0, 5.04, 0, 20, '#4a3500')); add(_cyl(.62, .62, 1.3, c, 0, 5.65, 0, 18, '#4a3500')); add(_cyl(.64, .64, .24, '#ffffff', 0, 5.3, 0, 18, '#555555')); add(_box(.24, .24, .08, '#c4281c', 0, 5.3, .66, '#550000')); const ht = new THREE.Mesh(new THREE.TorusGeometry(.5, .06, 8, 24), _M('#fff3a0')); ht.material.emissive = new THREE.Color('#aa8800'); ht.rotation.x = Math.PI / 2; ht.position.set(0, 6.6, 0); add(ht); }
   else if(k === 'top'){ add(_cyl(.98, .98, .1, c, 0, 5.04, 0, 20)); add(_cyl(.62, .62, 1.2, c, 0, 5.6, 0, 18)); add(_cyl(.64, .64, .22, '#c4281c', 0, 5.28, 0, 18)); }
   else if(k === 'wiz'){ add(_cyl(1.15, 1.15, .08, c, 0, 5.04, 0, 20)); add(_cyl(.08, .78, 2, c, 0, 6.05, 0, 16)); add(_cyl(.8, .8, .18, '#f5cd30', 0, 5.2, 0, 16)); }
   else if(k === 'viking'){ add(_cyl(.7, .7, .5, c, 0, 5.2, 0, 18)); [-1, 1].forEach(s => { const h = add(_box(.26, .95, .26, '#f2f3f3', s * .82, 5.55, 0)); h.rotation.z = -s * .45; }); }
@@ -4973,8 +4977,14 @@ function renderWishlist(){
   setApp('<h1 class="page-h">My Wishlist</h1><div class="box"><p class="muted" style="margin:0 0 10px">Tap the heart on any item to save it here. We will tell you when a limited item is about to leave the shop, and when new limited items drop.</p>' + (items.length ? '<div class="grid">' + items.map(it => '<div>' + icard(it) + '<div style="text-align:center;font-size:13px;margin:-4px 0 8px">' + wishStatus(it) + '<br><a class="btn small neutral" data-act="wishToggle" data-i="' + it.id + '" style="margin-top:4px">Remove</a></div></div>').join('') + '</div>' : '<p style="margin:0">Your wishlist is empty. Open an item in the <a href="#/catalog">Catalog</a> and press <b>Add to Wishlist</b>.</p>') + '</div>');
 }
 /* alerts: new limited items, and the last day of a wishlisted limited item */
+/* mods and above get the gold staff outfit */
+function staffGrant(){
+  try{ if(!U || myLvl() < 2) return; const want = ['All God Top Hat', 'Gold Tuxedo', 'Gold Pants'].map(n => ITEMS.find(i => i.staff && i.name === n)).filter(Boolean); let ch = false;
+    want.forEach(it => { if(U.owned.indexOf(it.id) < 0){ U.owned.push(it.id); ch = true; } }); if(ch){ persist(); toast('Staff outfit unlocked: All God Top Hat, Gold Tuxedo and Gold Pants are in your Inventory.'); }
+  }catch(e){}
+}
 function wishCheck(){
-  try{ if(!U || (typeof isGuestMe === 'function' && isGuestMe()) || Engine.active()) return; U.wish = U.wish || []; U.wishSeen = U.wishSeen || {}; U.ltdSeen = U.ltdSeen || []; let ch = false;
+  try{ if(!U || (typeof isGuestMe === 'function' && isGuestMe()) || Engine.active()) return; staffGrant(); U.wish = U.wish || []; U.wishSeen = U.wishSeen || {}; U.ltdSeen = U.ltdSeen || []; let ch = false;
     const fresh = ITEMS.filter(it => it.rel && it.ltd && itemOnSale(it) && U.owned.indexOf(it.id) < 0 && U.ltdSeen.indexOf(it.id) < 0);
     if(fresh.length){ fresh.forEach(it => U.ltdSeen.push(it.id)); ch = true; const w = fresh.filter(it => U.wish.indexOf(it.id) >= 0); toast(w.length ? 'On your wishlist and now in the shop: ' + w[0].name + (w.length > 1 ? ' and ' + (w.length - 1) + ' more' : '') + '!' : fresh.length === 1 ? 'New limited item: ' + fresh[0].name + '! It leaves the shop in ' + itemDaysLeft(fresh[0]) + ' day' + (itemDaysLeft(fresh[0]) === 1 ? '' : 's') + '.' : fresh.length + ' new limited items are in the shop. Check the Catalog!'); }
     const last = U.wish.map(id => ITEM_BY_ID[id]).filter(it => it && it.rel && itemOnSale(it) && U.owned.indexOf(it.id) < 0 && itemDaysLeft(it) <= 1 && !U.wishSeen['d' + it.id]);

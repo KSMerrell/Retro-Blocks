@@ -62,7 +62,9 @@ const NAME_RE = /^[A-Za-z0-9_]{3,20}$/;
 const hashPw = (pw, salt) => crypto.scryptSync(pw, salt, 32).toString('hex');
 const newToken = () => crypto.randomBytes(24).toString('hex');
 function cookieOf(req, k){ const m = (req.headers.cookie || '').split(/;\s*/).find(c => c.startsWith(k + '=')); return m ? decodeURIComponent(m.slice(k.length + 1)) : null; }
-function userOf(req){ const t = cookieOf(req, 'bp3'); const s = t && S.sessions[t]; if(!s || s.exp < Date.now()) return null; if(S.docs['bans/' + s.uid]) return null; return S.accounts[s.uid] || null; }
+const banOf = id => { const e = S.docs['bans/' + id]; if(!e) return null; const u = e.d && e.d.until; return (u && u < Date.now()) ? null : e; };
+const untilTxt = u => u ? ' until ' + new Date(u).toUTCString().replace(' GMT', ' UTC') : '';
+function userOf(req){ const t = cookieOf(req, 'bp3'); const s = t && S.sessions[t]; if(!s || s.exp < Date.now()) return null; if(banOf(s.uid)) return null; return S.accounts[s.uid] || null; }
 function startSession(res, uid, req, days){ try{ syncOwners(); }catch(e){}
   days = days || 180; const t = newToken(); S.sessions[t] = {uid, exp:Date.now() + days * 86400000}; markDirty();
   const secure = (req.headers['x-forwarded-proto'] || '').includes('https') ? '; Secure' : '';
@@ -401,7 +403,7 @@ const server = http.createServer((req, res) => {
     if(!b || throttled(ip)) return json(res, 429, {error:'Too many tries. Wait a few minutes.'});
     const a = S.accounts[byLower[String(b.username || '').trim().toLowerCase()]], pw = String(b.password || '');
     if(!a || !crypto.timingSafeEqual(Buffer.from(hashPw(pw, a.salt), 'hex'), Buffer.from(a.hash, 'hex'))) return json(res, 401, {error:'Incorrect username or password.'});
-    if(S.docs['bans/' + a.id]){ const rs = String((S.docs['bans/' + a.id].d || {}).reason || '').slice(0, 120); return json(res, 403, {error:'This account has been banned.' + (rs ? ' Reason: ' + rs : '')}); }
+    if(banOf(a.id)){ const bd = S.docs['bans/' + a.id].d || {}, rs = String(bd.reason || '').slice(0, 120); return json(res, 403, {error:'This account has been banned' + (bd.until ? untilTxt(bd.until) : ' forever') + '.' + (rs ? ' Reason: ' + rs : '')}); }
     startSession(res, a.id, req); json(res, 200, {ok:true, must:!!a.must});
   }); }
   if(req.method === 'POST' && url === '/api/recovery'){ const a = userOf(req); if(!a || a.guest) return json(res, 401, {error:'Please log in first.'}); return body(req, b => { if(!b || throttled(ip)) return json(res, 429, {error:'Too many tries. Wait a few minutes.'}); if(!crypto.timingSafeEqual(Buffer.from(hashPw(String(b.password || ''), a.salt), 'hex'), Buffer.from(a.hash, 'hex'))) return json(res, 401, {error:'Incorrect password.'}); json(res, 200, {ok:true, recovery:mkRecovery(a)}); }); }
@@ -413,7 +415,7 @@ const server = http.createServer((req, res) => {
     if(!crypto.timingSafeEqual(Buffer.from(hashPw(code, a.rsalt), 'hex'), Buffer.from(a.rhash, 'hex'))){ a.rfail = (a.rfail || 0) + 1; if(a.rfail >= 8){ a.rlock = Date.now() + 3600000; a.rfail = 0; } markDirty(); return json(res, 401, bad); }
     if(pw.length < 6 || pw.length > 100) return json(res, 400, {error:'Your new password must be at least 6 characters.'});
     if(pw.toLowerCase() === a.lower) return json(res, 400, {error:'Your password cannot be the same as your username.'});
-    if(S.docs['bans/' + a.id]) return json(res, 403, {error:'This account has been banned.'});
+    if(banOf(a.id)) return json(res, 403, {error:'This account has been banned.'});
     a.salt = crypto.randomBytes(16).toString('hex'); a.hash = hashPw(pw, a.salt); a.must = false; a.rlock = 0;
     Object.keys(S.sessions).forEach(t => { if(S.sessions[t].uid === a.id) delete S.sessions[t]; });
     const rec = mkRecovery(a); markDirty(); startSession(res, a.id, req); json(res, 200, {ok:true, recovery:rec});
@@ -449,8 +451,8 @@ const server = http.createServer((req, res) => {
     const nm = decodeURIComponent((req.url.split('name=')[1] || '').split('&')[0]).trim().toLowerCase(), a = S.accounts[byLower[nm]]; if(!a) return json(res, 404, {error:'No player with that username.'});
     const now = Date.now(), docs = k => Object.keys(S.docs).filter(x => x.startsWith(k)).map(x => S.docs[x].d), nameOf = id => (S.accounts[id] || {}).name || 'Unknown';
     const rep = docs('reports/'), about = rep.filter(r => r.who === a.id).sort((x, y) => y.t - x.t).slice(0, 15).map(r => ({by:nameOf(r.by), reason:r.reason, detail:String(r.detail || '').slice(0, 200), ctx:r.ctx, t:r.t})), byMe = rep.filter(r => r.by === a.id).length;
-    const ban = S.docs['bans/' + a.id], lk = S.docs['locks/' + a.id], mu = S.docs['mutes/' + a.id], ue = S.docs['uerr/' + a.id];
-    return json(res, 200, {name:a.name, guest:!!a.guest, created:a.created || 0, role:roleOf(a.id) || '', online:[...conns].some(c => c.uid === a.id), lastOn:lvl(u.id) >= 3 ? (a.lastOn || 0) : undefined, banned:ban ? {reason:String(ban.d.reason || '')} : null, locked:isLocked(a.id), muted:isMuted(a.id), hasEmail:!!a.email, errors:(ue && ue.d.list) || [], reports:about, reportsMade:byMe}); }
+    const ban = banOf(a.id), lk = S.docs['locks/' + a.id], mu = S.docs['mutes/' + a.id], ue = S.docs['uerr/' + a.id];
+    return json(res, 200, {name:a.name, guest:!!a.guest, created:a.created || 0, role:roleOf(a.id) || '', online:[...conns].some(c => c.uid === a.id), lastOn:lvl(u.id) >= 3 ? (a.lastOn || 0) : undefined, banned:ban ? {reason:String(ban.d.reason || ''), until:ban.d.until || 0} : null, locked:isLocked(a.id), muted:isMuted(a.id), hasEmail:!!a.email, errors:(ue && ue.d.list) || [], reports:about, reportsMade:byMe}); }
   if(req.method === 'GET' && url === '/api/me/code'){ const a = userOf(req); if(!a || a.guest || a.must) return json(res, 401, {}); if(!a.rcode && !a.rhash) mkRecovery(a); return json(res, 200, {code:a.rcode || '', old:!a.rcode && !!a.rhash}); }
   if(req.method === 'GET' && url === '/api/me/email'){ const a = userOf(req); if(!a) return json(res, 401, {}); return json(res, 200, {email:a.email || '', code:!!a.rhash}); }
   if(req.method === 'POST' && url === '/api/email'){ const a = userOf(req); if(!a || a.guest || a.must) return json(res, 401, {error:'Please log in with a full account first.'}); return body(req, b => {
@@ -476,7 +478,7 @@ const server = http.createServer((req, res) => {
   }); }
   if(req.method === 'POST' && url === '/api/acct/save'){ const a = userOf(req); if(!a) return json(res, 401, {}); const t = newToken(); S.sessions[t] = {uid:a.id, exp:Date.now() + 180 * 86400000}; markDirty(); return json(res, 200, {name:a.name, token:t}); }
   if(req.method === 'POST' && url === '/api/acct/switch'){ return body(req, b => {
-    const t = String((b && b.token) || ''), ss = S.sessions[t], a = ss && ss.exp > Date.now() && !S.docs['bans/' + ss.uid] && S.accounts[ss.uid];
+    const t = String((b && b.token) || ''), ss = S.sessions[t], a = ss && ss.exp > Date.now() && !banOf(ss.uid) && S.accounts[ss.uid];
     if(!a) return json(res, 401, {error:'That saved login expired. Please log in again.'});
     const secure = (req.headers['x-forwarded-proto'] || '').includes('https') ? '; Secure' : '';
     res.setHeader('Set-Cookie', 'bp3=' + t + '; Path=/; HttpOnly; SameSite=Lax; Max-Age=' + 180 * 86400 + secure); json(res, 200, {ok:true, name:a.name});

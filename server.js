@@ -91,7 +91,8 @@ function allowRead(uid, collPath){ const s = segs(collPath); if(s[0] === 'data' 
 // write rules per collection: returns true when allowed
 const smallImg = v => v == null || (typeof v === 'string' && v.length < 60000 && (v === '' || v.startsWith('data:image/')));
 const HEXC = v => v == null || (typeof v === 'string' && /^#[0-9a-fA-F]{6}$/.test(v));
-const validItem = d => ['shirt', 'pants', 'hat', 'gear'].includes(d.type) && (d.type === 'hat' ? ['cap', 'top', 'fedora', 'box'].includes(d.kind) : d.type === 'gear' ? ['flag', 'sign'].includes(d.kind) : (d.kind == null || d.kind === '')) && HEXC(d.c1) && HEXC(d.c2) && (d.type !== 'gear' || (typeof d.img === 'string' && d.img.length > 0)) && typeof d.name === 'string' && d.name.length >= 2 && d.name.length <= 40 && Number.isInteger(d.price) && d.price >= 0 && d.price <= 1000 && smallImg(d.img);
+const VOXOK = d => typeof d.vox === 'string' && d.vox.length >= 4 && d.vox.length <= 8000 && /^([0-9a-f]{3}[0-9a-v])+$/.test(d.vox) && typeof d.pal === 'string' && /^#[0-9a-fA-F]{6}(,#[0-9a-fA-F]{6}){0,31}$/.test(d.pal);
+const validItem = d => ['shirt', 'pants', 'hat', 'gear', 'face'].includes(d.type) && (d.type === 'hat' ? ['cap', 'top', 'fedora', 'box', 'vox'].includes(d.kind) : d.type === 'gear' ? ['flag', 'sign', 'vox'].includes(d.kind) : (d.kind == null || d.kind === '')) && (d.kind !== 'vox' || VOXOK(d)) && (d.px == null || typeof d.px === 'boolean') && HEXC(d.c1) && HEXC(d.c2) && ((d.type !== 'gear' && d.type !== 'face') || d.kind === 'vox' || (typeof d.img === 'string' && d.img.length > 0)) && typeof d.name === 'string' && d.name.length >= 2 && d.name.length <= 40 && Number.isInteger(d.price) && d.price >= 0 && d.price <= 1000 && smallImg(d.img);
 
 /* ---- word filter ---- */
 const BAD_WORDS = ['fuck','fucker','fucking','shit','shitty','bitch','bastard','asshole','dick','dickhead','cock','pussy','cunt','whore','slut','nigger','nigga','faggot','fag','retard','retarded','rape','rapist','nazi','hitler','porn','sex','sexy','nude','nudes','penis','vagina','boob','boobs','cum','kys'];
@@ -108,7 +109,7 @@ function badText(str){
 const siteDown = () => { const st = S.docs['site/status']; return !!(st && st.d && st.d.mode === 'down' && !(st.d.until && st.d.until < Date.now())); };
 const isLocked = uid => { const l = S.docs['locks/' + uid]; return !!(l && l.d && (!l.d.until || l.d.until > Date.now()) && lvl(uid) < 3); };
 const isMuted = uid => { const m = S.docs['mutes/' + uid]; return !!(m && m.d && m.d.until > Date.now() && lvl(uid) < 3); };
-const SKIP_KEYS = new Set(['img', 'icon', 'bricks', 'state', 'c', 'ids']);
+const SKIP_KEYS = new Set(['img', 'icon', 'bricks', 'state', 'c', 'ids', 'vox', 'pal']);
 function docHasBad(v, depth){ depth = depth || 0; if(depth > 3 || v == null) return false; if(typeof v === 'string') return v.length < 3000 && badText(v); if(Array.isArray(v)) return v.slice(0, 40).some(x => docHasBad(x, depth + 1)); if(typeof v === 'object') return Object.keys(v).some(k => !SKIP_KEYS.has(k) && docHasBad(v[k], depth + 1)); return false; }
 const FILTERED = new Set(['gsounds', 'messages', 'wall', 'feed', 'groups', 'games', 'items', 'ads', 'profiles', 'names', 'models', 'cplaces']);
 function bricksBad(str){ if(typeof str !== 'string') return false; const rows = str.split(';'); for(let i = 0; i < rows.length && i < 2600; i++){ const k = rows[i].indexOf('|'); if(k < 0) continue; let t = ''; try{ t = decodeURIComponent(rows[i].slice(k + 1)); }catch(e){ return true; } const lim = Number(rows[i].split(',')[7]) === 43 ? 2000 : 80; if(t.length > lim || badText(t)) return true; } return false; }

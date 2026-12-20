@@ -431,6 +431,39 @@ label.f{display:block;font-weight:600;margin:10px 0 4px}
 .frpop .frbtns button:hover{background:rgba(255,255,255,.12)}
 #gBoard .gr[data-u]{pointer-events:auto;cursor:pointer}#gBoard .gr[data-u]:hover{background:rgba(255,255,255,.16)}
 @media (prefers-reduced-motion:reduce){.frpop{animation:none}}
+#stu{position:fixed;inset:0;z-index:320;background:#1b1f26;color:#e8ecf2;display:flex;flex-direction:column;font-family:inherit}
+#stu .stu-bar{display:flex;align-items:center;gap:8px;padding:8px 12px;background:#12151a;border-bottom:1px solid #000;flex:none}
+#stu .stu-bar b{font-size:17px}#stu .stu-grow{flex:1}#stu .stu-cnt{font-size:13px;color:#9aa6b8;margin-right:6px}
+#stu .stu-main{flex:1;display:flex;min-height:0;overflow:auto}
+#stu .stu-tools{display:flex;flex-direction:column;gap:4px;padding:8px;background:#161a20;border-right:1px solid #000;flex:none;width:74px}
+#stu .stu-tools button{background:#262c36;border:1px solid #39414f;color:#dfe5ee;border-radius:3px;padding:6px 2px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;font:inherit;font-size:12px}
+#stu .stu-tools button.on{background:#0a6fb8;border-color:#4db3ff;color:#fff}#stu .stu-tools button:hover{background:#323a47}#stu .stu-tools button.on:hover{background:#0a6fb8}
+#stu .stu-ic{width:22px;height:22px;display:block;background:currentColor;-webkit-mask:var(--m) center/contain no-repeat;mask:var(--m) center/contain no-repeat}
+#stu .stu-pen{--m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 21l3.5-1 12-12-2.5-2.5-12 12L3 21zM17.5 4l2.5 2.5 1.2-1.2a1 1 0 000-1.4l-1.1-1.1a1 1 0 00-1.4 0L17.5 4z'/%3E%3C/svg%3E")}
+#stu .stu-eraser{--m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M16.2 3.3l4.5 4.5a1.5 1.5 0 010 2.1L11 19.5H6l-3-3a1.5 1.5 0 010-2.1L14.1 3.3a1.5 1.5 0 012.1 0zM8 19.5h12v1.5H8z'/%3E%3C/svg%3E")}
+#stu .stu-fill{--m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M11 2l8 8-8.5 8.5a2 2 0 01-2.8 0L3.5 14.3a2 2 0 010-2.8L11 2zm9.5 13s2 2.4 2 3.7a2 2 0 11-4 0c0-1.3 2-3.7 2-3.7z'/%3E%3C/svg%3E")}
+#stu .stu-line{--m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 19L19 3l2 2L5 21z'/%3E%3C/svg%3E")}
+#stu .stu-rect{--m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 5h18v14H3V5zm2.5 2.5v9h13v-9h-13z'/%3E%3C/svg%3E")}
+#stu .stu-oval{--m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 4c5 0 9 3.6 9 8s-4 8-9 8-9-3.6-9-8 4-8 9-8zm0 2.5c-3.6 0-6.5 2.4-6.5 5.5s2.9 5.5 6.5 5.5 6.5-2.4 6.5-5.5S15.6 6.5 12 6.5z'/%3E%3C/svg%3E")}
+#stu .stu-pick{--m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M20.7 5.6l-2.3-2.3a1 1 0 00-1.4 0l-3 3-1.3-1.3-1.4 1.4 1 1L4 15.8V20h4.2l8.1-8.3 1 1 1.4-1.4-1.3-1.3 3-3a1 1 0 000-1.4z'/%3E%3C/svg%3E")}
+#stu .stu-paint{--m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M18 4H6a2 2 0 00-2 2v3a2 2 0 002 2h12a2 2 0 002-2V6a2 2 0 00-2-2zM11 13v2H9v6h4v-6h-2v-2z'/%3E%3C/svg%3E")}
+#stu .stu-center{flex:1;min-width:0;padding:10px;display:flex;flex-direction:column;gap:8px;align-items:center;overflow:auto}
+#stu .stu-wrap{max-width:100%;overflow:auto;background:#0d1014;border:1px solid #000;padding:0;line-height:0}
+#stu canvas#pxv,#stu canvas#vxV{display:block;cursor:crosshair;image-rendering:pixelated;max-width:none}
+#stu .stu-hint{font-size:12px;color:#8c97a8;min-height:16px}
+#stu .stu-side{width:272px;flex:none;background:#161a20;border-left:1px solid #000;padding:10px;overflow:auto;display:flex;flex-direction:column;gap:6px}
+#stu .stu-h{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:#8c97a8;margin-top:6px}
+#stu .stu-row{display:flex;gap:6px;align-items:center}#stu .stu-row.wrap{flex-wrap:wrap}
+#stu .stu-lb{display:flex;gap:6px;align-items:center;font-size:13px;color:#cdd5e1}
+#stu .stu-b{background:#2a313c;border:1px solid #434c5b;color:#e8ecf2;border-radius:3px;padding:6px 12px;font:inherit;font-weight:700;cursor:pointer}
+#stu .stu-b:hover{background:#364050}#stu .stu-b.sm{padding:4px 9px;font-size:13px}#stu .stu-b.on{background:#0a6fb8;border-color:#4db3ff}#stu .stu-b.ok{background:#02b757;border-color:#02b757;color:#fff}#stu .stu-b.ok:hover{background:#05c961}
+#stu input[type=color]{width:42px;height:32px;padding:0;border:1px solid #434c5b;background:none;cursor:pointer}
+#stu input[type=text],#stu select{background:#0f1217;border:1px solid #434c5b;color:#e8ecf2;border-radius:3px;padding:5px 7px;font:inherit;font-size:13px;width:100%;min-width:0}
+#stu .stu-pal{display:grid;grid-template-columns:repeat(8,1fr);gap:3px}
+#stu .stu-sw{aspect-ratio:1;border:1px solid rgba(255,255,255,.25);border-radius:2px;cursor:pointer;padding:0}#stu .stu-sw.on{outline:2px solid #4db3ff;outline-offset:1px}
+#stu .stu-note{font-size:12px;color:#8c97a8;margin:0}
+#stu canvas#pxPrev,#stu canvas#vxP{background:#0d1014;border:1px solid #000;align-self:center;image-rendering:pixelated;max-width:100%}
+@media (max-width:760px){#stu .stu-main{flex-wrap:wrap}#stu .stu-tools{flex-direction:row;width:100%;border-right:0;border-bottom:1px solid #000;overflow:auto}#stu .stu-tools button{min-width:58px}#stu .stu-center{flex:1 1 100%;order:2;padding:6px}#stu .stu-side{width:100%;order:3;border-left:0;border-top:1px solid #000}}
 @media (prefers-reduced-motion:reduce){#alertbar div,#gToast{animation:none;transition:none}}
 
 #gTray{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(36px + env(safe-area-inset-bottom,0px));display:flex;align-items:center;gap:8px;background:rgba(20,22,28,.72);border:2px solid rgba(255,255,255,.5);padding:6px 14px;color:#fff;min-height:46px;cursor:pointer}
@@ -962,6 +995,7 @@ function canvasTex(key, size, draw){
 }
 function faceTex(item){
   const k = item ? item.s.k : 'smile';
+  if(k === 'uface'){ ugcImg(item); return canvasTex('faceu' + item.id + (_ugcReady[item.id] ? 'r' : ''), 128, (g, N) => { g.imageSmoothingEnabled = false; if(_ugcReady[item.id]) g.drawImage(_ugcImgs[item.id], 0, 0, N, N); }); }
   return canvasTex('face' + k, 128, (g) => {
     g.fillStyle = '#1b1b1b'; g.strokeStyle = '#1b1b1b'; g.lineCap = 'round'; g.lineWidth = 7;
     const eyes = (y, rx, ry) => { g.beginPath(); g.ellipse(44, y, rx, ry, 0, 0, 6.3); g.fill(); g.beginPath(); g.ellipse(84, y, rx, ry, 0, 0, 6.3); g.fill(); };
@@ -986,14 +1020,14 @@ const _ugcImgs = {}, _ugcReady = {};
 function ugcImg(item){ if(!_ugcImgs[item.id]){ const im = new Image(); im.onload = () => { _ugcReady[item.id] = true; if(typeof onUgcLoad === 'function') onUgcLoad(item.id); }; im.src = item.s.img; _ugcImgs[item.id] = im; } return _ugcImgs[item.id]; }
 function ugcDecal(item, w, h, x, y, z){
   if(item.s.img) ugcImg(item);
-  const tex = canvasTex('ud' + item.id + (_ugcReady[item.id] ? 'r' : ''), 128, (g, N) => { if(_ugcReady[item.id]) g.drawImage(_ugcImgs[item.id], 0, 0, N, N); });
+  const tex = canvasTex('ud' + item.id + (_ugcReady[item.id] ? 'r' : ''), 128, (g, N) => { if(_ugcReady[item.id]){ g.imageSmoothingEnabled = !item.s.px; g.drawImage(_ugcImgs[item.id], 0, 0, N, N); g.imageSmoothingEnabled = true; } });
   const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshLambertMaterial({color:'#ffffff', map:tex, transparent:true, side:THREE.DoubleSide})); m.position.set(x, y, z); return m;
 }
 function shirtTex(item){
   const s = item.s; if(s.p === 'img') ugcImg(item);
   return canvasTex('shirt' + item.id + (s.p === 'img' && _ugcReady[item.id] ? 'r' : ''), s.p === 'guest' ? 256 : 128, (g, N) => {
     g.fillStyle = s.c1; g.fillRect(0, 0, N, N);
-    if(s.p === 'img'){ if(_ugcReady[item.id]) g.drawImage(_ugcImgs[item.id], 0, 0, N, N); }
+    if(s.p === 'img'){ if(_ugcReady[item.id]){ g.imageSmoothingEnabled = !s.px; g.drawImage(_ugcImgs[item.id], 0, 0, N, N); g.imageSmoothingEnabled = true; } }
     if(s.p === 'stripes'){ g.fillStyle = s.c2; for(let y = 8; y < N; y += 32) g.fillRect(0, y, N, 16); }
     else if(s.p === 'hood'){ g.fillStyle = s.c2; g.fillRect(0, 0, N, 14); g.fillRect(30, 76, 68, 34); g.fillStyle = s.c1; g.fillRect(32, 78, 64, 30); g.fillStyle = '#e8e8e8'; g.fillRect(50, 14, 3, 34); g.fillRect(75, 14, 3, 34); }
     else if(s.p === 'heart'){ g.fillStyle = s.c2; g.beginPath(); g.moveTo(64, 96); g.bezierCurveTo(24, 68, 38, 38, 64, 58); g.bezierCurveTo(90, 38, 104, 68, 64, 96); g.fill(); }
@@ -1012,12 +1046,58 @@ function shirtTex(item){
     if(s.p !== 'img' && s.p !== 'guest'){ const u = N / 128; g.fillStyle = 'rgba(0,0,0,.16)'; g.fillRect(0, N - 7 * u, N, 7 * u); g.fillStyle = 'rgba(0,0,0,.28)'; g.beginPath(); g.moveTo(40 * u, 0); g.lineTo(88 * u, 0); g.lineTo(64 * u, 16 * u); g.closePath(); g.fill(); g.fillStyle = 'rgba(255,255,255,.1)'; g.fillRect(0, 0, 3 * u, N); g.fillStyle = 'rgba(0,0,0,.1)'; g.fillRect(N - 3 * u, 0, 3 * u, N); g.fillStyle = 'rgba(0,0,0,.05)'; for(let y = 20 * u; y < N - 10 * u; y += 22 * u) g.fillRect(0, y, N, 2 * u); }
   });
 }
+/* ===================== Item Studio: voxel and pixel helpers ===================== */
+const VX_N = 16, VX_S = .15, VX_MAXV = 2000;
+const STU_PAL = ['#000000','#3a3a42','#6b6f78','#a3a2a5','#d9dde3','#ffffff','#7a0f0f','#c4281c','#ff6a1f','#f5cd30','#fff3a0','#a6e22e','#287f47','#0b5a3a','#5dffb0','#12a89d','#9fe3ff','#00a2ff','#0d69ac','#1d1747','#6b327c','#a34b9e','#e0589a','#ffb3d1','#4a2c12','#8a5a2b','#b8651b','#da8541','#e8c8a0','#f2d3b0','#5a6b3a','#c8a96a'];
+const vxIdx = (x, y, z) => x + VX_N * (y + VX_N * z);
+function voxEncode(arr, pal){
+  const used = [], remap = {}; let out = '';
+  for(let i = 0; i < arr.length; i++){ const v = arr[i]; if(v && !(v in remap)){ remap[v] = used.length; used.push(pal[v - 1]); } }
+  for(let z = 0; z < VX_N; z++) for(let y = 0; y < VX_N; y++) for(let x = 0; x < VX_N; x++){ const v = arr[vxIdx(x, y, z)]; if(v) out += x.toString(16) + y.toString(16) + z.toString(16) + remap[v].toString(32); }
+  return {vox:out, pal:used.join(','), n:out.length / 4};
+}
+function voxDecode(vox, pal){
+  const cols = String(pal || '').split(',').filter(Boolean), cells = [];
+  if(typeof vox !== 'string' || vox.length % 4 || vox.length > VX_MAXV * 4) return cells;
+  for(let i = 0; i < vox.length; i += 4){
+    const x = parseInt(vox[i], 16), y = parseInt(vox[i + 1], 16), z = parseInt(vox[i + 2], 16), c = parseInt(vox[i + 3], 32);
+    if(!(x >= 0 && y >= 0 && z >= 0) || !cols[c]) continue; cells.push({x, y, z, c:cols[c]});
+  }
+  return cells;
+}
+const VX_FACES = [
+  {n:[1, 0, 0], c:[[1, 0, 0], [1, 1, 0], [1, 1, 1], [1, 0, 1]]}, {n:[-1, 0, 0], c:[[0, 0, 1], [0, 1, 1], [0, 1, 0], [0, 0, 0]]},
+  {n:[0, 1, 0], c:[[0, 1, 1], [1, 1, 1], [1, 1, 0], [0, 1, 0]]}, {n:[0, -1, 0], c:[[0, 0, 0], [1, 0, 0], [1, 0, 1], [0, 0, 1]]},
+  {n:[0, 0, 1], c:[[0, 0, 1], [1, 0, 1], [1, 1, 1], [0, 1, 1]]}, {n:[0, 0, -1], c:[[1, 0, 0], [0, 0, 0], [0, 1, 0], [1, 1, 0]]}];
+/* turns blocks into triangle arrays, hiding faces that touch another block. mode 'hat' sits above the head, 'gear' is held in the hand */
+function voxGeom(cells, mode){
+  const occ = new Set(); cells.forEach(c => occ.add(c.x + ',' + c.y + ',' + c.z));
+  const map = mode === 'gear' ? (x, y, z) => [(x - 8) * VX_S, (y - 8) * VX_S, (z - 3) * VX_S] : (x, y, z) => [(x - 8) * VX_S, y * VX_S, (z - 8) * VX_S];
+  const pos = [], nor = [], col = [], rgb = {};
+  const rgbOf = h => rgb[h] || (rgb[h] = [parseInt(h.slice(1, 3), 16) / 255, parseInt(h.slice(3, 5), 16) / 255, parseInt(h.slice(5, 7), 16) / 255]);
+  cells.forEach(c => {
+    const cc = rgbOf(c.c);
+    VX_FACES.forEach(f => {
+      if(occ.has((c.x + f.n[0]) + ',' + (c.y + f.n[1]) + ',' + (c.z + f.n[2]))) return;
+      const q = f.c.map(v => map(c.x + v[0], c.y + v[1], c.z + v[2]));
+      [0, 1, 2, 0, 2, 3].forEach(i => { pos.push(q[i][0], q[i][1], q[i][2]); nor.push(f.n[0], f.n[1], f.n[2]); col.push(cc[0], cc[1], cc[2]); });
+    });
+  });
+  return {pos, nor, col};
+}
+function voxMesh(s, mode){
+  const g = new THREE.Group(), cells = voxDecode(s.vox, s.pal); if(!cells.length) return g;
+  const d = voxGeom(cells, mode), geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(d.pos, 3)); geo.setAttribute('normal', new THREE.Float32BufferAttribute(d.nor, 3)); geo.setAttribute('color', new THREE.Float32BufferAttribute(d.col, 3));
+  const m = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({vertexColors:true})); m.castShadow = true; if(mode !== 'gear') m.position.y = 4.0; g.add(m); return g;
+}
 const _M = c => new THREE.MeshLambertMaterial({color:c});
 function _box(w, h, d, c, x, y, z, emi){ const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), _M(c)); m.position.set(x, y, z); m.castShadow = true; if(emi) m.material.emissive = new THREE.Color(emi); return m; }
 function _cyl(rt, rb, h, c, x, y, z, seg, emi){ const m = new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, h, seg || 16), _M(c)); m.position.set(x, y, z); m.castShadow = true; if(emi) m.material.emissive = new THREE.Color(emi); return m; }
 
 function buildHat(item, A){
   const g = new THREE.Group(), c = item.s.c, k = item.s.k, add = m => { g.add(m); return m; };
+  if(k === 'vox'){ return voxMesh(item.s, 'hat'); }
   if(k === 'box'){ add(_box(1.38, .9, 1.38, c, 0, 5.2, 0)); }
   else if(k === 'cap'){ add(_cyl(.68, .68, .42, c, 0, 5.2, 0, 18)); add(_box(1.1, .1, .7, c, 0, 5.02, .85)); }
   else if(k === 'godtop'){ add(_cyl(.98, .98, .1, c, 0, 5.04, 0, 20, '#4a3500')); add(_cyl(.62, .62, 1.3, c, 0, 5.65, 0, 18, '#4a3500')); add(_cyl(.64, .64, .24, '#ffffff', 0, 5.3, 0, 18, '#555555')); add(_box(.24, .24, .08, '#c4281c', 0, 5.3, .66, '#550000')); const ht = new THREE.Mesh(new THREE.TorusGeometry(.5, .06, 8, 24), _M('#fff3a0')); ht.material.emissive = new THREE.Color('#aa8800'); ht.rotation.x = Math.PI / 2; ht.position.set(0, 6.6, 0); add(ht); }
@@ -1070,6 +1150,7 @@ function buildHat(item, A){
 }
 function buildGear(item, A){
   const g = new THREE.Group(), k = item.s.k, add = m => { g.add(m); return m; };
+  if(k === 'uvox'){ return voxMesh(item.s, 'gear'); }
   if(k === 'uflag' || k === 'usign'){
     const pole = add(_cyl(.08, .08, k === 'uflag' ? 3.6 : 1.6, item.s.c || '#6b4a2f', 0, 0, k === 'uflag' ? 1.3 : .5, 8)); pole.rotation.x = Math.PI / 2;
     if(k === 'uflag'){ add(_cyl(.14, .14, .14, '#f5cd30', 0, 0, 3.2, 8, '#4a3500')); const c1 = ugcDecal(item, 2, 1.4, 1.05, 0, 2.45); c1.rotation.x = Math.PI / 2; add(c1); }
@@ -3977,7 +4058,7 @@ function registerUGC(){
   for(let i = ITEMS.length - 1; i >= 0; i--) if(ITEMS[i].ugc) ITEMS.splice(i, 1);
   const live = {};
   ITEMDOCS.forEach(d => {
-    const it = {id:+d.id, type:d.type, name:d.name, price:d.price, cur:'R', desc:d.desc || '', ltd:false, val:0, ugc:true, creator:nameOf(d.creator) === 'Unknown' ? 'A player' : nameOf(d.creator), creatorId:d.creator, updated:d.t || 0, s:d.type === 'shirt' ? {c1:d.c1 || '#ffffff', c2:'#ffffff', p:'img', img:d.img || ''} : d.type === 'hat' ? {c:d.c1 || '#c4281c', k:d.kind || 'cap', img:d.img || ''} : d.type === 'gear' ? {c:d.c1 || '#6b4a2f', k:d.kind === 'sign' ? 'usign' : 'uflag', img:d.img || ''} : {c:d.c1 || '#2b4a8a', s:d.c2 || '#ffffff', img:d.img || ''}};
+    const it = {id:+d.id, type:d.type, name:d.name, price:d.price, cur:'R', desc:d.desc || '', ltd:false, val:0, ugc:true, creator:nameOf(d.creator) === 'Unknown' ? 'A player' : nameOf(d.creator), creatorId:d.creator, updated:d.t || 0, s:d.type === 'shirt' ? {c1:d.c1 || '#ffffff', c2:'#ffffff', p:'img', img:d.img || '', px:!!d.px} : d.type === 'hat' ? {c:d.c1 || '#c4281c', k:d.kind || 'cap', img:d.img || '', px:!!d.px, vox:d.vox || '', pal:d.pal || ''} : d.type === 'gear' ? {c:d.c1 || '#6b4a2f', k:d.kind === 'sign' ? 'usign' : d.kind === 'vox' ? 'uvox' : 'uflag', img:d.img || '', px:!!d.px, vox:d.vox || '', pal:d.pal || ''} : d.type === 'face' ? {k:'uface', img:d.img || '', px:true} : {c:d.c1 || '#2b4a8a', s:d.c2 || '#ffffff', img:d.img || '', px:!!d.px}};
     live[it.id] = 1; ITEMS.push(it); ITEM_BY_ID[it.id] = it; UGC_SEEN[it.id] = it;
     if(it.s.img && typeof ugcImg === 'function') ugcImg(it);
   });
@@ -4402,7 +4483,7 @@ const streakNext = () => (U.lastDay === dayKey(new Date(Date.now() - 86400000)) 
 const STREAK_MS = {14:[100, 'Streak Flame Crown'], 30:[300, 'Streak Frost Halo'], 60:[600, 'Streak Legend Crown']};
 const dailyAmt = () => DAILY[(streakNext() - 1) % 7];
 function dailyBody(){ const st = streakNext(), cur = (st - 1) % 7; return '<p style="margin:0 0 10px">Log in every day to keep your streak going. Day 7 pays the most!</p><div class="daily">' + DAILY.map((a, i) => '<div class="dd' + (i === cur ? ' now' : i < cur ? ' done' : '') + '"><span>Day ' + (i + 1) + '</span><b><i class="tok"></i>' + a + '</b></div>').join('') + '</div><p style="margin:10px 0 0"><b>Streak bonuses:</b> day 14 = +100 tokens and the Flame Crown, day 30 = +300 tokens and the Frost Halo, day 60 = +600 tokens and the Legend Crown.</p><p class="muted" style="margin:10px 0 0">Current streak: ' + (st - 1) + ' day' + (st - 1 === 1 ? '' : 's') + '. You also get 10 tickets.</p>'; }
-const NEW_VER = 'v2026-12-22', NEW_LIST = ['<b>20 new limited items</b> are in the Catalog for one week only: crowns, halos, helmets, shirts and pants. The old limited items have left the shop, and everyone who owns one keeps it.', '<b>Friend requests</b> now pop up in the bottom right with Accept and Decline, even in a game. Click a player in the in-game player list to add them.', '<b>Classic touches:</b> chat names now come in the classic colors, and most games start you on a spawn pad.', '<b>Code in Builder Studio:</b> the new <b>Code Script</b> part lets you write your own scripts to make parts move, hide, change color, heal, launch or teleport players, and more.', 'The <b>pause menu</b> has a new look with Report and Screenshot tabs, and it asks before you reset or leave.', '<b>Tokens</b> now spawn in every game every 5 minutes. Follow the blue beam to grab one (+5 tokens).', '<b>Spinning coins</b> pop up in all games, and Builder Studio has new <b>Coin Spawn</b> and <b>Token Spawn</b> parts.', '<b>Controller support:</b> plug in a gamepad. Sticks move and look, A jumps, X or RT uses your item, Y interacts, Start pauses.', 'Builder Studio now allows <b>2500 parts</b> per place.'];
+const NEW_VER = 'v2026-12-23', NEW_LIST = ['<b>The item maker is way bigger:</b> paint shirts, pants, signs, flags and faces pixel by pixel, and build your own 3D hats and held items one block at a time. Open Create, then Make Items.', '<b>20 new limited items</b> are in the Catalog for one week only: crowns, halos, helmets, shirts and pants. The old limited items have left the shop, and everyone who owns one keeps it.', '<b>Friend requests</b> now pop up in the bottom right with Accept and Decline, even in a game. Click a player in the in-game player list to add them.', '<b>Classic touches:</b> chat names now come in the classic colors, and most games start you on a spawn pad.', '<b>Code in Builder Studio:</b> the new <b>Code Script</b> part lets you write your own scripts to make parts move, hide, change color, heal, launch or teleport players, and more.', 'The <b>pause menu</b> has a new look with Report and Screenshot tabs, and it asks before you reset or leave.', '<b>Tokens</b> now spawn in every game every 5 minutes. Follow the blue beam to grab one (+5 tokens).', '<b>Spinning coins</b> pop up in all games, and Builder Studio has new <b>Coin Spawn</b> and <b>Token Spawn</b> parts.', '<b>Controller support:</b> plug in a gamepad. Sticks move and look, A jumps, X or RT uses your item, Y interacts, Start pauses.', 'Builder Studio now allows <b>2500 parts</b> per place.'];
 function newsModal(){ if(!U || U.newSeen === NEW_VER || Engine.active()) return; modal("What's New", '<ul style="margin:0;padding-left:20px;line-height:1.6">' + NEW_LIST.map(t => '<li>' + t + '</li>').join('') + '</ul>', [{label:'Nice!', cls:'green', fn:() => { U.newSeen = NEW_VER; persist(); }}]); }
 function dailyModal(){ if(!U || !dailyReady() || Engine.active()) return; modal('Daily Reward', dailyBody(), [{label:'Later', cls:'neutral'}, {label:'Claim +' + dailyAmt() + ' tokens', cls:'green', fn:() => { ACTIONS.claimDaily(); }}]); }
 function statusOf(id){ const pg = playingOf(id); return pg && gameById(pg.g) ? 'Playing ' + gameById(pg.g).name : isOnline(id) ? 'Online' : 'Offline'; }
@@ -5112,23 +5193,287 @@ function onUgcLoad(){
 function renderCreate(){
   const tab = route().query.tab || 'places', on = t => tab === t ? 'on' : '';
   const tabs = '<div class="box" style="padding-bottom:0"><div class="tabs"><a href="#/create" class="' + on('places') + '">My Places</a><a href="#/create?tab=items" class="' + on('items') + '">Make Items</a><a href="#/create?tab=ads" class="' + on('ads') + '">Ads</a></div></div>';
-  if(tab === 'items'){ setApp('<h1 class="page-h">Create</h1>' + tabs + createItemsHtml()); bindPicker('ciFile', 'item', 128, 128, 45000, 'ciPrev'); const t = $('#ciType'), fl = $('#ciFile'); const sync = () => { const v = t.value; $('#ciBgBox').hidden = v !== 'shirt'; $('#ciShapeBox').hidden = v !== 'hat'; $('#ciColBox').hidden = v === 'shirt'; $('#ciC2Box').hidden = v !== 'pants'; $('#ciColLbl').textContent = v === 'pants' ? 'Main color' : v === 'hat' ? 'Hat color' : v === 'flag' ? 'Pole color' : 'Frame color'; $('#ciPicNote').textContent = ({shirt:'Your picture is cropped to a square and printed on the front of the shirt.', pants:'Optional. A picture printed on the front of both legs.', hat:'Optional. A picture on the front of the hat.', flag:'Required. This is the picture on the flag.', sign:'Required. This is the picture on the sign.'})[v]; }; t.onchange = sync; sync(); let bgTouched = false; $('#ciBg').oninput = () => { bgTouched = true; }; const oc = fl.onchange; fl.onchange = e => { oc && oc(e); setTimeout(() => { if(!bgTouched && PICK.item && PICK.item.cv) $('#ciBg').value = avgColor(PICK.item.cv); }, 500); }; }
+  if(tab === 'items'){ setApp('<h1 class="page-h">Create</h1>' + tabs + createItemsHtml()); bindPicker('ciFile', 'item', 128, 128, 45000, 'ciPrev'); const t = $('#ciType'), fl = $('#ciFile'); const sync = () => { const v = t.value; $('#ciBgBox').hidden = v !== 'shirt'; $('#ciShapeBox').hidden = v !== 'hat'; $('#ciColBox').hidden = v === 'shirt' || v === 'face' || v === 'vhat' || v === 'vgear'; $('#ciPic').hidden = v === 'vhat' || v === 'vgear'; $('#ciVox').hidden = !(v === 'vhat' || v === 'vgear'); $('#ciC2Box').hidden = v !== 'pants'; $('#ciColLbl').textContent = v === 'pants' ? 'Main color' : v === 'hat' ? 'Hat color' : v === 'flag' ? 'Pole color' : 'Frame color'; $('#ciPicNote').textContent = ({shirt:'Your picture is cropped to a square and printed on the front of the shirt.', pants:'Optional. A picture printed on the front of both legs.', hat:'Optional. A picture on the front of the hat.', flag:'Required. This is the picture on the flag.', sign:'Required. This is the picture on the sign.', face:'Required. Paint it or upload it. It goes on the front of the head.'})[v] || ''; }; t.onchange = sync; sync(); let bgTouched = false; $('#ciBg').oninput = () => { bgTouched = true; }; const oc = fl.onchange; fl.onchange = e => { oc && oc(e); setTimeout(() => { if(!bgTouched && PICK.item && PICK.item.cv) $('#ciBg').value = avgColor(PICK.item.cv); }, 500); }; }
   else if(tab === 'ads'){ setApp('<h1 class="page-h">Create</h1>' + tabs + createAdsHtml()); bindPicker('adFile', 'ad', 300, 250, 50000, 'adPrev'); }
   else setApp('<h1 class="page-h">Create</h1>' + tabs + createPlacesHtml());
+}
+/* ===================== Item Studio: pixel painter ===================== */
+let STU = null;
+function stuClose(){ if(!STU) return; document.removeEventListener('keydown', STU.key, true); if(STU.root.parentNode) STU.root.parentNode.removeChild(STU.root); STU = null; document.documentElement.style.overflow = ''; }
+function stuOpen(title, bodyHtml, keyFn){
+  stuClose(); const root = document.createElement('div'); root.id = 'stu'; root.setAttribute('role', 'dialog'); root.setAttribute('aria-modal', 'true'); root.innerHTML = bodyHtml; document.body.appendChild(root); document.documentElement.style.overflow = 'hidden';
+  STU = {root, key:keyFn}; document.addEventListener('keydown', keyFn, true); return root;
+}
+const stuHex = c => ('0' + c.toString(16)).slice(-2);
+function pxEditor(o){
+  let N = o.size || 64, zoom = 8, tool = 'pen', brush = 1, filled = false, mx = false, my = false, grid = true, color = '#000000', alpha = 100, showBg = !!o.bg, recent = [], down = false, last = null, snap = null, start = null;
+  const art = document.createElement('canvas'); art.width = art.height = N; let g = art.getContext('2d', {willReadFrequently:true}); const undo = [], redo = [];
+  const sizes = [16, 32, 48, 64, 96, 128];
+  const root = stuOpen('Pixel Painter',
+    '<div class="stu-bar"><b>' + esc(o.title || 'Pixel Painter') + '</b><span class="stu-grow"></span><button type="button" class="stu-b" id="stuCancel">Cancel</button><button type="button" class="stu-b ok" id="stuDone">Done</button></div>'
+    + '<div class="stu-main"><div class="stu-tools" id="pxTools">'
+    + [['pen', 'Pen', 'P'], ['eraser', 'Eraser', 'E'], ['fill', 'Fill', 'G'], ['line', 'Line', 'L'], ['rect', 'Box', 'R'], ['oval', 'Oval', 'O'], ['pick', 'Pick', 'I']].map(t => '<button type="button" data-t="' + t[0] + '" title="' + t[1] + ' (' + t[2] + ')"><i class="stu-ic stu-' + t[0] + '"></i><span>' + t[1] + '</span></button>').join('')
+    + '</div><div class="stu-center"><div class="stu-wrap"><canvas id="pxv"></canvas></div><div class="stu-hint" id="pxHint"></div></div>'
+    + '<div class="stu-side"><div class="stu-h">Color</div><div class="stu-row"><input type="color" id="pxCol" value="#000000"><input type="text" id="pxHex" maxlength="7" value="#000000" aria-label="Hex color"></div><div class="stu-row"><label class="stu-lb" style="flex:1">Opacity <input type="range" id="pxAlpha" min="5" max="100" value="100" style="flex:1"> <b id="pxAv">100</b>%</label></div>'
+    + '<div class="stu-pal" id="pxPal"></div><div class="stu-h">Recent</div><div class="stu-pal" id="pxRec"></div>'
+    + '<div class="stu-h">Brush</div><div class="stu-row" id="pxBr">' + [1, 2, 3, 4, 6].map(b => '<button type="button" class="stu-b sm" data-b="' + b + '">' + b + '</button>').join('') + '</div>'
+    + '<label class="stu-lb"><input type="checkbox" id="pxFill"> Filled boxes and ovals</label><label class="stu-lb"><input type="checkbox" id="pxMX"> Mirror left to right</label><label class="stu-lb"><input type="checkbox" id="pxMY"> Mirror top to bottom</label>'
+    + '<div class="stu-h">View</div><div class="stu-row"><button type="button" class="stu-b sm" id="pxZo">&minus;</button><b id="pxZv"></b><button type="button" class="stu-b sm" id="pxZi">+</button><label class="stu-lb"><input type="checkbox" id="pxGrid" checked> Grid</label></div>'
+    + (o.bg ? '<label class="stu-lb"><input type="checkbox" id="pxBg" checked> Show the shirt color behind it</label>' : '')
+    + '<div class="stu-h">Canvas size</div><div class="stu-row"><select id="pxSize">' + sizes.map(s => '<option value="' + s + '"' + (s === N ? ' selected' : '') + '>' + s + ' x ' + s + '</option>').join('') + '</select></div>'
+    + '<div class="stu-h">Actions</div><div class="stu-row wrap"><button type="button" class="stu-b sm" id="pxUndo">Undo</button><button type="button" class="stu-b sm" id="pxRedo">Redo</button><button type="button" class="stu-b sm" id="pxFH">Flip &harr;</button><button type="button" class="stu-b sm" id="pxFV">Flip &updownarrow;</button><button type="button" class="stu-b sm" id="pxClr">Clear</button><label class="stu-b sm" for="pxImp" style="cursor:pointer">Import picture</label><input type="file" id="pxImp" accept="image/*" hidden></div>'
+    + '<div class="stu-h">Preview</div><canvas id="pxPrev" width="96" height="96"></canvas></div></div>', e => stuKey(e));
+  const $$ = s => root.querySelector(s), view = $$('#pxv'), vg = view.getContext('2d'), prev = $$('#pxPrev'), pg = prev.getContext('2d');
+  function hexToRgba(h, a){ return [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16), Math.round(a * 2.55)]; }
+  function resize(){ view.width = view.height = N * zoom; $$('#pxZv').textContent = zoom + 'x'; draw(); }
+  function draw(){
+    const W = N * zoom; vg.clearRect(0, 0, W, W); const cs = Math.max(8, Math.round(zoom * 1.5));
+    for(let y = 0; y < W; y += cs) for(let x = 0; x < W; x += cs){ vg.fillStyle = ((x / cs + y / cs) & 1) ? '#e4e4e4' : '#f8f8f8'; vg.fillRect(x, y, cs, cs); }
+    if(o.bg && showBg){ vg.fillStyle = o.bg; vg.fillRect(0, 0, W, W); }
+    vg.imageSmoothingEnabled = false; vg.drawImage(art, 0, 0, W, W);
+    if(grid && zoom >= 6){ vg.strokeStyle = 'rgba(0,0,0,.18)'; vg.lineWidth = 1; vg.beginPath(); for(let i = 0; i <= N; i++){ vg.moveTo(i * zoom + .5, 0); vg.lineTo(i * zoom + .5, W); vg.moveTo(0, i * zoom + .5); vg.lineTo(W, i * zoom + .5); } vg.stroke(); }
+    if(mx || my){ vg.strokeStyle = 'rgba(0,140,255,.8)'; vg.lineWidth = 1; vg.beginPath(); if(mx){ vg.moveTo(W / 2, 0); vg.lineTo(W / 2, W); } if(my){ vg.moveTo(0, W / 2); vg.lineTo(W, W / 2); } vg.stroke(); }
+    pg.clearRect(0, 0, 96, 96); if(o.bg && showBg){ pg.fillStyle = o.bg; pg.fillRect(0, 0, 96, 96); } pg.imageSmoothingEnabled = false; pg.drawImage(art, 0, 0, 96, 96);
+  }
+  const px1 = g.createImageData(1, 1);
+  function setPx(x, y, erase){
+    if(x < 0 || y < 0 || x >= N || y >= N) return; const rgba = erase ? [0, 0, 0, 0] : hexToRgba(color, alpha); px1.data.set(rgba); g.putImageData(px1, x, y);
+  }
+  function plot(x, y, erase){
+    const h = Math.floor((brush - 1) / 2);
+    const one = (px, py) => { for(let dy = 0; dy < brush; dy++) for(let dx = 0; dx < brush; dx++) setPx(px - h + dx, py - h + dy, erase); };
+    one(x, y); if(mx) one(N - 1 - x, y); if(my) one(x, N - 1 - y); if(mx && my) one(N - 1 - x, N - 1 - y);
+  }
+  function lineAB(a, b, f){ let x0 = a[0], y0 = a[1]; const x1 = b[0], y1 = b[1], dx = Math.abs(x1 - x0), dy = -Math.abs(y1 - y0), sx = x0 < x1 ? 1 : -1, sy = y0 < y1 ? 1 : -1; let er = dx + dy; for(;;){ f(x0, y0); if(x0 === x1 && y0 === y1) break; const e2 = 2 * er; if(e2 >= dy){ er += dy; x0 += sx; } if(e2 <= dx){ er += dx; y0 += sy; } } }
+  function rectAB(a, b, f){ const x0 = Math.min(a[0], b[0]), x1 = Math.max(a[0], b[0]), y0 = Math.min(a[1], b[1]), y1 = Math.max(a[1], b[1]); for(let y = y0; y <= y1; y++) for(let x = x0; x <= x1; x++) if(filled || x === x0 || x === x1 || y === y0 || y === y1) f(x, y); }
+  function ovalAB(a, b, f){ const x0 = Math.min(a[0], b[0]), x1 = Math.max(a[0], b[0]), y0 = Math.min(a[1], b[1]), y1 = Math.max(a[1], b[1]), cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, rx = (x1 - x0) / 2 + .5, ry = (y1 - y0) / 2 + .5; for(let y = y0; y <= y1; y++) for(let x = x0; x <= x1; x++){ const nx = (x - cx) / rx, ny = (y - cy) / ry, d = nx * nx + ny * ny; if(d <= 1 && (filled || d > Math.pow(1 - 1.6 / Math.min(rx, ry), 2) || Math.min(rx, ry) < 2)) f(x, y); } }
+  function flood(x, y, erase){
+    const id = g.getImageData(0, 0, N, N), d = id.data, i0 = (y * N + x) * 4, tr = d[i0], tg = d[i0 + 1], tb = d[i0 + 2], ta = d[i0 + 3], nc = erase ? [0, 0, 0, 0] : hexToRgba(color, alpha);
+    if(tr === nc[0] && tg === nc[1] && tb === nc[2] && ta === nc[3]) return; const st = [[x, y]];
+    while(st.length){ const p = st.pop(), px = p[0], py = p[1]; if(px < 0 || py < 0 || px >= N || py >= N) continue; const i = (py * N + px) * 4; if(d[i] !== tr || d[i + 1] !== tg || d[i + 2] !== tb || d[i + 3] !== ta) continue; d[i] = nc[0]; d[i + 1] = nc[1]; d[i + 2] = nc[2]; d[i + 3] = nc[3]; st.push([px + 1, py], [px - 1, py], [px, py + 1], [px, py - 1]); }
+    g.putImageData(id, 0, 0);
+  }
+  function pushUndo(){ undo.push(g.getImageData(0, 0, N, N)); if(undo.length > 60) undo.shift(); redo.length = 0; }
+  function doUndo(){ if(!undo.length) return; redo.push(g.getImageData(0, 0, N, N)); g.putImageData(undo.pop(), 0, 0); draw(); }
+  function doRedo(){ if(!redo.length) return; undo.push(g.getImageData(0, 0, N, N)); g.putImageData(redo.pop(), 0, 0); draw(); }
+  function setColor(c, noRecent){ color = c; $$('#pxCol').value = c; $$('#pxHex').value = c; if(!noRecent){ recent = [c].concat(recent.filter(x => x !== c)).slice(0, 14); paintRecent(); } }
+  function paintRecent(){ $$('#pxRec').innerHTML = recent.map(c => '<button type="button" class="stu-sw" style="background:' + c + '" data-c="' + c + '" aria-label="' + c + '"></button>').join(''); }
+  $$('#pxPal').innerHTML = STU_PAL.map(c => '<button type="button" class="stu-sw" style="background:' + c + '" data-c="' + c + '" aria-label="' + c + '"></button>').join('');
+  function pt(ev){ const r = view.getBoundingClientRect(); return [Math.max(0, Math.min(N - 1, Math.floor((ev.clientX - r.left) * N / r.width))), Math.max(0, Math.min(N - 1, Math.floor((ev.clientY - r.top) * N / r.height)))]; }
+  function hint(p){ $$('#pxHint').textContent = p ? 'x ' + p[0] + ', y ' + p[1] + '   (' + N + ' x ' + N + ')' : N + ' x ' + N + ' pixels'; }
+  view.style.touchAction = 'none';
+  view.onpointerdown = ev => {
+    ev.preventDefault(); try{ view.setPointerCapture(ev.pointerId); }catch(e){} const p = pt(ev); start = last = p; down = true;
+    if(tool === 'pick'){ const d = g.getImageData(p[0], p[1], 1, 1).data; if(d[3]){ setColor('#' + stuHex(d[0]) + stuHex(d[1]) + stuHex(d[2])); tool = 'pen'; syncTools(); } down = false; return; }
+    pushUndo();
+    if(tool === 'fill'){ flood(p[0], p[1], ev.button === 2); down = false; draw(); return; }
+    if(tool === 'pen' || tool === 'eraser'){ plot(p[0], p[1], tool === 'eraser' || ev.button === 2); draw(); } else snap = g.getImageData(0, 0, N, N);
+  };
+  view.onpointermove = ev => {
+    const p = pt(ev); hint(p); if(!down) return;
+    if(tool === 'pen' || tool === 'eraser'){ lineAB(last, p, (x, y) => plot(x, y, tool === 'eraser' || ev.buttons === 2)); last = p; draw(); }
+    else { g.putImageData(snap, 0, 0); const f = (x, y) => plot(x, y, false); (tool === 'line' ? lineAB : tool === 'rect' ? rectAB : ovalAB)(start, p, f); draw(); }
+  };
+  const up = ev => { if(!down) return; down = false; snap = null; const c = color; if(tool !== 'eraser') setColor(c); draw(); };
+  view.onpointerup = up; view.onpointercancel = up; view.onpointerleave = () => hint(null); view.oncontextmenu = e => e.preventDefault();
+  function syncTools(){ root.querySelectorAll('#pxTools button').forEach(b => b.classList.toggle('on', b.dataset.t === tool)); root.querySelectorAll('#pxBr button').forEach(b => b.classList.toggle('on', +b.dataset.b === brush)); }
+  root.querySelectorAll('#pxTools button').forEach(b => b.onclick = () => { tool = b.dataset.t; syncTools(); });
+  root.querySelectorAll('#pxBr button').forEach(b => b.onclick = () => { brush = +b.dataset.b; syncTools(); });
+  root.addEventListener('click', ev => { const sw = ev.target.closest && ev.target.closest('.stu-sw'); if(sw){ setColor(sw.dataset.c); } });
+  $$('#pxCol').oninput = e => setColor(e.target.value, true); $$('#pxCol').onchange = e => setColor(e.target.value);
+  $$('#pxHex').onchange = e => { let v = e.target.value.trim(); if(/^[0-9a-f]{6}$/i.test(v)) v = '#' + v; if(/^#[0-9a-f]{6}$/i.test(v)) setColor(v.toLowerCase()); else e.target.value = color; };
+  $$('#pxAlpha').oninput = e => { alpha = +e.target.value; $$('#pxAv').textContent = alpha; };
+  $$('#pxFill').onchange = e => { filled = e.target.checked; }; $$('#pxMX').onchange = e => { mx = e.target.checked; draw(); }; $$('#pxMY').onchange = e => { my = e.target.checked; draw(); };
+  $$('#pxGrid').onchange = e => { grid = e.target.checked; draw(); }; if(o.bg) $$('#pxBg').onchange = e => { showBg = e.target.checked; draw(); };
+  $$('#pxZi').onclick = () => { zoom = Math.min(32, zoom + (zoom < 8 ? 1 : 2)); resize(); }; $$('#pxZo').onclick = () => { zoom = Math.max(2, zoom - (zoom <= 8 ? 1 : 2)); resize(); };
+  $$('#pxUndo').onclick = doUndo; $$('#pxRedo').onclick = doRedo;
+  $$('#pxClr').onclick = () => { pushUndo(); g.clearRect(0, 0, N, N); draw(); };
+  $$('#pxFH').onclick = () => { pushUndo(); const t = document.createElement('canvas'); t.width = t.height = N; t.getContext('2d').drawImage(art, 0, 0); g.clearRect(0, 0, N, N); g.save(); g.translate(N, 0); g.scale(-1, 1); g.drawImage(t, 0, 0); g.restore(); draw(); };
+  $$('#pxFV').onclick = () => { pushUndo(); const t = document.createElement('canvas'); t.width = t.height = N; t.getContext('2d').drawImage(art, 0, 0); g.clearRect(0, 0, N, N); g.save(); g.translate(0, N); g.scale(1, -1); g.drawImage(t, 0, 0); g.restore(); draw(); };
+  $$('#pxSize').onchange = e => {
+    const n = +e.target.value; if(n === N) return; pushUndo(); const t = document.createElement('canvas'); t.width = t.height = N; t.getContext('2d').drawImage(art, 0, 0);
+    art.width = art.height = n; g = art.getContext('2d', {willReadFrequently:true}); g.imageSmoothingEnabled = false; g.clearRect(0, 0, n, n); g.drawImage(t, 0, 0, n, n); N = n; undo.length = 0; redo.length = 0; zoom = Math.max(3, Math.min(16, Math.floor(512 / N))); resize();
+  };
+  $$('#pxImp').onchange = e => { const f = e.target.files && e.target.files[0]; if(!f) return; const u = URL.createObjectURL(f), im = new Image(); im.onload = () => { pushUndo(); const sc = Math.max(N / im.width, N / im.height), dw = im.width * sc, dh = im.height * sc; g.imageSmoothingEnabled = im.width > N; g.clearRect(0, 0, N, N); g.drawImage(im, (N - dw) / 2, (N - dh) / 2, dw, dh); g.imageSmoothingEnabled = false; URL.revokeObjectURL(u); draw(); }; im.onerror = () => toast('Could not read that picture.', true); im.src = u; e.target.value = ''; };
+  $$('#stuCancel').onclick = () => stuClose();
+  $$('#stuDone').onclick = () => {
+    const d = g.getImageData(0, 0, N, N).data; let any = false; for(let i = 3; i < d.length; i += 4) if(d[i]){ any = true; break; }
+    if(!any && !o.allowEmpty){ toast('Draw something first.', true); return; }
+    const url = art.toDataURL('image/png'); if(url.length > 55000){ toast('That is too detailed to save. Try a smaller canvas or fewer colors.', true); return; }
+    const cb = o.onDone; stuClose(); cb(url, art);
+  };
+  function stuKey(e){
+    const t = e.target, typing = t && /INPUT|SELECT|TEXTAREA/.test(t.tagName) && t.type !== 'checkbox' && t.type !== 'range';
+    if((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z'){ e.preventDefault(); e.shiftKey ? doRedo() : doUndo(); return; }
+    if((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y'){ e.preventDefault(); doRedo(); return; }
+    if(e.key === 'Escape' && !typing){ e.preventDefault(); e.stopPropagation(); stuClose(); return; }
+    if(typing || e.ctrlKey || e.metaKey || e.altKey) return;
+    const k = e.key.toLowerCase(), m = {p:'pen', e:'eraser', g:'fill', l:'line', r:'rect', o:'oval', i:'pick'}; if(m[k]){ tool = m[k]; syncTools(); e.preventDefault(); }
+    else if(k === '[') { brush = Math.max(1, brush - 1); syncTools(); } else if(k === ']') { brush = Math.min(6, brush + 1); syncTools(); }
+    else if(k === '+' || k === '=') $$('#pxZi').click(); else if(k === '-') $$('#pxZo').click(); else if(k === 'h'){ $$('#pxGrid').click(); }
+  }
+  if(o.src){ const im = new Image(); im.onload = () => { g.imageSmoothingEnabled = false; g.clearRect(0, 0, N, N); g.drawImage(im, 0, 0, N, N); draw(); }; im.src = o.src; }
+  zoom = Math.max(3, Math.min(16, Math.floor(512 / N))); syncTools(); setColor('#000000', true); resize(); hint(null);
+}
+/* ===================== Item Studio: block builder ===================== */
+/* draws the blocks as an isometric picture. rot turns the model in 90 degree steps */
+function vxIso(cv, arr, pal, rot, guide, mode){
+  const g = cv.getContext('2d'), W = cv.width, H = cv.height; g.clearRect(0, 0, W, H);
+  const a = Math.floor(Math.min(W / 33, H / 30)), ox = W / 2, oy = H * .5 + a * 2;
+  const P = (X, Y, Z) => [ox + (X - Z) * a, oy + (X + Z) * a / 2 - Y * a];
+  const rotXZ = (x, z) => rot === 0 ? [x, z] : rot === 1 ? [15 - z, x] : rot === 2 ? [15 - x, 15 - z] : [z, 15 - x];
+  const shade = (h, f) => { const r = parseInt(h.slice(1, 3), 16), gg = parseInt(h.slice(3, 5), 16), b = parseInt(h.slice(5, 7), 16); return 'rgb(' + Math.min(255, Math.round(r * f)) + ',' + Math.min(255, Math.round(gg * f)) + ',' + Math.min(255, Math.round(b * f)) + ')'; };
+  const poly = (pts, fill, stroke) => { g.beginPath(); pts.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.closePath(); g.fillStyle = fill; g.fill(); if(stroke){ g.strokeStyle = stroke; g.lineWidth = 1; g.stroke(); } };
+  const box = (x0, y0, z0, x1, y1, z1, col, al) => { const t = [P(x0, y1, z0), P(x1, y1, z0), P(x1, y1, z1), P(x0, y1, z1)], fz = [P(x0, y0, z1), P(x1, y0, z1), P(x1, y1, z1), P(x0, y1, z1)], fx = [P(x1, y0, z0), P(x1, y0, z1), P(x1, y1, z1), P(x1, y1, z0)]; g.globalAlpha = al; poly(t, shade(col, 1.15)); poly(fz, shade(col, .85)); poly(fx, shade(col, .65)); g.globalAlpha = 1; };
+  // floor grid
+  g.strokeStyle = 'rgba(120,130,150,.35)'; g.lineWidth = 1; g.beginPath(); for(let i = 0; i <= 16; i += 2){ let p = P(i, 0, 0), q = P(i, 0, 16); g.moveTo(p[0], p[1]); g.lineTo(q[0], q[1]); p = P(0, 0, i); q = P(16, 0, i); g.moveTo(p[0], p[1]); g.lineTo(q[0], q[1]); } g.stroke();
+  const list = [];
+  for(let z = 0; z < VX_N; z++) for(let y = 0; y < VX_N; y++) for(let x = 0; x < VX_N; x++){ const v = arr[vxIdx(x, y, z)]; if(v){ const r = rotXZ(x, z); list.push([r[0], y, r[1], pal[v - 1]]); } }
+  list.sort((p, q) => (p[0] + p[2]) - (q[0] + q[2]) || p[1] - q[1] || p[0] - q[0]);
+  if(guide){ if(mode === 'gear'){ const c = rotXZ(7, 3), d = rotXZ(9, 4); box(Math.min(c[0], d[0]), 7, Math.min(c[1], d[1]), Math.max(c[0], d[0]), 9, Math.max(c[1], d[1]), '#ffc83c', .5); } else { const c = rotXZ(4, 4), d = rotXZ(12, 12); box(Math.min(c[0], d[0]), 0, Math.min(c[1], d[1]), Math.max(c[0], d[0]), 7, Math.max(c[1], d[1]), '#8da2c0', .28); } }
+  list.forEach(c => { const x = c[0], y = c[1], z = c[2]; poly([P(x, y + 1, z), P(x + 1, y + 1, z), P(x + 1, y + 1, z + 1), P(x, y + 1, z + 1)], shade(c[3], 1.12), 'rgba(0,0,0,.18)'); poly([P(x, y, z + 1), P(x + 1, y, z + 1), P(x + 1, y + 1, z + 1), P(x, y + 1, z + 1)], shade(c[3], .84), 'rgba(0,0,0,.18)'); poly([P(x + 1, y, z), P(x + 1, y, z + 1), P(x + 1, y + 1, z + 1), P(x + 1, y + 1, z)], shade(c[3], .62), 'rgba(0,0,0,.18)'); });
+}
+function vxTemplate(name, arr){
+  arr.fill(0); const B = (x0, y0, z0, x1, y1, z1, c) => { for(let z = z0; z <= z1; z++) for(let y = y0; y <= y1; y++) for(let x = x0; x <= x1; x++) arr[vxIdx(x, y, z)] = c + 1; };
+  const gold = 9, red = 7, gray = 3, dgray = 1, brown = 25, white = 5, blue = 17;
+  if(name === 'block') B(4, 7, 4, 11, 10, 11, red);
+  else if(name === 'top'){ B(2, 7, 2, 13, 7, 13, dgray); B(4, 8, 4, 11, 13, 11, dgray); B(4, 8, 4, 11, 8, 11, red); }
+  else if(name === 'crown'){ B(4, 7, 4, 11, 8, 11, gold); for(const [x, z] of [[4, 4], [4, 11], [11, 4], [11, 11], [7, 4], [8, 4], [7, 11], [8, 11], [4, 7], [4, 8], [11, 7], [11, 8]]) B(x, 9, z, x, 11, z, gold); }
+  else if(name === 'wizard'){ B(2, 7, 2, 13, 7, 13, blue); for(let i = 0; i < 6; i++) B(4 + i, 8 + i, 4 + i, 11 - i, 8 + i, 11 - i, blue); }
+  else if(name === 'horns'){ B(5, 7, 5, 10, 8, 10, gray); for(let i = 0; i < 5; i++){ B(3 - Math.min(i, 2), 9 + i, 7, 4 - Math.min(i, 2), 9 + i, 8, white); B(11 + Math.min(i, 2), 9 + i, 7, 12 + Math.min(i, 2), 9 + i, 8, white); } }
+  else if(name === 'sword'){ B(7, 7, 2, 8, 8, 3, brown); B(5, 7, 4, 10, 8, 4, gold); B(7, 7, 5, 8, 8, 13, gray); B(7, 7, 14, 8, 8, 14, white); }
+  else if(name === 'wand'){ B(7, 7, 2, 8, 8, 9, brown); B(6, 6, 10, 9, 9, 13, gold); }
+}
+function vxEditor(o){
+  const mode = o.mode === 'gear' ? 'gear' : 'hat', arr = new Uint8Array(VX_N * VX_N * VX_N), pal = STU_PAL.slice();
+  if(o.vox){ const cells = voxDecode(o.vox, o.pal), seen = {}; let nf = 31; cells.forEach(c => { let i = seen[c.c]; if(i == null){ i = pal.indexOf(c.c); if(i < 0){ i = Math.max(0, nf--); pal[i] = c.c; } seen[c.c] = i; } arr[vxIdx(c.x, c.y, c.z)] = i + 1; }); }
+  let tool = 'pen', cur = 9, axis = 'z', slice = mode === 'gear' ? 3 : 8, mirror = mode === 'hat', guide = true, onion = true, rot = 0, down = false, hover = null, boxStart = null;
+  const undo = [], redo = [], CS = 26;
+  const root = stuOpen('Block Builder',
+    '<div class="stu-bar"><b>' + esc(o.title || 'Block Builder') + '</b><span class="stu-grow"></span><span class="stu-cnt" id="vxCnt"></span><button type="button" class="stu-b" id="stuCancel">Cancel</button><button type="button" class="stu-b ok" id="stuDone">Done</button></div>'
+    + '<div class="stu-main"><div class="stu-tools" id="vxTools">' + [['pen', 'Place', 'P'], ['erase', 'Erase', 'E'], ['paint', 'Paint', 'B'], ['pick', 'Pick', 'I'], ['fill', 'Fill', 'G'], ['box', 'Box', 'X']].map(t => '<button type="button" data-t="' + t[0] + '" title="' + t[1] + ' (' + t[2] + ')"><i class="stu-ic stu-' + (t[0] === 'erase' ? 'eraser' : t[0] === 'pen' ? 'pen' : t[0] === 'box' ? 'rect' : t[0]) + '"></i><span>' + t[1] + '</span></button>').join('') + '</div>'
+    + '<div class="stu-center"><div class="stu-row" id="vxAx"><button type="button" class="stu-b sm" data-a="z">Front view</button><button type="button" class="stu-b sm" data-a="x">Side view</button><button type="button" class="stu-b sm" data-a="y">Top view</button></div>'
+    + '<div class="stu-row"><label class="stu-lb" style="flex:1">Layer <input type="range" id="vxSl" min="0" max="15" value="' + slice + '" style="flex:1"> <b id="vxSv"></b></label></div>'
+    + '<div class="stu-wrap"><canvas id="vxV" width="' + CS * 16 + '" height="' + CS * 16 + '"></canvas></div><div class="stu-hint" id="vxHint"></div></div>'
+    + '<div class="stu-side"><div class="stu-h">Preview</div><canvas id="vxP" width="260" height="260"></canvas><div class="stu-row"><button type="button" class="stu-b sm" id="vxRL">&#8634; Turn</button><button type="button" class="stu-b sm" id="vxRR">Turn &#8635;</button></div>'
+    + '<label class="stu-lb"><input type="checkbox" id="vxMir"' + (mirror ? ' checked' : '') + '> Mirror left to right</label><label class="stu-lb"><input type="checkbox" id="vxGd" checked> Show ' + (mode === 'gear' ? 'where your hand holds it' : 'the head size') + '</label><label class="stu-lb"><input type="checkbox" id="vxOn" checked> Show nearby layers faded</label>'
+    + '<div class="stu-h">Colors</div><div class="stu-row"><input type="color" id="vxCol"><input type="text" id="vxHex" maxlength="7" aria-label="Hex color"></div><div class="stu-pal" id="vxPal"></div><p class="stu-note">Pick a swatch, then change its color to make it your own. Blocks using that swatch change too.</p>'
+    + '<div class="stu-h">Start from</div><div class="stu-row"><select id="vxTpl"><option value="">Choose a shape...</option><option value="clear">Empty</option>' + (mode === 'hat' ? '<option value="block">Block hat</option><option value="top">Top hat</option><option value="crown">Crown</option><option value="wizard">Wizard hat</option><option value="horns">Horns</option>' : '<option value="sword">Sword</option><option value="wand">Wand</option>') + '</select></div>'
+    + '<div class="stu-h">Actions</div><div class="stu-row wrap"><button type="button" class="stu-b sm" id="vxUndo">Undo</button><button type="button" class="stu-b sm" id="vxRedo">Redo</button><button type="button" class="stu-b sm" id="vxClrL">Clear layer</button><button type="button" class="stu-b sm" id="vxFlip">Flip &harr;</button><button type="button" class="stu-b sm" id="vxTurn">Turn 90&deg;</button></div>'
+    + '<div class="stu-h">Move everything</div><div class="stu-row wrap">' + [['l', '&larr;'], ['r', '&rarr;'], ['u', '&uarr;'], ['d', '&darr;'], ['f', 'Forward'], ['b', 'Back']].map(m => '<button type="button" class="stu-b sm" data-m="' + m[0] + '">' + m[1] + '</button>').join('') + '</div></div></div>', e => keyFn(e));
+  const $$ = s => root.querySelector(s), cv = $$('#vxV'), g = cv.getContext('2d'), pv = $$('#vxP');
+  const count = () => { let n = 0; for(let i = 0; i < arr.length; i++) if(arr[i]) n++; return n; };
+  // map a cell of the 2D slice (u,v) to a block position
+  const toXYZ = (u, v) => axis === 'z' ? [u, 15 - v, slice] : axis === 'x' ? [slice, 15 - v, u] : [u, slice, v];
+  const inGuide = (x, y, z) => mode === 'gear' ? (x >= 7 && x <= 8 && y >= 7 && y <= 8 && z === 3) : (x >= 4 && x <= 11 && y <= 6 && z >= 4 && z <= 11);
+  function draw(){
+    g.clearRect(0, 0, cv.width, cv.height);
+    for(let v = 0; v < 16; v++) for(let u = 0; u < 16; u++){
+      const p = toXYZ(u, v); g.fillStyle = ((u + v) & 1) ? '#2b3038' : '#323843'; g.fillRect(u * CS, v * CS, CS, CS);
+      if(guide && inGuide(p[0], p[1], p[2])){ g.fillStyle = mode === 'gear' ? 'rgba(255,200,60,.35)' : 'rgba(140,165,200,.22)'; g.fillRect(u * CS, v * CS, CS, CS); }
+      if(onion){ for(const d of [-1, 1]){ const s2 = slice + d; if(s2 < 0 || s2 > 15) continue; const q = axis === 'z' ? [u, 15 - v, s2] : axis === 'x' ? [s2, 15 - v, u] : [u, s2, v], val = arr[vxIdx(q[0], q[1], q[2])]; if(val){ g.globalAlpha = .2; g.fillStyle = pal[val - 1]; g.fillRect(u * CS, v * CS, CS, CS); g.globalAlpha = 1; } } }
+      const val = arr[vxIdx(p[0], p[1], p[2])]; if(val){ g.fillStyle = pal[val - 1]; g.fillRect(u * CS + 1, v * CS + 1, CS - 2, CS - 2); g.fillStyle = 'rgba(255,255,255,.22)'; g.fillRect(u * CS + 1, v * CS + 1, CS - 2, 4); }
+    }
+    g.strokeStyle = 'rgba(255,255,255,.1)'; g.lineWidth = 1; g.beginPath(); for(let i = 0; i <= 16; i++){ g.moveTo(i * CS + .5, 0); g.lineTo(i * CS + .5, cv.height); g.moveTo(0, i * CS + .5); g.lineTo(cv.width, i * CS + .5); } g.stroke();
+    if(mirror){ g.strokeStyle = 'rgba(0,160,255,.8)'; g.beginPath(); if(axis !== 'x'){ g.moveTo(cv.width / 2, 0); g.lineTo(cv.width / 2, cv.height); } g.stroke(); }
+    if(boxStart && hover){ g.strokeStyle = '#fff'; g.lineWidth = 2; g.strokeRect(Math.min(boxStart[0], hover[0]) * CS + 1, Math.min(boxStart[1], hover[1]) * CS + 1, (Math.abs(boxStart[0] - hover[0]) + 1) * CS - 2, (Math.abs(boxStart[1] - hover[1]) + 1) * CS - 2); }
+    else if(hover){ g.strokeStyle = '#fff'; g.lineWidth = 2; g.strokeRect(hover[0] * CS + 1, hover[1] * CS + 1, CS - 2, CS - 2); }
+    $$('#vxSv').textContent = (slice + 1) + ' of 16'; $$('#vxCnt').textContent = count() + ' / ' + VX_MAXV + ' blocks';
+    vxIso(pv, arr, pal, rot, guide, mode);
+  }
+  let raf = 0; const redraw = () => { if(!raf) raf = requestAnimationFrame(() => { raf = 0; draw(); }); };
+  function pushUndo(){ undo.push(arr.slice()); if(undo.length > 50) undo.shift(); redo.length = 0; }
+  const doUndo = () => { if(!undo.length) return; redo.push(arr.slice()); arr.set(undo.pop()); draw(); }, doRedo = () => { if(!redo.length) return; undo.push(arr.slice()); arr.set(redo.pop()); draw(); };
+  function put(x, y, z, val){
+    if(x < 0 || y < 0 || z < 0 || x > 15 || y > 15 || z > 15) return;
+    const set = (a, b, c) => { const i = vxIdx(a, b, c); if(val && !arr[i] && count() >= VX_MAXV){ if(!put.warned){ toast('That is the most blocks one item can have (' + VX_MAXV + ').', true); put.warned = true; setTimeout(() => { put.warned = false; }, 2500); } return; } arr[i] = val; };
+    set(x, y, z); if(mirror) set(15 - x, y, z);
+  }
+  function flood(x, y, z, val){
+    const t = arr[vxIdx(x, y, z)]; if(t === val) return; const st = [[x, y, z]]; let guard = 0;
+    while(st.length && guard++ < 6000){ const p = st.pop(); if(p[0] < 0 || p[1] < 0 || p[2] < 0 || p[0] > 15 || p[1] > 15 || p[2] > 15) continue; if(arr[vxIdx(p[0], p[1], p[2])] !== t) continue; put(p[0], p[1], p[2], val);
+      if(axis === 'z') st.push([p[0] + 1, p[1], p[2]], [p[0] - 1, p[1], p[2]], [p[0], p[1] + 1, p[2]], [p[0], p[1] - 1, p[2]]); else if(axis === 'x') st.push([p[0], p[1] + 1, p[2]], [p[0], p[1] - 1, p[2]], [p[0], p[1], p[2] + 1], [p[0], p[1], p[2] - 1]); else st.push([p[0] + 1, p[1], p[2]], [p[0] - 1, p[1], p[2]], [p[0], p[1], p[2] + 1], [p[0], p[1], p[2] - 1]); }
+  }
+  function cell(ev){ const r = cv.getBoundingClientRect(); return [Math.max(0, Math.min(15, Math.floor((ev.clientX - r.left) * 16 / r.width))), Math.max(0, Math.min(15, Math.floor((ev.clientY - r.top) * 16 / r.height)))]; }
+  function apply(c, erase){
+    const p = toXYZ(c[0], c[1]), i = vxIdx(p[0], p[1], p[2]);
+    if(tool === 'pen') put(p[0], p[1], p[2], erase ? 0 : cur + 1); else if(tool === 'erase') put(p[0], p[1], p[2], 0); else if(tool === 'paint'){ if(arr[i]) put(p[0], p[1], p[2], cur + 1); }
+  }
+  cv.style.touchAction = 'none';
+  cv.onpointerdown = ev => {
+    ev.preventDefault(); try{ cv.setPointerCapture(ev.pointerId); }catch(e){} const c = cell(ev), p = toXYZ(c[0], c[1]);
+    if(tool === 'pick'){ const v = arr[vxIdx(p[0], p[1], p[2])]; if(v){ setCur(v - 1); tool = 'pen'; syncTools(); } return; }
+    pushUndo(); down = true; hover = c;
+    if(tool === 'fill'){ flood(p[0], p[1], p[2], ev.button === 2 ? 0 : cur + 1); down = false; draw(); return; }
+    if(tool === 'box'){ boxStart = c; draw(); return; }
+    apply(c, ev.button === 2); redraw();
+  };
+  cv.onpointermove = ev => { const c = cell(ev); hover = c; const p = toXYZ(c[0], c[1]); $$('#vxHint').textContent = 'x ' + p[0] + '  y ' + p[1] + '  z ' + p[2]; if(down && tool !== 'box' && tool !== 'fill') apply(c, ev.buttons === 2); redraw(); };
+  const up = ev => {
+    if(!down) return; down = false;
+    if(tool === 'box' && boxStart){ const c = cell(ev), erase = ev.button === 2; for(let u = Math.min(boxStart[0], c[0]); u <= Math.max(boxStart[0], c[0]); u++) for(let v = Math.min(boxStart[1], c[1]); v <= Math.max(boxStart[1], c[1]); v++){ const p = toXYZ(u, v); put(p[0], p[1], p[2], erase ? 0 : cur + 1); } boxStart = null; }
+    draw();
+  };
+  cv.onpointerup = up; cv.onpointercancel = up; cv.onpointerleave = () => { hover = null; redraw(); }; cv.oncontextmenu = e => e.preventDefault();
+  function setCur(i){ cur = i; $$('#vxCol').value = pal[i]; $$('#vxHex').value = pal[i]; root.querySelectorAll('#vxPal .stu-sw').forEach((b, k) => b.classList.toggle('on', k === i)); }
+  function paintPal(){ $$('#vxPal').innerHTML = pal.map((c, i) => '<button type="button" class="stu-sw' + (i === cur ? ' on' : '') + '" style="background:' + c + '" data-i="' + i + '" aria-label="Color ' + (i + 1) + '"></button>').join(''); }
+  $$('#vxPal').onclick = ev => { const b = ev.target.closest('.stu-sw'); if(b) setCur(+b.dataset.i); };
+  $$('#vxCol').oninput = e => { pal[cur] = e.target.value; $$('#vxHex').value = pal[cur]; paintPal(); redraw(); };
+  $$('#vxHex').onchange = e => { let v = e.target.value.trim(); if(/^[0-9a-f]{6}$/i.test(v)) v = '#' + v; if(/^#[0-9a-f]{6}$/i.test(v)){ pal[cur] = v.toLowerCase(); $$('#vxCol').value = pal[cur]; paintPal(); draw(); } else e.target.value = pal[cur]; };
+  function syncTools(){ root.querySelectorAll('#vxTools button').forEach(b => b.classList.toggle('on', b.dataset.t === tool)); root.querySelectorAll('#vxAx button').forEach(b => b.classList.toggle('on', b.dataset.a === axis)); }
+  root.querySelectorAll('#vxTools button').forEach(b => b.onclick = () => { tool = b.dataset.t; syncTools(); });
+  root.querySelectorAll('#vxAx button').forEach(b => b.onclick = () => { axis = b.dataset.a; syncTools(); draw(); });
+  $$('#vxSl').oninput = e => { slice = +e.target.value; draw(); };
+  $$('#vxMir').onchange = e => { mirror = e.target.checked; draw(); }; $$('#vxGd').onchange = e => { guide = e.target.checked; draw(); }; $$('#vxOn').onchange = e => { onion = e.target.checked; draw(); };
+  $$('#vxRL').onclick = () => { rot = (rot + 3) % 4; draw(); }; $$('#vxRR').onclick = () => { rot = (rot + 1) % 4; draw(); };
+  $$('#vxUndo').onclick = doUndo; $$('#vxRedo').onclick = doRedo;
+  $$('#vxClrL').onclick = () => { pushUndo(); for(let v = 0; v < 16; v++) for(let u = 0; u < 16; u++){ const p = toXYZ(u, v); arr[vxIdx(p[0], p[1], p[2])] = 0; } draw(); };
+  $$('#vxTpl').onchange = e => { const v = e.target.value; if(!v) return; pushUndo(); if(v === 'clear') arr.fill(0); else vxTemplate(v, arr); e.target.value = ''; draw(); };
+  const remap = fn => { pushUndo(); const n = new Uint8Array(arr.length); for(let z = 0; z < 16; z++) for(let y = 0; y < 16; y++) for(let x = 0; x < 16; x++){ const v = arr[vxIdx(x, y, z)]; if(!v) continue; const q = fn(x, y, z); if(q && q[0] >= 0 && q[1] >= 0 && q[2] >= 0 && q[0] < 16 && q[1] < 16 && q[2] < 16) n[vxIdx(q[0], q[1], q[2])] = v; } arr.set(n); draw(); };
+  $$('#vxFlip').onclick = () => remap((x, y, z) => [15 - x, y, z]); $$('#vxTurn').onclick = () => remap((x, y, z) => [15 - z, y, x]);
+  root.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { const d = {l:[-1, 0, 0], r:[1, 0, 0], u:[0, 1, 0], d:[0, -1, 0], f:[0, 0, 1], b:[0, 0, -1]}[b.dataset.m]; let ok = true; for(let z = 0; z < 16 && ok; z++) for(let y = 0; y < 16 && ok; y++) for(let x = 0; x < 16; x++) if(arr[vxIdx(x, y, z)]){ const a = x + d[0], b2 = y + d[1], c = z + d[2]; if(a < 0 || b2 < 0 || c < 0 || a > 15 || b2 > 15 || c > 15){ ok = false; break; } } if(!ok){ toast('That would push part of it off the edge.', true); return; } remap((x, y, z) => [x + d[0], y + d[1], z + d[2]]); });
+  $$('#stuCancel').onclick = () => stuClose();
+  $$('#stuDone').onclick = () => {
+    const n = count(); if(!n){ toast('Place at least one block first.', true); return; }
+    const e = voxEncode(arr, pal), pc = document.createElement('canvas'); pc.width = pc.height = 128; vxIso(pc, arr, pal, 0, false, mode); const cb = o.onDone; stuClose(); cb(e.vox, e.pal, n, pc);
+  };
+  function keyFn(e){
+    const t = e.target, typing = t && /INPUT|SELECT|TEXTAREA/.test(t.tagName) && t.type !== 'checkbox' && t.type !== 'range';
+    if((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z'){ e.preventDefault(); e.shiftKey ? doRedo() : doUndo(); return; }
+    if((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y'){ e.preventDefault(); doRedo(); return; }
+    if(e.key === 'Escape' && !typing){ e.preventDefault(); e.stopPropagation(); stuClose(); return; }
+    if(typing || e.ctrlKey || e.metaKey || e.altKey) return;
+    const k = e.key.toLowerCase(), m = {p:'pen', e:'erase', b:'paint', i:'pick', g:'fill', x:'box'}; if(m[k]){ tool = m[k]; syncTools(); e.preventDefault(); }
+    else if(k === 'arrowup' || k === 'w'){ slice = Math.min(15, slice + 1); $$('#vxSl').value = slice; draw(); e.preventDefault(); } else if(k === 'arrowdown' || k === 's'){ slice = Math.max(0, slice - 1); $$('#vxSl').value = slice; draw(); e.preventDefault(); }
+  }
+  paintPal(); setCur(cur); syncTools(); draw();
+}
+
+let CIV = null;
+function ugcFlush(id){ delete _ugcImgs[id]; delete _ugcReady[id]; Object.keys(_texCache).forEach(k => { if(new RegExp('^(shirt|ud|faceu)' + id + 'r?$').test(k)) delete _texCache[k]; }); delete _thumbs['i' + id]; try{ _thumbC.clear(); }catch(e){} }
+function ciPaintOpen(){
+  const t = $('#ciType').value, size = t === 'face' ? 32 : t === 'shirt' || t === 'pants' ? 64 : 32;
+  pxEditor({title:'Paint your ' + ({shirt:'T-shirt', pants:'pants', hat:'hat picture', flag:'flag', sign:'sign', face:'face'}[t] || 'picture'), size:(PICK.item && PICK.item.px && PICK.item.cv) ? PICK.item.cv.width : size, bg:t === 'shirt' ? $('#ciBg').value : null, src:PICK.item ? PICK.item.data : null,
+    onDone:(url, cv) => { PICK.item = {data:url, cv, px:true}; const pv = $('#ciPrev'); if(pv){ const g = pv.getContext('2d'); g.clearRect(0, 0, pv.width, pv.height); g.imageSmoothingEnabled = false; g.drawImage(cv, 0, 0, pv.width, pv.height); } toast('Picture saved to your item.'); }});
+}
+function ciBuildOpen(){
+  const t = $('#ciType').value;
+  vxEditor({mode:t === 'vgear' ? 'gear' : 'hat', vox:CIV ? CIV.vox : '', pal:CIV ? CIV.pal : '', title:t === 'vgear' ? 'Build your held item' : 'Build your hat', onDone:(vox, pal, n, pc) => { CIV = {vox, pal, n}; const pv = $('#ciVPrev'); if(pv){ const g = pv.getContext('2d'); g.clearRect(0, 0, pv.width, pv.height); g.drawImage(pc, 0, 0, pv.width, pv.height); } const nt = $('#ciVNote'); if(nt) nt.textContent = n + ' blocks. Press the button again to keep editing.'; }});
 }
 function createItemsHtml(){
   const mine = ITEMDOCS.filter(d => d.creator === MYID).sort((a, b) => b.t - a.t);
   const earned = SALEDOCS.filter(x => x.seller === MYID && x.claimed).reduce((t, x) => t + x.amt, 0);
   return '<div class="box"><div class="sec-h"><span>Make an Item</span></div><p class="muted" style="margin-top:0">Design a T-Shirt, Pants, Hat, Flag or Sign and sell it in the Catalog under Community Made. It costs 10 tokens to create and you keep 70% of every sale. Only upload pictures you made or have permission to use.</p>'
-    + '<label class="f" for="ciType" style="margin-top:0">Type</label><select id="ciType"><option value="shirt">T-Shirt (a picture on the front)</option><option value="pants">Pants (colors and a picture)</option><option value="hat">Hat (any shape, with a picture)</option><option value="flag">Flag (hold it in your hand)</option><option value="sign">Sign / Item (a picture you hold)</option></select>'
+    + '<label class="f" for="ciType" style="margin-top:0">Type</label><select id="ciType"><option value="shirt">T-Shirt (a picture on the front)</option><option value="pants">Pants (colors and a picture)</option><option value="hat">Hat (pick a shape, add a picture)</option><option value="vhat">Custom 3D Hat (build every block yourself)</option><option value="vgear">Custom 3D Held Item (build every block yourself)</option><option value="face">Face (paint every pixel)</option><option value="flag">Flag (hold it in your hand)</option><option value="sign">Sign / Item (a picture you hold)</option></select>'
     + '<label class="f" for="ciName">Name</label><input id="ciName" type="text" maxlength="40"><label class="f" for="ciDesc">Description</label><textarea id="ciDesc" maxlength="200"></textarea>'
     + '<label class="f" for="ciPrice">Price in tokens (0 to 1000)</label><input id="ciPrice" type="number" min="0" max="1000" value="50">'
-    + '<div id="ciPic"><label class="f">Picture</label><input type="file" id="ciFile" accept="image/*"><div style="margin-top:8px"><canvas id="ciPrev" width="128" height="128" style="border:1px solid #bbb;background:#f4f4f4;width:128px;height:128px"></canvas></div><p class="muted" id="ciPicNote" style="font-size:13px;margin:4px 0 0"></p></div>'
+    + '<div id="ciPic"><label class="f">Picture</label><input type="file" id="ciFile" accept="image/*"><div style="margin-top:8px"><canvas id="ciPrev" width="128" height="128" style="border:1px solid #bbb;background:#f4f4f4;width:128px;height:128px;image-rendering:pixelated"></canvas></div><p style="margin:8px 0 0"><a class="btn small green" data-act="ciPaint">Paint it pixel by pixel</a></p><p class="muted" id="ciPicNote" style="font-size:13px;margin:4px 0 0"></p></div>'
+    + '<div id="ciVox" hidden><label class="f">Your 3D shape</label><p style="margin:0 0 8px"><a class="btn green" data-act="ciBuild">Build it block by block</a></p><canvas id="ciVPrev" width="128" height="128" style="border:1px solid #bbb;background:#f4f4f4;width:128px;height:128px"></canvas><p class="muted" id="ciVNote" style="font-size:13px;margin:4px 0 0">Up to 2,000 blocks and 32 colors. Every block and every color is yours to choose.</p></div>'
     + '<div id="ciBgBox"><label class="f">Shirt background color</label><input type="color" id="ciBg" value="#ffffff"><p class="muted" style="font-size:13px;margin:4px 0 0">This color shows behind the picture (clear parts of it too) and on the sleeves. It starts as your picture\'s main color. Change it any time.</p></div>'
     + '<div id="ciShapeBox" hidden><label class="f" for="ciShape">Hat shape</label><select id="ciShape"><option value="cap">Cap</option><option value="top">Top hat</option><option value="fedora">Fedora</option><option value="box">Block hat (big picture)</option></select></div>'
     + '<div id="ciColBox" hidden><label class="f" id="ciColLbl">Main color</label><input type="color" id="ciC1" value="#2b4a8a"><div id="ciC2Box"><label class="f">Stripe color</label><input type="color" id="ciC2" value="#ffffff"></div></div>'
     + '<div class="err" id="ciErr"></div><p><a class="btn green" data-act="createItem">Create Item (10 tokens)</a></p></div>'
-    + '<div class="box"><div class="sec-h"><span>My Items</span><span class="muted" style="font-size:13px">Earned so far: ' + tokp(earned) + '</span></div>' + (mine.length ? mine.map(d => { const it = ITEM_BY_ID[+d.id]; const sold = SALEDOCS.filter(x => x.seller === MYID && x.item === +d.id).length; return '<div class="lrow">' + (it ? '<img class="s" src="' + itemThumb(it) + '" alt="" width="60" height="60">' : '') + '<div class="grow"><b><a href="#/item/' + d.id + '">' + esc(d.name) + '</a></b><div class="status">' + TYPE_NAMES[d.type].replace(/s$/, '') + ' &middot; ' + tokp(d.price) + ' &middot; ' + sold + ' sold</div></div>' + (d.type === 'shirt' ? '<a class="btn small" data-act="itemBg" data-i="' + d.id + '">Background</a> ' : '') + '<a class="btn small" data-act="itemPrice" data-i="' + d.id + '">Set Price</a><a class="btn neutral small" data-act="itemDelete" data-i="' + d.id + '">Delete</a></div>'; }).join('') : '<p class="muted" style="margin:0">You have not made any items yet.</p>') + '</div>';
+    + '<div class="box"><div class="sec-h"><span>My Items</span><span class="muted" style="font-size:13px">Earned so far: ' + tokp(earned) + '</span></div>' + (mine.length ? mine.map(d => { const it = ITEM_BY_ID[+d.id]; const sold = SALEDOCS.filter(x => x.seller === MYID && x.item === +d.id).length; return '<div class="lrow">' + (it ? '<img class="s" src="' + itemThumb(it) + '" alt="" width="60" height="60">' : '') + '<div class="grow"><b><a href="#/item/' + d.id + '">' + esc(d.name) + '</a></b><div class="status">' + TYPE_NAMES[d.type].replace(/s$/, '') + ' &middot; ' + tokp(d.price) + ' &middot; ' + sold + ' sold</div></div>' + (d.type === 'shirt' ? '<a class="btn small" data-act="itemBg" data-i="' + d.id + '">Background</a> ' : '') + (d.kind === 'vox' || d.img ? '<a class="btn small green" data-act="itemEdit" data-i="' + d.id + '">Edit design</a> ' : '') + '<a class="btn small" data-act="itemPrice" data-i="' + d.id + '">Set Price</a><a class="btn neutral small" data-act="itemDelete" data-i="' + d.id + '">Delete</a></div>'; }).join('') : '<p class="muted" style="margin:0">You have not made any items yet.</p>') + '</div>';
 }
 function createAdsHtml(){
   const mineG = GAMEDOCS.filter(d => d.owner === MYID), ads = ADDOCS.filter(a => a.owner === MYID).sort((a, b) => b.t - a.t), now = Date.now();
@@ -5549,14 +5894,21 @@ const ACTIONS = {
     fetch('/api/errcheck').then(r => r.json()).then(j => { const l = $('#ecList'); if(!l) return; l.innerHTML = (j.list || []).length ? j.list.map(e => '<div class="lrow" style="padding:5px 0;cursor:pointer" data-ec="' + esc(e.code) + '"><b style="min-width:58px">' + esc(e.code) + '</b><span class="grow">' + esc(e.msg) + '</span><span class="muted">x' + e.n + '</span></div>').join('') : '<span class="muted">No errors reported yet.</span>'; l.onclick = ev => { const r = ev.target.closest('[data-ec]'); if(r){ $('#ecIn').value = r.dataset.ec; go(); } }; }).catch(() => { const l = $('#ecList'); if(l) l.textContent = 'Could not load.'; });
   },
   createItem:() => {
-    const t = $('#ciType').value, type = {shirt:'shirt', pants:'pants', hat:'hat', flag:'gear', sign:'gear'}[t], name = $('#ciName').value.trim(), desc = $('#ciDesc').value.trim(), price = Math.round(+$('#ciPrice').value), err = m => { $('#ciErr').textContent = m; };
+    const t = $('#ciType').value, isV = t === 'vhat' || t === 'vgear', type = {shirt:'shirt', pants:'pants', hat:'hat', vhat:'hat', flag:'gear', sign:'gear', vgear:'gear', face:'face'}[t], name = $('#ciName').value.trim(), desc = $('#ciDesc').value.trim(), price = Math.round(+$('#ciPrice').value), err = m => { $('#ciErr').textContent = m; };
     if(name.length < 2) return err('Give your item a name.'); if(!(price >= 0 && price <= 1000)) return err('Price must be between 0 and 1000 tokens.');
     if(U.tokens < 10) return err('You need 10 tokens to create an item.');
-    if((t === 'shirt' || t === 'flag' || t === 'sign') && !PICK.item) return err('Choose a picture first.');
-    const id = +(String(Date.now()) + String(Math.floor(Math.random() * 90) + 10)), kind = t === 'hat' ? $('#ciShape').value : (t === 'flag' || t === 'sign') ? t : '';
-    const doc = {creator:MYID, type, kind, name, desc, price, t:Date.now(), img:PICK.item ? PICK.item.data : '', c1:t === 'shirt' ? $('#ciBg').value : $('#ciC1').value, c2:t === 'pants' ? $('#ciC2').value : '#ffffff'};
-    DB.doc('items/' + id).set(doc).then(() => { U.tokens -= 10; U.owned.push(id); persist(); delete PICK.item; toast('Item created! It is in the Catalog now.'); go('item/' + id); }).catch(() => err('Could not create the item. Try again.'));
+    if((t === 'shirt' || t === 'flag' || t === 'sign' || t === 'face') && !PICK.item) return err('Choose or paint a picture first.'); if(isV && !CIV) return err('Build your shape first.');
+    const id = +(String(Date.now()) + String(Math.floor(Math.random() * 90) + 10)), kind = t === 'hat' ? $('#ciShape').value : isV ? 'vox' : (t === 'flag' || t === 'sign') ? t : '';
+    const doc = {creator:MYID, type, kind, name, desc, price, t:Date.now(), img:(!isV && PICK.item) ? PICK.item.data : '', c1:t === 'shirt' ? $('#ciBg').value : $('#ciC1').value, c2:t === 'pants' ? $('#ciC2').value : '#ffffff'}; if(!isV && PICK.item && PICK.item.px) doc.px = true; if(isV){ doc.vox = CIV.vox; doc.pal = CIV.pal; }
+    DB.doc('items/' + id).set(doc).then(() => { U.tokens -= 10; U.owned.push(id); persist(); delete PICK.item; CIV = null; toast('Item created! It is in the Catalog now.'); go('item/' + id); }).catch(() => err('Could not create the item. Try again.'));
   },
+  itemEdit:el => {
+    const d = ITEMDOCS.find(x => x.id === el.dataset.i); if(!d) return; const done = () => { ugcFlush(d.id); toast('Design updated.'); };
+    if(d.kind === 'vox') return vxEditor({mode:d.type === 'gear' ? 'gear' : 'hat', vox:d.vox, pal:d.pal, title:'Edit ' + d.name, onDone:(vox, pal) => { DB.doc('items/' + d.id).update({vox, pal}).then(done).catch(() => toast('Could not save.', true)); }});
+    const im = new Image(); im.onload = () => { const sizes = [16, 32, 48, 64, 96, 128]; pxEditor({title:'Edit ' + d.name, size:sizes.indexOf(im.width) >= 0 ? im.width : 64, src:d.img, bg:d.type === 'shirt' ? d.c1 : null, onDone:url => { DB.doc('items/' + d.id).update({img:url, px:true}).then(done).catch(() => toast('Could not save.', true)); }}); }; im.onerror = () => toast('Could not open that picture.', true); im.src = d.img;
+  },
+  ciPaint:() => ciPaintOpen(),
+  ciBuild:() => ciBuildOpen(),
   itemBg:el => { const d = ITEMDOCS.find(x => x.id === el.dataset.i); if(!d) return; modal('Shirt Background Color', '<p style="margin:0 0 8px">This color shows behind your picture and on the sleeves.</p><input type="color" id="ibC" value="' + esc(d.c1 || '#ffffff') + '">', [{label:'Cancel', cls:'neutral'}, {label:'Save', cls:'green', fn:() => { DB.doc('items/' + d.id).update({c1:$('#ibC').value}).then(() => toast('Color updated.')).catch(() => toast('Could not save.', true)); }}]); },
   itemPrice:el => { const d = ITEMDOCS.find(x => x.id === el.dataset.i); if(!d) return; modal('Set Price', '<label class="f" for="ipP" style="margin-top:0">Price in tokens (0 to 1000)</label><input id="ipP" type="number" min="0" max="1000" value="' + d.price + '">', [{label:'Cancel', cls:'neutral'}, {label:'Save', cls:'green', fn:() => { const v = Math.round(+$('#ipP').value); if(!(v >= 0 && v <= 1000)) return false; DB.doc('items/' + d.id).update({price:v}).then(() => toast('Price updated.')).catch(() => toast('Could not save.', true)); }}]); },
   itemDelete:el => { const d = ITEMDOCS.find(x => x.id === el.dataset.i); if(!d) return; confirmBox('Delete Item', 'Remove <b>' + esc(d.name) + '</b> from the Catalog? People who already own it keep it.', 'Delete', () => { DB.doc('items/' + d.id).delete().then(() => toast('Item deleted.')).catch(() => toast('Could not delete.', true)); }, 'red'); },

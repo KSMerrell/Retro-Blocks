@@ -5060,7 +5060,8 @@ function renderWishlist(){
 /* alerts: new limited items, and the last day of a wishlisted limited item */
 /* mods and above get the gold staff outfit */
 function staffGrant(){
-  try{ if(!U || myLvl() < 2) return; const want = ['All God Top Hat', 'Gold Tuxedo', 'Gold Pants'].map(n => ITEMS.find(i => i.staff && i.name === n)).filter(Boolean); let ch = false;
+  try{ if(!U) return; const want = ['All God Top Hat', 'Gold Tuxedo', 'Gold Pants'].map(n => ITEMS.find(i => i.staff && i.name === n)).filter(Boolean); let ch = false;
+    if(myLvl() < 2){ /* no longer staff: the gold outfit goes away */ want.forEach(it => { if(U.owned.indexOf(it.id) >= 0 || isWorn(it.id)){ unwearAll(it.id); U.owned = U.owned.filter(x => x !== it.id); ch = true; } }); if(ch){ persist(); toast('The staff outfit was removed because you are no longer staff.'); } return; }
     want.forEach(it => { if(U.owned.indexOf(it.id) < 0){ U.owned.push(it.id); ch = true; } }); if(ch){ persist(); toast('Staff outfit unlocked: All God Top Hat, Gold Tuxedo and Gold Pants are in your Inventory.'); }
   }catch(e){}
 }

@@ -92,6 +92,8 @@ function allowRead(uid, collPath){ const s = segs(collPath); if(s[0] === 'data' 
 const smallImg = v => v == null || (typeof v === 'string' && v.length < 60000 && (v === '' || v.startsWith('data:image/')));
 const HEXC = v => v == null || (typeof v === 'string' && /^#[0-9a-fA-F]{6}$/.test(v));
 const VOXOK = d => typeof d.vox === 'string' && d.vox.length >= 4 && d.vox.length <= 8000 && /^([0-9a-f]{3}[0-9a-v])+$/.test(d.vox) && typeof d.pal === 'string' && /^#[0-9a-fA-F]{6}(,#[0-9a-fA-F]{6}){0,31}$/.test(d.pal);
+const NICK_RE = /^[A-Za-z0-9][A-Za-z0-9 _.'-]{0,19}$/, NICK_BAD = new Set(['admin', 'administrator', 'owner', 'coowner', 'moderator', 'mod', 'staff', 'support', 'system', 'official', 'roblox', 'retroblox', 'retroblocks']);
+function nickOk(n, uid){ if(typeof n !== 'string') return false; if(n === '') return true; if(n !== n.trim() || /  /.test(n) || !NICK_RE.test(n) || badText(n)) return false; if(NICK_BAD.has(n.toLowerCase().replace(/[^a-z]/g, ''))) return false; const other = byLower[n.toLowerCase()]; return !other || other === uid; }
 const validItem = d => ['shirt', 'pants', 'hat', 'gear', 'face'].includes(d.type) && (d.type === 'hat' ? ['cap', 'top', 'fedora', 'box', 'vox'].includes(d.kind) : d.type === 'gear' ? ['flag', 'sign', 'vox'].includes(d.kind) : (d.kind == null || d.kind === '')) && (d.kind !== 'vox' || VOXOK(d)) && (d.px == null || typeof d.px === 'boolean') && HEXC(d.c1) && HEXC(d.c2) && ((d.type !== 'gear' && d.type !== 'face') || d.kind === 'vox' || (typeof d.img === 'string' && d.img.length > 0)) && typeof d.name === 'string' && d.name.length >= 2 && d.name.length <= 40 && Number.isInteger(d.price) && d.price >= 0 && d.price <= 1000 && smallImg(d.img);
 
 /* ---- word filter ---- */
@@ -147,7 +149,7 @@ function allowWrite(uid, p, op, data, old){
   if((col === 'messages' || col === 'wall' || col === 'feed') && isMuted(uid)) return false;
   const mine = x => x === uid;
   switch(col){
-    case 'profiles': return id === uid;
+    case 'profiles': return id === uid && (op === 'delete' || !data || data.nick == null || nickOk(data.nick, uid));
     case 'names': return op === 'delete' ? !!old && old.uid === uid : (!old || old.uid === uid) && data && data.uid === uid;
     case 'friends': { if(op === 'delete') return !!old && (old.ids || []).includes(uid); if(!(data && Array.isArray(data.ids) && data.ids.length === 2 && data.ids.includes(uid) && id === data.ids.slice().sort().join('__'))) return false; if(old) return true; const other = data.ids.find(x => x !== uid); return !!S.docs['requests/' + other + '_' + uid] && !blockedPair(uid, other); }
     case 'requests': return op === 'delete' ? !!old && (old.from === uid || old.to === uid) : data && mine(data.from) && id === data.from + '_' + data.to && !blockedPair(data.from, data.to);

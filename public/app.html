@@ -3859,7 +3859,7 @@ const Engine = (function(){
       if(G.state !== 'play') return;
       if(e.key === '/'){ e.preventDefault(); const gc = document.getElementById('gChat'); if(gc) gc.classList.remove('hide'); chatIn.focus(); return; }
       if(e.code === 'Tab'){ e.preventDefault(); const bd = document.getElementById('gBoard'); if(bd) bd.style.display = bd.style.display === 'none' ? '' : 'none'; return; }
-      if(e.code === 'F11'){ e.preventDefault(); try{ if(document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen(); }catch(x){} return; }
+      if(e.code === 'F11'){ e.preventDefault(); try{ if(document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(() => {}); }catch(x){} return; }
       if(['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].indexOf(e.code) >= 0) e.preventDefault();
       if(e.code === 'F2'){ e.preventDefault(); screenshot(); return; }
       if((e.code === 'ShiftLeft' || e.code === 'ShiftRight') && !e.repeat && G.sMode !== 'edit'){ shiftLock(); return; }
@@ -3959,6 +3959,8 @@ function persist(){ save(); pubSave(); }
 
 /* ---- helpers over shared data ---- */
 const prof = id => id === MYID && U ? Object.assign({id:MYID}, pubData()) : (P[id] || {id, name:'Unknown', avatar:DEFAULT_AVATAR(), desc:'', joined:0, owned:[], badges:[], stats:{}, visits:{}});
+/* while the page is fullscreen, send Esc to the game (pause menu) instead of leaving fullscreen. Hold Esc for about 2 seconds to leave. */
+document.addEventListener('fullscreenchange', () => { try{ if(!navigator.keyboard || !navigator.keyboard.lock) return; if(document.fullscreenElement) navigator.keyboard.lock(['Escape']).catch(() => {}); else navigator.keyboard.unlock(); }catch(e){} });
 const nameOf = id => (prof(id).name) || '';
 
 /* ---- word filter (client mirror of the server rules) ---- */

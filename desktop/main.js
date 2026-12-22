@@ -22,6 +22,7 @@ function create() {
     win.loadFile(path.join(__dirname, 'offline.html'));
     setTimeout(load, 5000);
   });
+  win.webContents.on('before-input-event', (e, input) => { if(input.type === 'keyDown' && input.key === 'F11'){ e.preventDefault(); win.setFullScreen(!win.isFullScreen()); } });
   win.webContents.setWindowOpenHandler(({ url }) => { if (!url.startsWith(URL_)) { shell.openExternal(url); return { action: 'deny' }; } return { action: 'allow' }; });
   // Splash screen: shown on every launch for 10 seconds while the game loads in the background.
   splash = new BrowserWindow({ width: 520, height: 320, frame: false, resizable: false, movable: true, center: true, alwaysOnTop: true, skipTaskbar: false, title: 'Retro Blox', backgroundColor: '#ffffff', icon: path.join(__dirname, 'build', 'icon.ico'), webPreferences: { contextIsolation: true, nodeIntegration: false } });

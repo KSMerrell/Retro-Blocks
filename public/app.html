@@ -5782,6 +5782,43 @@ function musUi(){
   const pp = $('#musPP'); if(pp) pp.textContent = MUS.on ? 'Pause' : 'Play';
   $$('#musList [data-i]').forEach(b => { const on = +b.dataset.i === MUS.i; b.classList.toggle('on', on); });
 }
+/* ===================== easter egg: click the logo 15 times on Home ===================== */
+const EGG = {n:0, t:0, el:null, prev:null, raf:0, mx:0, my:0, cx:0, cy:0};
+function eggHome(){ const h = (location.hash || '').replace(/^#\/?/, ''); return h === '' || h === 'home'; }
+document.addEventListener('click', e => {
+  const lg = e.target && e.target.closest ? e.target.closest('a.logo') : null; if(!lg || EGG.el) return;
+  if(!eggHome()){ EGG.n = 0; return; }
+  const now = Date.now(); if(now - EGG.t > 4000) EGG.n = 0; EGG.t = now; EGG.n++;
+  if(EGG.n >= 15){ EGG.n = 0; const im = lg.querySelector('img.hmark'); eggOpen(im ? im.getAttribute('src') : '/mark.png'); }
+});
+function eggOpen(src){
+  if(EGG.el) return; const ch = TRACKS.findIndex(t => t.f === 'cloud-hopper'); if(ch < 0) return;
+  EGG.prev = {on:MUS.on, i:MUS.i};
+  const el = document.createElement('div'); el.id = 'egg'; el.style.cssText = 'position:fixed;inset:0;z-index:100000;background:#000;display:flex;align-items:center;justify-content:center;perspective:900px;overflow:hidden;cursor:none';
+  el.innerHTML = '<img id="eggLogo" src="' + esc(src) + '" alt="" style="width:clamp(170px,32vw,420px);height:auto;will-change:transform;filter:drop-shadow(0 0 30px rgba(255,255,255,.12));pointer-events:none;user-select:none"><button id="eggX" style="position:absolute;top:max(14px,env(safe-area-inset-top,0px));right:max(14px,env(safe-area-inset-right,0px));background:none;border:1px solid #444;color:#999;font:14px sans-serif;padding:6px 12px;cursor:pointer">&#10005; Leave</button>';
+  document.body.appendChild(el); EGG.el = el;
+  EGG.mx = innerWidth / 2; EGG.my = innerHeight / 2; EGG.cx = 0; EGG.cy = 0;
+  musPlay(ch); if(MUS.a) MUS.a.loop = true;
+  const img = el.querySelector('#eggLogo');
+  const move = ev => { const t = ev.touches && ev.touches[0] ? ev.touches[0] : ev; EGG.mx = t.clientX; EGG.my = t.clientY; };
+  el._move = move; addEventListener('mousemove', move); addEventListener('touchmove', move, {passive:true}); addEventListener('touchstart', move, {passive:true});
+  const tick = () => {
+    if(!EGG.el) return;
+    const tx = Math.max(-1, Math.min(1, (EGG.mx - innerWidth / 2) / (innerWidth / 2))), ty = Math.max(-1, Math.min(1, (EGG.my - innerHeight / 2) / (innerHeight / 2)));
+    EGG.cx += (tx - EGG.cx) * .14; EGG.cy += (ty - EGG.cy) * .14;
+    img.style.transform = 'translate(' + (EGG.cx * 26).toFixed(1) + 'px,' + (EGG.cy * 18).toFixed(1) + 'px) rotateY(' + (EGG.cx * 38).toFixed(1) + 'deg) rotateX(' + (-EGG.cy * 30).toFixed(1) + 'deg)';
+    EGG.raf = requestAnimationFrame(tick);
+  };
+  EGG.raf = requestAnimationFrame(tick);
+  el.querySelector('#eggX').addEventListener('click', eggClose); EGG.key = ev => { if(ev.key === 'Escape'){ ev.preventDefault(); ev.stopPropagation(); eggClose(); } }; addEventListener('keydown', EGG.key, true);
+}
+function eggClose(){
+  const el = EGG.el; if(!el) return; EGG.el = null; cancelAnimationFrame(EGG.raf);
+  removeEventListener('mousemove', el._move); removeEventListener('touchmove', el._move); removeEventListener('touchstart', el._move); removeEventListener('keydown', EGG.key, true); el.remove();
+  if(MUS.a) MUS.a.loop = false;
+  if(EGG.prev && EGG.prev.on) musPlay(EGG.prev.i); else musPause();
+  if(EGG.prev && !EGG.prev.on) MUS.i = EGG.prev.i; try{ localStorage.setItem('rbmtrack', String(MUS.i)); }catch(e){} musUi();
+}
 function musModal(){
   modal('Music', '<p class="muted" style="margin:0 0 8px">Pick a song. It keeps playing while you browse. Games have their own music, so this pauses while you play and comes back when you leave.</p><div id="musNow" style="font-weight:700;margin-bottom:8px"></div><div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:8px"><a class="btn small neutral" data-act="musPrev">&laquo; Back</a><a class="btn small" id="musPP" data-act="musToggle">Play</a><a class="btn small neutral" data-act="musSkip">Next &raquo;</a><label style="margin-left:auto;font-size:13px">Volume <input type="range" id="musVol" min="0" max="100" value="' + Math.round(MUS.vol * 100) + '" style="vertical-align:middle;width:110px"></label></div><div id="musList" style="max-height:min(46vh,320px);overflow-y:auto">' + TRACKS.map((t, i) => '<div class="lrow"><div class="grow"><b>' + esc(t.n) + '</b></div><a class="btn small neutral" data-act="musPick" data-i="' + i + '">Play</a></div>').join('') + '</div><p class="muted" style="font-size:12px;margin:10px 0 0">Music by Finobe &middot; <a href="https://finobe.bandcamp.com" target="_blank" rel="noopener">finobe.bandcamp.com</a></p>', [{label:'Close', cls:'neutral'}]);
   const v = $('#musVol'); if(v) v.addEventListener('input', () => { MUS.vol = v.value / 100; if(MUS.a) MUS.a.volume = MUS.vol; try{ localStorage.setItem('rbmvol', String(MUS.vol)); }catch(e){} });

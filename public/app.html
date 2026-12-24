@@ -3432,10 +3432,38 @@ const Engine = (function(){
     if(e.hp <= 0) killEnt(e, from, e === G.P ? 'hit' : 'hit');
   }
   let _v = null;
+  /* when someone dies their body parts pop off, drop to the floor, skitter around for a moment, lie there and then fade away */
+  let _lq = null;
   function breakApart(e){
-    _v = _v || new THREE.Vector3();
-    e.A.group.traverse(m => { if(m.isMesh && m.geometry && m.geometry.type !== 'PlaneGeometry'){ m.getWorldPosition(_v); G.debris.push({m:new THREE.Mesh(m.geometry, m.material), vx:(Math.random() - .5) * 18, vy:16 + Math.random() * 22, vz:(Math.random() - .5) * 18, life:1.6, spin:6, init:_v.clone()}); } });
+    _v = _v || new THREE.Vector3(); const cx = e.x != null ? e.x : 0, cz = e.z != null ? e.z : 0;
+    e.A.group.updateMatrixWorld(true);
+    e.A.group.traverse(m => { if(m.isMesh && m.geometry && m.geometry.type !== 'PlaneGeometry'){
+      const nm = new THREE.Mesh(m.geometry, m.material); m.matrixWorld.decompose(nm.position, nm.quaternion, nm.scale);
+      if(!m.geometry.boundingSphere) m.geometry.computeBoundingSphere();
+      const r = Math.max(.25, (m.geometry.boundingSphere ? m.geometry.boundingSphere.radius : .8) * Math.max(nm.scale.x, nm.scale.y, nm.scale.z) * .5);
+      let ox = nm.position.x - cx, oz = nm.position.z - cz; const ol = Math.hypot(ox, oz) || 1; ox /= ol; oz /= ol;
+      const out = 6 + Math.random() * 12;
+      G.debris.push({m:nm, limb:true, r, vx:ox * out + (Math.random() - .5) * 10, vy:12 + Math.random() * 16, vz:oz * out + (Math.random() - .5) * 10, wx:(Math.random() - .5) * 26, wy:(Math.random() - .5) * 26, wz:(Math.random() - .5) * 26, life:6, hop:.25 + Math.random() * .3, hops:3 + Math.floor(Math.random() * 4), ground:false, init:nm.position.clone()});
+    } });
     G.debris.forEach(d => { if(!d.m.parent){ d.m.position.copy(d.init); G.scene.add(d.m); } });
+  }
+  function limbStep(d, dt){
+    const p = d.m.position; d.vy -= 90 * dt; p.x += d.vx * dt; p.y += d.vy * dt; p.z += d.vz * dt;
+    const fl = d.vy <= 0 ? floorAt(p.x, p.z, p.y - d.r + 1.2) : null;
+    if(fl !== null && p.y - d.r <= fl){
+      p.y = fl + d.r;
+      if(d.vy < -16){ d.vy *= -.38; d.vx *= .75; d.vz *= .75; d.wx *= .7; d.wy *= .7; d.wz *= .7; d.ground = true; }
+      else { d.vy = 0; d.ground = true; }
+    } else if(fl === null && d.ground && d.vy === 0) d.ground = false;
+    if(d.ground && d.vy === 0){
+      const f = Math.max(0, 1 - 7 * dt); d.vx *= f; d.vz *= f; const g = Math.max(0, 1 - 5 * dt); d.wx *= g; d.wy *= g; d.wz *= g;
+      d.hop -= dt;
+      if(d.hop <= 0 && d.hops > 0){ d.hops--; d.hop = .28 + Math.random() * .5; d.vy = 7 + Math.random() * 9; d.vx += (Math.random() - .5) * 16; d.vz += (Math.random() - .5) * 16; d.wx += (Math.random() - .5) * 18; d.wy += (Math.random() - .5) * 18; d.wz += (Math.random() - .5) * 18; d.ground = false; }
+    }
+    d.m.rotateX(d.wx * dt); d.m.rotateY(d.wy * dt); d.m.rotateZ(d.wz * dt);
+    d.life -= dt; const sc = Math.max(.01, Math.min(1, d.life / .5)); 
+    if(d.life < .5){ if(!d.s0) d.s0 = d.m.scale.clone(); d.m.scale.copy(d.s0).multiplyScalar(sc); }
+    if(p.y < -80) d.life = 0;
   }
   function teamTally(k){ if(!G.team) return; const kt = hashStr(String(k)) % 2; G.tscore[kt]++; if(G.tscore[kt] >= 20){ chatMsg('info', (kt ? 'BLUE' : 'RED') + ' team wins the round! New round starting.'); toast((kt ? 'BLUE' : 'RED') + ' TEAM WINS', 'Scores reset for a new round'); G.tscore = [0, 0]; } updateBoard(); }
   function killEnt(e, from, why){
@@ -3691,7 +3719,7 @@ const Engine = (function(){
     else if(G.state === 'intro' || G.state === 'paused'){ G.acc = 0; if(G.state === 'paused') {} }
     G.mt += dt; if(G.mt > .5){ G.mt = 0; remoteMusicStep(); }
     remoteStep(dt); netPublish(dt); botPublish(dt); botPrune(); if(!G.botChk && G.state === 'play'){ G.botChk = 1; botsSync(); } G.ents.forEach(e => { refreshTag(e); animEnt(e, dt); }); if(G.R) G.R.cust.forEach(c => animEnt(c.e, dt));
-    for(let i = G.debris.length - 1; i >= 0; i--){ const d = G.debris[i]; d.vy -= 90 * dt; d.m.position.x += d.vx * dt; d.m.position.y += d.vy * dt; d.m.position.z += d.vz * dt; d.m.rotation.x += d.spin * dt; d.m.rotation.z += d.spin * .7 * dt; d.life -= dt; const sc = Math.max(.01, Math.min(1, d.life / .4)); d.m.scale.set(sc, sc, sc); if(d.life <= 0){ G.scene.remove(d.m); G.debris.splice(i, 1); } }
+    for(let i = G.debris.length - 1; i >= 0; i--){ const d = G.debris[i]; if(d.limb){ limbStep(d, dt); if(d.life <= 0){ G.scene.remove(d.m); G.debris.splice(i, 1); } continue; } d.vy -= 90 * dt; d.m.position.x += d.vx * dt; d.m.position.y += d.vy * dt; d.m.position.z += d.vz * dt; d.m.rotation.x += d.spin * dt; d.m.rotation.z += d.spin * .7 * dt; d.life -= dt; const sc = Math.max(.01, Math.min(1, d.life / .4)); d.m.scale.set(sc, sc, sc); if(d.life <= 0){ G.scene.remove(d.m); G.debris.splice(i, 1); } }
     if(G.coins) G.coins.forEach(c => { if(c.on) c.m.rotation.y += dt * 3; else { c.t -= dt; if(c.t <= 0){ c.on = true; c.m.visible = true; } } });
     pkUpdate(dt);
     updateCamera(dt);
@@ -4493,7 +4521,7 @@ const streakNext = () => (U.lastDay === dayKey(new Date(Date.now() - 86400000)) 
 const STREAK_MS = {14:[100, 'Streak Flame Crown'], 30:[300, 'Streak Frost Halo'], 60:[600, 'Streak Legend Crown']};
 const dailyAmt = () => DAILY[(streakNext() - 1) % 7];
 function dailyBody(){ const st = streakNext(), cur = (st - 1) % 7; return '<p style="margin:0 0 10px">Log in every day to keep your streak going. Day 7 pays the most!</p><div class="daily">' + DAILY.map((a, i) => '<div class="dd' + (i === cur ? ' now' : i < cur ? ' done' : '') + '"><span>Day ' + (i + 1) + '</span><b><i class="tok"></i>' + a + '</b></div>').join('') + '</div><p style="margin:10px 0 0"><b>Streak bonuses:</b> day 14 = +100 tokens and the Flame Crown, day 30 = +300 tokens and the Frost Halo, day 60 = +600 tokens and the Legend Crown.</p><p class="muted" style="margin:10px 0 0">Current streak: ' + (st - 1) + ' day' + (st - 1 === 1 ? '' : 's') + '. You also get 10 tickets.</p>'; }
-const NEW_VER = 'v2026-12-24', NEW_LIST = ['<b>New death sound</b> plays every time you die.', '<b>Nicknames:</b> pick a nickname in Settings that other players see in chat, lists and games. Your handle (the name you log in with) never changes and still shows on your profile as @handle.', '<b>New loading screen</b> when you join a game, with the spinning RB logo.', '<b>The item maker is way bigger:</b> paint shirts, pants, signs, flags and faces pixel by pixel, and build your own 3D hats and held items one block at a time. Open Create, then Make Items.', '<b>20 new limited items</b> are in the Catalog for one week only: crowns, halos, helmets, shirts and pants. The old limited items have left the shop, and everyone who owns one keeps it.', '<b>Friend requests</b> now pop up in the bottom right with Accept and Decline, even in a game. Click a player in the in-game player list to add them.', '<b>Classic touches:</b> chat names now come in the classic colors, and most games start you on a spawn pad.', '<b>Code in Builder Studio:</b> the new <b>Code Script</b> part lets you write your own scripts to make parts move, hide, change color, heal, launch or teleport players, and more.', 'The <b>pause menu</b> has a new look with Report and Screenshot tabs, and it asks before you reset or leave.', '<b>Tokens</b> now spawn in every game every 5 minutes. Follow the blue beam to grab one (+5 tokens).', '<b>Spinning coins</b> pop up in all games, and Builder Studio has new <b>Coin Spawn</b> and <b>Token Spawn</b> parts.', '<b>Controller support:</b> plug in a gamepad. Sticks move and look, A jumps, X or RT uses your item, Y interacts, Start pauses.', 'Builder Studio now allows <b>2500 parts</b> per place.'];
+const NEW_VER = 'v2026-12-24', NEW_LIST = ['<b>New death sound</b> plays every time you die, and your body parts now drop to the floor and skitter around.', '<b>Nicknames:</b> pick a nickname in Settings that other players see in chat, lists and games. Your handle (the name you log in with) never changes and still shows on your profile as @handle.', '<b>New loading screen</b> when you join a game, with the spinning RB logo.', '<b>The item maker is way bigger:</b> paint shirts, pants, signs, flags and faces pixel by pixel, and build your own 3D hats and held items one block at a time. Open Create, then Make Items.', '<b>20 new limited items</b> are in the Catalog for one week only: crowns, halos, helmets, shirts and pants. The old limited items have left the shop, and everyone who owns one keeps it.', '<b>Friend requests</b> now pop up in the bottom right with Accept and Decline, even in a game. Click a player in the in-game player list to add them.', '<b>Classic touches:</b> chat names now come in the classic colors, and most games start you on a spawn pad.', '<b>Code in Builder Studio:</b> the new <b>Code Script</b> part lets you write your own scripts to make parts move, hide, change color, heal, launch or teleport players, and more.', 'The <b>pause menu</b> has a new look with Report and Screenshot tabs, and it asks before you reset or leave.', '<b>Tokens</b> now spawn in every game every 5 minutes. Follow the blue beam to grab one (+5 tokens).', '<b>Spinning coins</b> pop up in all games, and Builder Studio has new <b>Coin Spawn</b> and <b>Token Spawn</b> parts.', '<b>Controller support:</b> plug in a gamepad. Sticks move and look, A jumps, X or RT uses your item, Y interacts, Start pauses.', 'Builder Studio now allows <b>2500 parts</b> per place.'];
 function newsModal(){ if(!U || U.newSeen === NEW_VER || Engine.active()) return; modal("What's New", '<ul style="margin:0;padding-left:20px;line-height:1.6">' + NEW_LIST.map(t => '<li>' + t + '</li>').join('') + '</ul>', [{label:'Nice!', cls:'green', fn:() => { U.newSeen = NEW_VER; persist(); }}]); }
 function dailyModal(){ if(!U || !dailyReady() || Engine.active()) return; modal('Daily Reward', dailyBody(), [{label:'Later', cls:'neutral'}, {label:'Claim +' + dailyAmt() + ' tokens', cls:'green', fn:() => { ACTIONS.claimDaily(); }}]); }
 function statusOf(id){ const pg = playingOf(id); return pg && gameById(pg.g) ? 'Playing ' + gameById(pg.g).name : isOnline(id) ? 'Online' : 'Offline'; }

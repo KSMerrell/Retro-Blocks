@@ -5795,18 +5795,19 @@ function eggOpen(src){
   if(EGG.el) return; const ch = TRACKS.findIndex(t => t.f === 'cloud-hopper'); if(ch < 0) return;
   EGG.prev = {on:MUS.on, i:MUS.i};
   const el = document.createElement('div'); el.id = 'egg'; el.style.cssText = 'position:fixed;inset:0;z-index:100000;background:#000;display:flex;align-items:center;justify-content:center;perspective:900px;overflow:hidden;cursor:none';
-  el.innerHTML = '<img id="eggLogo" src="' + esc(src) + '" alt="" style="width:clamp(170px,32vw,420px);height:auto;will-change:transform;filter:drop-shadow(0 0 30px rgba(255,255,255,.12));pointer-events:none;user-select:none"><button id="eggX" style="position:absolute;top:max(14px,env(safe-area-inset-top,0px));right:max(14px,env(safe-area-inset-right,0px));background:none;border:1px solid #444;color:#999;font:14px sans-serif;padding:6px 12px;cursor:pointer">&#10005; Leave</button>';
+  el.innerHTML = '<img id="eggLogo" src="' + esc(src) + '" alt="" style="width:clamp(170px,32vw,420px);height:auto;will-change:transform;filter:drop-shadow(0 0 30px rgba(255,255,255,.12));user-select:none;-webkit-user-drag:none" draggable="false"><button id="eggX" style="position:absolute;top:max(14px,env(safe-area-inset-top,0px));right:max(14px,env(safe-area-inset-right,0px));background:none;border:1px solid #444;color:#999;font:14px sans-serif;padding:6px 12px;cursor:pointer">&#10005; Leave</button>';
   document.body.appendChild(el); EGG.el = el;
   EGG.mx = innerWidth / 2; EGG.my = innerHeight / 2; EGG.cx = 0; EGG.cy = 0;
   musPlay(ch); if(MUS.a) MUS.a.loop = true;
   const img = el.querySelector('#eggLogo');
+  let punch = 0; img.addEventListener('click', ev => { ev.stopPropagation(); try{ const s = new Audio('/sounds/die.mp3'); s.volume = 1; s.play().catch(() => {}); }catch(e){} punch = 1; });
   const move = ev => { const t = ev.touches && ev.touches[0] ? ev.touches[0] : ev; EGG.mx = t.clientX; EGG.my = t.clientY; };
   el._move = move; addEventListener('mousemove', move); addEventListener('touchmove', move, {passive:true}); addEventListener('touchstart', move, {passive:true});
   const tick = () => {
     if(!EGG.el) return;
     const tx = Math.max(-1, Math.min(1, (EGG.mx - innerWidth / 2) / (innerWidth / 2))), ty = Math.max(-1, Math.min(1, (EGG.my - innerHeight / 2) / (innerHeight / 2)));
     EGG.cx += (tx - EGG.cx) * .14; EGG.cy += (ty - EGG.cy) * .14;
-    img.style.transform = 'translate(' + (EGG.cx * 26).toFixed(1) + 'px,' + (EGG.cy * 18).toFixed(1) + 'px) rotateY(' + (EGG.cx * 38).toFixed(1) + 'deg) rotateX(' + (-EGG.cy * 30).toFixed(1) + 'deg)';
+    punch *= .86; img.style.transform = 'scale(' + (1 - punch * .16).toFixed(3) + ') translate(' + (EGG.cx * 26).toFixed(1) + 'px,' + (EGG.cy * 18).toFixed(1) + 'px) rotateY(' + (EGG.cx * 38).toFixed(1) + 'deg) rotateX(' + (-EGG.cy * 30).toFixed(1) + 'deg)';
     EGG.raf = requestAnimationFrame(tick);
   };
   EGG.raf = requestAnimationFrame(tick);

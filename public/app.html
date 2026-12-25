@@ -1487,10 +1487,10 @@ const Engine = (function(){
     if(!actx || !G || !G.sound) return;
     try{ const t0 = actx.currentTime + (delay || 0), o = actx.createOscillator(), g = actx.createGain(); o.type = type; o.frequency.setValueAtTime(f, t0); if(slide) o.frequency.exponentialRampToValueAtTime(slide, t0 + dur); g.gain.setValueAtTime(vol, t0); g.gain.exponentialRampToValueAtTime(.0001, t0 + dur); o.connect(g); g.connect(actx.destination); o.start(t0); o.stop(t0 + dur + .02); }catch(e){}
   }
-  /* the custom death sound (public/sounds/die.mp3): fetched and decoded once, then played through the master volume; false = not ready, use the built-in oof */
-  let DIEBUF = null, DIELOAD = false;
-  function loadDie(){ if(DIELOAD || !actx) return; DIELOAD = true; try{ fetch('/sounds/die.mp3').then(r => r.arrayBuffer()).then(b => new Promise((ok, no) => { const p = actx.decodeAudioData(b, ok, no); if(p && p.catch) p.catch(no); })).then(buf => { DIEBUF = buf; }).catch(() => { DIELOAD = false; }); }catch(e){ DIELOAD = false; } }
-  function playDie(){ if(!actx || !G || !G.sound) return true; if(!DIEBUF){ loadDie(); return false; } try{ const s = actx.createBufferSource(), g = actx.createGain(); s.buffer = DIEBUF; g.gain.value = 1; s.connect(g); g.connect(actx.destination); s.start(); return true; }catch(e){ return false; } }
+  /* the custom death sound (public/sounds/die.mp3): a plain audio element (no decoding step that can fail), cloned per death so quick repeat deaths overlap; false = not available, use the built-in oof */
+  let DIEAUD = null;
+  function loadDie(){ if(DIEAUD) return; try{ DIEAUD = new Audio('/sounds/die.mp3'); DIEAUD.preload = 'auto'; DIEAUD.load(); }catch(e){ DIEAUD = null; } }
+  function playDie(){ if(!G || !G.sound) return true; loadDie(); if(!DIEAUD) return false; try{ const s = DIEAUD.cloneNode(); s.volume = Math.max(0, Math.min(1, masterVol())); const p = s.play(); if(p && p.catch) p.catch(() => { tone(240, .26, 'sawtooth', .08, 70); noise(.18, .08, 500); }); return true; }catch(e){ return false; } }
   const sfx = {
     jump:() => { tone(300, .12, 'square', .04, 560); noise(.05, .05, 1800); },
     oof:() => { if(!playDie()){ tone(240, .26, 'sawtooth', .08, 70); noise(.18, .08, 500); } },

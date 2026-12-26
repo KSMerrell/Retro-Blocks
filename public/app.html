@@ -878,7 +878,7 @@ const FREE_FACE = ITEMS.find(i => i.type === 'face' && i.price === 0).id;
 /* ===================== games ===================== */
 /* seasonal events: items and games tagged with an event only show while it is on */
 const EVENTS = {
- winter:{name:'Winter Wonderland', icon:'❄', win:y => [Date.UTC(y, 10, 20), Date.UTC(y + 1, 0, 16)]},
+ winter:{name:'Winter Wonderland', icon:'❄', win:y => [Date.UTC(y, 10, 20), Date.UTC(y, 11, 26)]},
  halloween:{name:'Halloween', icon:'🎃', win:y => [Date.UTC(y, 9, 15), Date.UTC(y, 10, 3)], game:31, color:'#e8761c', blurb:'Creep through the haunted <b>Haunted Hollow</b> obby, grab spooky hats and shirts, and hatch a Ghost or a Bat from the Halloween Egg.'},
  thanksgiving:{name:'Thanksgiving', icon:'🦃', win:y => { const d = new Date(Date.UTC(y, 10, 1)), th = 1 + ((4 - d.getUTCDay() + 7) % 7) + 21; return [Date.UTC(y, 10, 15), Date.UTC(y, 10, th + 1, 5)]; }, game:32, color:'#b8651b', blurb:'Hop across the <b>Harvest Run</b> obby, dress up in autumn gear, and hatch a Turkey or a Squirrel from the Thanksgiving Egg.'},
  july4:{name:'4th of July', icon:'🎆', win:y => [Date.UTC(y, 5, 28), Date.UTC(y, 6, 9)], game:33, color:'#24449c', blurb:'Light up the <b>Firework Festival</b> obby, wear red, white and blue, and hatch an Eagle or a Grizzly from the Fireworks Egg.'},
@@ -5795,7 +5795,7 @@ function eggHome(){ const h = (location.hash || '').replace(/^#\/?/, ''); return
 document.addEventListener('click', e => {
   const lg = e.target && e.target.closest ? e.target.closest('a.logo') : null; if(!lg || EGG.el) return;
   if(!eggHome()){ EGG.n = 0; EGG.wn = 0; return; }
-  if(e.target.closest('#evtag')){ if(['winter', 'newyear'].indexOf(document.body.dataset.th) < 0) return; const nw = Date.now(); if(nw - (EGG.wt || 0) > 4000) EGG.wn = 0; EGG.wt = nw; EGG.wn = (EGG.wn || 0) + 1; if(EGG.wn >= 15){ EGG.wn = 0; eggOpen('', {winter:true, text:(document.getElementById('evtag') || {}).textContent || 'Winter Edition'}); } return; }
+  if(e.target.closest('#evtag')){ if(document.body.dataset.th !== 'winter') return; const nw = Date.now(); if(nw - (EGG.wt || 0) > 4000) EGG.wn = 0; EGG.wt = nw; EGG.wn = (EGG.wn || 0) + 1; if(EGG.wn >= 15){ EGG.wn = 0; eggOpen('', {winter:true, text:(document.getElementById('evtag') || {}).textContent || 'Winter Edition'}); } return; }
   const now = Date.now(); if(now - EGG.t > 4000) EGG.n = 0; EGG.t = now; EGG.n++;
   if(EGG.n >= 15){ EGG.n = 0; const im = lg.querySelector('img.hmark'); eggOpen(im ? im.getAttribute('src') : '/mark.png'); }
 });

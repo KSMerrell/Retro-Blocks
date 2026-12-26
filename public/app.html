@@ -643,9 +643,7 @@ body.th-easter{--bar:#4f9c75;--blue:#7a64c8;--blue-d:#5a46a8;--acc:#ffd45e}
 html:not(.dark) body.th-easter{--page:#eaf7ee;--link:#5a46a8;--line:#c4e0cf}
 body.th-newyear{--bar:#141a40;--blue:#b58a10;--blue-d:#8a6608;--acc:#f5cd30}
 html:not(.dark) body.th-newyear{--page:#e8e9f4;--link:#8a6608;--line:#cfd0e4}
-body.th-winter{--bar:#1d3a5e;--blue:#3b9be0;--blue-d:#2a78b8;--acc:#9fd3ff}
-html:not(.dark) body.th-winter{--page:#e1eef8;--link:#2a78b8;--line:#bcd4e8}
-body[class*=th-] #hdr{border-bottom:3px solid var(--acc)}
+html:not(.dark) body[class*=th-] #hdr{border-bottom:3px solid var(--acc)}
 body[class*=th-] #hdr nav a:hover,body[class*=th-] #hdr nav a.on{background:rgba(255,255,255,.14)}
 body[class*=th-] .btn:hover{filter:brightness(1.12);background:var(--blue)}
 body[class*=th-] #side a.on{background:color-mix(in srgb,var(--blue) 14%,#fff);color:var(--blue-d)}
@@ -668,11 +666,7 @@ body.in-game #evfx{display:none}
 .logo{position:relative}.evhat{position:absolute;left:-7px;top:-13px;font-size:20px;line-height:1;transform:rotate(-18deg);pointer-events:none;filter:drop-shadow(0 1px 1px rgba(0,0,0,.45))}
 .evtag{font-size:10px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;padding:2px 6px;border-radius:9px;background:rgba(255,255,255,.2);color:#fff;white-space:nowrap}
 @media (max-width:900px){.evtag{display:none}}
-body.th-winter .hmark{background:none;padding:0;border-radius:0;height:40px;margin:-4px 0}
-body.th-winter .hword{filter:none;height:25px}
-body.th-winter .evbadge{display:none}
-@media (max-width:760px){body.th-winter .hmark{height:34px}}
-
+@media (max-width:760px){
 .plusBox{padding:0;overflow:hidden;text-align:center}.plusBox img{display:block;width:100%;height:auto;max-height:190px;object-fit:cover}.plusT{font-weight:900;font-size:20px;padding:10px 12px;background:#0b0b9a;color:#fff;letter-spacing:.3px}
 .plusBox a{cursor:pointer}.plusBox a:hover .plusT{background:#1414c8}
 .plusBeta{display:inline-block;vertical-align:middle;margin-left:8px;padding:2px 8px;border-radius:4px;background:#ffd23c;color:#1d2233;font-size:12px;font-weight:900;letter-spacing:1px}
@@ -878,7 +872,7 @@ const FREE_FACE = ITEMS.find(i => i.type === 'face' && i.price === 0).id;
 /* ===================== games ===================== */
 /* seasonal events: items and games tagged with an event only show while it is on */
 const EVENTS = {
- winter:{name:'Winter Wonderland', icon:'❄', win:y => [Date.UTC(y, 10, 20), Date.UTC(y, 11, 26)]},
+ winter:{name:'Winter Wonderland', icon:'❄', win:y => [8.64e15, 8.64e15]},
  halloween:{name:'Halloween', icon:'🎃', win:y => [Date.UTC(y, 9, 15), Date.UTC(y, 10, 3)], game:31, color:'#e8761c', blurb:'Creep through the haunted <b>Haunted Hollow</b> obby, grab spooky hats and shirts, and hatch a Ghost or a Bat from the Halloween Egg.'},
  thanksgiving:{name:'Thanksgiving', icon:'🦃', win:y => { const d = new Date(Date.UTC(y, 10, 1)), th = 1 + ((4 - d.getUTCDay() + 7) % 7) + 21; return [Date.UTC(y, 10, 15), Date.UTC(y, 10, th + 1, 5)]; }, game:32, color:'#b8651b', blurb:'Hop across the <b>Harvest Run</b> obby, dress up in autumn gear, and hatch a Turkey or a Squirrel from the Thanksgiving Egg.'},
  july4:{name:'4th of July', icon:'🎆', win:y => [Date.UTC(y, 5, 28), Date.UTC(y, 6, 9)], game:33, color:'#24449c', blurb:'Light up the <b>Firework Festival</b> obby, wear red, white and blue, and hatch an Eagle or a Grizzly from the Fireworks Egg.'},
@@ -922,7 +916,7 @@ const GAMES_ALL = [
   desc:'Grab your sword and fight the other players on the arena floor. Click to swing. Every knockout earns you 2 tokens. Watch your health bar in the top right.'},
  {id:37, kind:'arena', team:true, name:'Team Sword Battle', creator:'Retro Blox', color:['#3a7be6','#e63a3a'], max:16,
   desc:'Red team versus Blue team on the sword arena. You are put on a team automatically, you cannot hurt your teammates, and the diamond over each head shows which side a player is on. Every knockout earns you 2 tokens.'},
- {id:38, kind:'arena', team:true, snow:true, name:'Snowball Fight', creator:'Retro Blox', color:['#bfe8ff','#3a7be6'], max:16,
+ {id:38, event:'winter', kind:'arena', team:true, snow:true, name:'Snowball Fight', creator:'Retro Blox', color:['#bfe8ff','#3a7be6'], max:16,
   desc:'Red team versus Blue team with snowballs. Click to throw. Three hits knocks a player out, you cannot hurt your teammates, and every knockout earns you 2 tokens.'},
  {id:4, kind:'studio', name:'Brick Builder Studio', creator:'Retro Blox', color:['#f2b705','#a36a00'], max:1,
   desc:'Build anything. Click to place bricks, press E to switch to delete mode, R to rotate, and pick a brick size and color from the toolbar. Your creation is saved to your place.'},
@@ -4553,7 +4547,7 @@ function applyEvTheme(){
   Array.from(document.body.classList).forEach(c => { if(c.indexOf('th-') === 0) document.body.classList.remove(c); });
   let fx = document.getElementById('evfx'); if(fx) fx.remove();
   let bd = document.getElementById('evbadge'); if(bd) bd.remove(); { const h0 = document.getElementById('evhat'); if(h0) h0.remove(); const t0 = document.getElementById('evtag'); if(t0) t0.remove(); if(!k) try{ document.title = 'Retro Blox'; }catch(e){} }
-  document.querySelectorAll('img.hmark, img.hword, img.wm').forEach(im => { const o = im.dataset.o || (im.dataset.o = im.getAttribute('src')); im.setAttribute('src', k === 'winter' ? (im.classList.contains('hmark') ? '/mark_winter.png' : '/word_winter.png') : o); });
+  document.querySelectorAll('img.hmark, img.hword, img.wm').forEach(im => { const o = im.dataset.o || (im.dataset.o = im.getAttribute('src')); im.setAttribute('src', o); });
   if(!k) return; document.body.classList.add('th-' + k);
   const lg = document.querySelector('#hdr .logo'); if(lg){ bd = document.createElement('span'); bd.id = 'evbadge'; bd.className = 'evbadge'; bd.title = EVENTS[k].name; bd.textContent = EVENTS[k].icon; lg.after(bd); const hat = document.createElement('span'); hat.id = 'evhat'; if(k === 'winter') hat.hidden = true; hat.className = 'evhat'; hat.textContent = EV_HAT[k] || EVENTS[k].icon; lg.appendChild(hat); const tg = document.createElement('span'); tg.id = 'evtag'; tg.className = 'evtag'; tg.textContent = EV_TAG[k] || ''; lg.appendChild(tg); try{ document.title = 'Retro Blox \u00B7 ' + EVENTS[k].name; }catch(e){} }
   fx = document.createElement('div'); fx.id = 'evfx'; fx.setAttribute('aria-hidden', 'true');
@@ -5793,22 +5787,21 @@ function musUi(){
 const EGG = {n:0, t:0, el:null, prev:null, raf:0, mx:0, my:0, cx:0, cy:0};
 function eggHome(){ const h = (location.hash || '').replace(/^#\/?/, ''); return h === '' || h === 'home'; }
 document.addEventListener('click', e => {
-  const lg = e.target && e.target.closest ? e.target.closest('a.logo') : null; if(!lg || EGG.el) return;
-  if(!eggHome()){ EGG.n = 0; EGG.wn = 0; return; }
-  if(e.target.closest('#evtag')){ if(document.body.dataset.th !== 'winter') return; const nw = Date.now(); if(nw - (EGG.wt || 0) > 4000) EGG.wn = 0; EGG.wt = nw; EGG.wn = (EGG.wn || 0) + 1; if(EGG.wn >= 15){ EGG.wn = 0; eggOpen('', {winter:true, text:(document.getElementById('evtag') || {}).textContent || 'Winter Edition'}); } return; }
+  const lg = e.target && e.target.closest ? e.target.closest('a.logo') : null; if(!lg || EGG.el || e.target.closest('#evtag')) return;
+  if(!eggHome()){ EGG.n = 0; return; }
   const now = Date.now(); if(now - EGG.t > 4000) EGG.n = 0; EGG.t = now; EGG.n++;
   if(EGG.n >= 15){ EGG.n = 0; const im = lg.querySelector('img.hmark'); eggOpen(im ? im.getAttribute('src') : '/mark.png'); }
 });
-function eggOpen(src, opts){ opts = opts || {};
+function eggOpen(src){
   if(EGG.el) return; try{ if(U) giveBadge('egghunter'); }catch(e){} const ch = TRACKS.findIndex(t => t.f === 'cloud-hopper'); if(ch < 0) return;
   EGG.prev = {on:MUS.on, i:MUS.i};
-  const el = document.createElement('div'); el.id = 'egg'; el.style.cssText = 'position:fixed;inset:0;z-index:100000;background:' + (opts.winter ? '#0b1d38 url(/winter-egg.jpg) center/cover no-repeat' : '#000') + ';display:flex;align-items:center;justify-content:center;perspective:900px;overflow:hidden;cursor:none';
-  el.innerHTML = (opts.winter ? '<div id="eggLogo" style="font:900 clamp(40px,10vw,128px)/1 \'Arial Black\',Impact,sans-serif;color:#fff;white-space:nowrap;will-change:transform;text-shadow:0 5px 0 #2d4c7a,0 12px 34px rgba(0,0,0,.4);user-select:none;letter-spacing:.01em">' + esc(opts.text || 'Winter Edition') + '</div>' : '<img id="eggLogo" src="' + esc(src) + '" alt="" style="width:clamp(170px,32vw,420px);height:auto;will-change:transform;filter:drop-shadow(0 0 30px rgba(255,255,255,.12));user-select:none;-webkit-user-drag:none" draggable="false">') + '<button id="eggX" style="position:absolute;top:max(14px,env(safe-area-inset-top,0px));right:max(14px,env(safe-area-inset-right,0px));background:' + (opts.winter ? 'rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.5);color:#fff' : 'none;border:1px solid #444;color:#999') + ';font:14px sans-serif;padding:6px 12px;cursor:pointer">&#10005; Leave</button>';
+  const el = document.createElement('div'); el.id = 'egg'; el.style.cssText = 'position:fixed;inset:0;z-index:100000;background:#000;display:flex;align-items:center;justify-content:center;perspective:900px;overflow:hidden;cursor:none';
+  el.innerHTML = '<img id="eggLogo" src="' + esc(src) + '" alt="" style="width:clamp(170px,32vw,420px);height:auto;will-change:transform;filter:drop-shadow(0 0 30px rgba(255,255,255,.12));user-select:none;-webkit-user-drag:none" draggable="false"><button id="eggX" style="position:absolute;top:max(14px,env(safe-area-inset-top,0px));right:max(14px,env(safe-area-inset-right,0px));background:none;border:1px solid #444;color:#999;font:14px sans-serif;padding:6px 12px;cursor:pointer">&#10005; Leave</button>';
   document.body.appendChild(el); EGG.el = el;
   EGG.mx = innerWidth / 2; EGG.my = innerHeight / 2; EGG.cx = 0; EGG.cy = 0;
   musPlay(ch); if(MUS.a) MUS.a.loop = true;
   const img = el.querySelector('#eggLogo');
-  let punch = 0, rbClicks = 0; img.addEventListener('click', ev => { ev.stopPropagation(); rbClicks++; if(rbClicks >= 10){ rbClicks = 0; eggConfetti(el, opts.winter ? 'snow' : ''); } try{ const s = new Audio('/sounds/die.mp3'); s.volume = 1; s.play().catch(() => {}); }catch(e){} punch = 1; });
+  let punch = 0, rbClicks = 0; img.addEventListener('click', ev => { ev.stopPropagation(); rbClicks++; if(rbClicks >= 10){ rbClicks = 0; eggConfetti(el); } try{ const s = new Audio('/sounds/die.mp3'); s.volume = 1; s.play().catch(() => {}); }catch(e){} punch = 1; });
   const move = ev => { const t = ev.touches && ev.touches[0] ? ev.touches[0] : ev; EGG.mx = t.clientX; EGG.my = t.clientY; };
   el._move = move; addEventListener('mousemove', move); addEventListener('touchmove', move, {passive:true}); addEventListener('touchstart', move, {passive:true});
   const tick = () => {
@@ -5831,16 +5824,15 @@ function eggClose(){
 /* ===================== more easter eggs ===================== */
 function eggBadge(){ try{ if(U) giveBadge('egghunter'); }catch(e){} }
 function eggDie(){ try{ const s = new Audio('/sounds/die.mp3'); s.volume = 1; s.play().catch(() => {}); }catch(e){} }
-function eggConfetti(host, kind){
+function eggConfetti(host){
   const cols = ['#e8453c', '#ffc83d', '#3fae49', '#1e90ff', '#a35bd6', '#ff8a2a'];
   for(let i = 0; i < 70; i++){
     const b = document.createElement('i'), s = 8 + Math.random() * 14, ang = Math.random() * Math.PI * 2, dist = 140 + Math.random() * Math.min(innerWidth, innerHeight) * .55;
     b.style.cssText = 'position:fixed;left:50%;top:50%;width:' + s + 'px;height:' + s + 'px;background:' + cols[i % cols.length] + ';border:2px solid rgba(0,0,0,.5);box-shadow:inset 0 3px 0 rgba(255,255,255,.35);pointer-events:none;z-index:100001';
-    if(kind === 'snow'){ b.textContent = '\u2744'; b.style.cssText = 'position:fixed;left:50%;top:50%;font-size:' + (s + 10) + 'px;line-height:1;color:#fff;text-shadow:0 0 8px rgba(120,180,255,.9);pointer-events:none;z-index:100001'; }
     host.appendChild(b);
     b.animate([{transform:'translate(-50%,-50%) rotate(0)', opacity:1}, {transform:'translate(calc(-50% + ' + Math.cos(ang) * dist + 'px),calc(-50% + ' + (Math.sin(ang) * dist + 220) + 'px)) rotate(' + (Math.random() * 900 - 450) + 'deg)', opacity:0}], {duration:1700 + Math.random() * 900, easing:'cubic-bezier(.15,.7,.4,1)'}).onfinish = () => b.remove();
   }
-  const m = document.createElement('div'); m.textContent = kind === 'snow' ? 'You found the winter secret. Happy holidays from Retro Blox!' : 'You found the secret of the bricks.'; m.style.cssText = 'position:fixed;left:0;right:0;bottom:12%;text-align:center;color:' + (kind === 'snow' ? '#fff;text-shadow:0 2px 10px rgba(20,50,100,.8)' : '#ffc83d') + ';font:700 22px sans-serif;letter-spacing:.04em;pointer-events:none;z-index:100001';
+  const m = document.createElement('div'); m.textContent = 'You found the secret of the bricks.'; m.style.cssText = 'position:fixed;left:0;right:0;bottom:12%;text-align:center;color:#ffc83d;font:700 22px sans-serif;letter-spacing:.04em;pointer-events:none;z-index:100001';
   host.appendChild(m); m.animate([{opacity:0}, {opacity:1, offset:.2}, {opacity:1, offset:.75}, {opacity:0}], {duration:3600}).onfinish = () => m.remove();
   eggBadge();
 }

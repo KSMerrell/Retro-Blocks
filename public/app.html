@@ -5900,16 +5900,22 @@ function nyOpen(auto){
   document.body.appendChild(el);
   const cv = el.querySelector('#nyc'), cx = cv.getContext('2d'), dpr = Math.min(2, devicePixelRatio || 1); let W = 0, H = 0;
   const fit = () => { W = innerWidth; H = innerHeight; cv.width = W * dpr; cv.height = H * dpr; cx.setTransform(dpr, 0, 0, dpr, 0, 0); }; fit(); addEventListener('resize', fit);
+  /* firework sounds, synthesized (no files): a rising whoosh on launch, a boom with a crackle on the burst */
+  let ac = null, nb = null, lastBoom = 0;
+  try{ ac = new (window.AudioContext || window.webkitAudioContext)(); if(ac.resume) ac.resume(); const len = ac.sampleRate * 1.6; nb = ac.createBuffer(1, len, ac.sampleRate); const ch = nb.getChannelData(0); for(let i = 0; i < len; i++) ch[i] = Math.random() * 2 - 1; }catch(e){ ac = null; }
+  const noise = (t0, dur, type, f0, f1, gain, q) => { const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = nb; f.type = type; f.Q.value = q || 1; f.frequency.setValueAtTime(f0, t0); f.frequency.exponentialRampToValueAtTime(f1, t0 + dur); g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(gain, t0 + Math.min(.04, dur / 4)); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur); s.connect(f); f.connect(g); g.connect(ac.destination); s.start(t0, Math.random() * .5, dur + .05); };
+  const sWhoosh = () => { if(!ac) return; try{ noise(ac.currentTime, .75, 'bandpass', 350, 2200, .09, 2.5); }catch(e){} };
+  const sBoom = () => { if(!ac) return; const nowT = performance.now(); if(nowT - lastBoom < 90) return; lastBoom = nowT; try{ const t = ac.currentTime, o = ac.createOscillator(), g = ac.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(38, t + .55); g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.32, t + .015); g.gain.exponentialRampToValueAtTime(.0001, t + .7); o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + .75); noise(t, .6, 'lowpass', 1800, 160, .28, .7); for(let i = 0; i < 7; i++) noise(t + .12 + Math.random() * .8, .05, 'highpass', 3500 + Math.random() * 2500, 2500, .06, .8); }catch(e){} };
   const parts = [], rockets = [], COLS = [[255, 90, 90], [255, 200, 60], [120, 230, 120], [90, 170, 255], [200, 110, 255], [255, 150, 60], [255, 255, 255]];
   const burst = (x, y) => { const c = COLS[Math.floor(Math.random() * COLS.length)], n = 70 + Math.floor(Math.random() * 40), sp = 3 + Math.random() * 4;
     for(let i = 0; i < n; i++){ const an = Math.PI * 2 * i / n + Math.random() * .1, v = sp * (.55 + Math.random() * .6); parts.push({x, y, vx:Math.cos(an) * v, vy:Math.sin(an) * v, life:1, d:.011 + Math.random() * .01, c:Math.random() < .25 ? COLS[Math.floor(Math.random() * COLS.length)] : c}); } };
-  const launch = (tx, ty) => rockets.push({x:tx + (Math.random() - .5) * 120, y:H, tx, ty, vy:-(9 + Math.random() * 3)});
+  const launch = (tx, ty) => { sWhoosh(); rockets.push({x:tx + (Math.random() - .5) * 120, y:H, tx, ty, vy:-(9 + Math.random() * 3)}); };
   const autoLaunch = () => launch(W * (.1 + Math.random() * .8), H * (.12 + Math.random() * .4));
   let stop = false, last = 0, since = 0;
   const frame = ts => {
     if(stop) return; const dt = Math.min(50, ts - (last || ts)); last = ts; since += dt; if(since > (auto ? 260 : 650)){ since = 0; autoLaunch(); }
     cx.globalCompositeOperation = 'destination-out'; cx.fillStyle = 'rgba(0,0,0,' + (auto ? .22 : .18) + ')'; cx.fillRect(0, 0, W, H); cx.globalCompositeOperation = 'lighter';
-    for(let i = rockets.length - 1; i >= 0; i--){ const r = rockets[i]; r.y += r.vy; r.x += (r.tx - r.x) * .03; r.vy *= .985; cx.fillStyle = 'rgba(255,230,160,.95)'; cx.fillRect(r.x - 1.5, r.y, 3, 9); if(r.y <= r.ty || r.vy > -2){ burst(r.x, r.y); rockets.splice(i, 1); } }
+    for(let i = rockets.length - 1; i >= 0; i--){ const r = rockets[i]; r.y += r.vy; r.x += (r.tx - r.x) * .03; r.vy *= .985; cx.fillStyle = 'rgba(255,230,160,.95)'; cx.fillRect(r.x - 1.5, r.y, 3, 9); if(r.y <= r.ty || r.vy > -2){ burst(r.x, r.y); sBoom(); rockets.splice(i, 1); } }
     for(let i = parts.length - 1; i >= 0; i--){ const p = parts[i]; p.x += p.vx; p.y += p.vy; p.vy += .06; p.vx *= .985; p.vy *= .985; p.life -= p.d; if(p.life <= 0){ parts.splice(i, 1); continue; } cx.fillStyle = 'rgba(' + p.c[0] + ',' + p.c[1] + ',' + p.c[2] + ',' + p.life.toFixed(2) + ')'; cx.fillRect(p.x, p.y, 3, 3); }
     requestAnimationFrame(frame);
   };
@@ -5918,7 +5924,7 @@ function nyOpen(auto){
   const clock = () => { const ms = target - Date.now(); if(ms > 0){ const s = Math.floor(ms / 1000), d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60); tx.textContent = 'Happy New Year ' + yr + '!'; sb.textContent = 'MIDNIGHT IN ' + (d ? d + 'd ' : '') + h + 'h ' + m + 'm ' + (s % 60) + 's'; } else { tx.textContent = 'Happy New Year ' + yr + '!'; sb.textContent = 'IT IS ' + yr + '. MAKE IT A GOOD ONE.'; } };
   clock(); const ck = setInterval(clock, 1000);
   eggBadge(); let prev = null, key = null, done = null;
-  const close = () => { if(stop) return; stop = true; clearInterval(ck); removeEventListener('resize', fit); if(key) removeEventListener('keydown', key, true); el.remove(); if(prev){ if(MUS.a) MUS.a.loop = false; if(prev.on) musPlay(prev.i); else { musPause(); MUS.i = prev.i; try{ localStorage.setItem('rbmtrack', String(prev.i)); }catch(e){} musUi(); } } };
+  const close = () => { if(stop) return; stop = true; clearInterval(ck); try{ if(ac) setTimeout(() => ac.close().catch(() => {}), 1200); }catch(e){} removeEventListener('resize', fit); if(key) removeEventListener('keydown', key, true); el.remove(); if(prev){ if(MUS.a) MUS.a.loop = false; if(prev.on) musPlay(prev.i); else { musPause(); MUS.i = prev.i; try{ localStorage.setItem('rbmtrack', String(prev.i)); }catch(e){} musUi(); } } };
   if(auto){ for(let i = 0; i < 5; i++) setTimeout(autoLaunch, i * 180); setTimeout(close, 14000); return; }
   const ch = TRACKS.findIndex(t => t.f === 'cloud-hopper'); if(ch >= 0){ prev = {on:MUS.on, i:MUS.i}; musPlay(ch); if(MUS.a) MUS.a.loop = true; }
   for(let i = 0; i < 4; i++) setTimeout(autoLaunch, i * 200);
